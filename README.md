@@ -139,9 +139,27 @@ MindfulStep-AI/
 
 ---
 
+## Backend Overview (`backend/`)
+
+* **Framework:** Spring Boot `4.1.3` (Java 17 bytecode target, Maven Wrapper `3.10.2`)
+* **Port:** `8080`
+* **Active Bootstrap Profile:** `bootstrap` (starts without MySQL auto-configuration for Step 4)
+* **Health Endpoints:**
+  * `GET http://localhost:8080/api/v1/health`
+  * `GET http://localhost:8080/actuator/health`
+* **Startup Command:**
+  ```powershell
+  cd "D:\Mindful AI\MindfulStep-AI\backend"
+  .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=bootstrap"
+  ```
+* **Documentation:** [backend/README.md](backend/README.md) | [docs/architecture/backend-architecture.md](docs/architecture/backend-architecture.md)
+
+---
+
 ## Current Development Status
 
 * **Phase 1, Step 1 (Environment Setup & Verification):** Audited and ready (deferred items prompted as needed).
-* **Phase 1, Step 2 (Monorepo Architecture & Git Initialization):** Structure, configs, and docs created; `git init` completed (`main` branch, pending Git identity & initial commit approval).
-* **Phase 1, Step 3 (MySQL Database Setup & Configuration):** Database scripts, `.env.example`, `.gitignore` updates, and DB docs created; pending interactive `root` execution of `init.sql`, `create-users.local.sql`, and `verify.sql`.
-* **Application Code / DB Schemas / AI Models:** Not yet implemented.
+* **Phase 1, Step 2 (Monorepo Architecture & Git Initialization):** Completed (`main` committed at `86a3bc0`, `develop` branch active).
+* **Phase 1, Step 3 (MySQL Database Setup & Configuration):** `mindfulstep_db`, `mindfulstep_user`, and `mindfulstep_migrator` created; `verify.sql` deferred to Step 5.
+* **Phase 1, Step 4 (Spring Boot Backend Initialization):** Implemented (`bootstrap` & `test` profiles verified, 9/9 tests passing, JAR packaged, live health/security/CORS verified); pending Git commit approval.
+* **DB Integration / Business Modules / Frontend / AI Service:** Not yet implemented.
