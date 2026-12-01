@@ -1,0 +1,30 @@
+-- MindfulStep AI
+-- Phase 1, Step 3
+-- Least-privilege database user template
+--
+-- IMPORTANT:
+-- 1. Copy or edit securely outside Git (e.g. database/create-users.local.sql, which is gitignored).
+-- 2. Replace placeholders with strong, unique passwords before execution.
+-- 3. Never reuse the MySQL root password.
+-- 4. Never commit real passwords to version control.
+
+CREATE USER IF NOT EXISTS
+    'mindfulstep_user'@'localhost'
+    IDENTIFIED BY 'REPLACE_WITH_RUNTIME_PASSWORD';
+
+CREATE USER IF NOT EXISTS
+    'mindfulstep_migrator'@'localhost'
+    IDENTIFIED BY 'REPLACE_WITH_MIGRATION_PASSWORD';
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON mindfulstep_db.*
+TO 'mindfulstep_user'@'localhost';
+
+GRANT SELECT, INSERT, UPDATE, DELETE,
+      CREATE, ALTER, DROP, INDEX, REFERENCES
+ON mindfulstep_db.*
+TO 'mindfulstep_migrator'@'localhost';
+
+SHOW GRANTS FOR 'mindfulstep_user'@'localhost';
+
+SHOW GRANTS FOR 'mindfulstep_migrator'@'localhost';

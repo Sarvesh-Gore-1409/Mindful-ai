@@ -1,0 +1,147 @@
+# MindfulStep AI
+
+**An AI-Powered Web-Based Digital Detox, Gamification, and Career Guidance System**
+
+MindfulStep AI is a full-stack web platform supported by a Chrome Manifest V3 browser extension. It helps users reduce unproductive digital consumption, build focus habits through gamification, and follow personalized, AI-guided career learning roadmaps.
+
+---
+
+## Problem Statement
+
+Students and knowledge workers frequently experience fragmented attention due to excessive, untracked browsing and social media consumption, while simultaneously struggling to translate their free time into structured career skill development. Existing screen-time tools only block sites without offering adaptive behavioral coaching or actionable career progression.
+
+## Project Objectives
+
+1. **Consent-First Digital Awareness:** Track domain-level browsing activity only with explicit user consent via a Chrome Manifest V3 extension.
+2. **Adaptive Digital Detox:** Analyze behavioral patterns to recommend personalized focus limits, break schedules, and distraction nudges.
+3. **Habit Gamification:** Reinforce productive routines with XP, streaks, focus challenges, and milestones.
+4. **AI Career Guidance & Roadmaps:** Combine Scikit-learn behavioral/skill modeling with Gemini-powered career mentoring and structured learning roadmaps.
+5. **Privacy & Security by Design:** Keep all AI/Gemini keys server-side, minimize collected data, and enforce JWT-based role authorization.
+
+---
+
+## Core Modules
+
+| # | Module | Status |
+| :--- | :--- | :--- |
+| 1 | Landing Page | Planned |
+| 2 | Authentication & User Onboarding | Planned |
+| 3 | User Dashboard | Planned |
+| 4 | Browser Activity Monitoring (Chrome MV3) | Planned |
+| 5 | Adaptive Digital Detox | Planned |
+| 6 | Gamification | Planned |
+| 7 | AI Career Guidance | Planned |
+| 8 | Personalized Learning Roadmaps | Planned |
+| 9 | AI Chatbot | Planned |
+| 10 | Focus Timer & Productivity Management | Planned |
+| 11 | Analytics & Reports | Planned |
+| 12 | Admin Dashboard | Planned |
+| 13 | Privacy & Consent Management | Planned |
+
+---
+
+## Finalized Technology Stack
+
+* **Frontend:** React.js, TypeScript, Vite, Tailwind CSS, shadcn/ui, Recharts
+* **Backend:** Java 17+, Spring Boot, Maven, Spring Data JPA / Hibernate, Spring Security & JWT
+* **Database & Migrations:** MySQL, Flyway (`backend/src/main/resources/db/migration/`)
+* **AI/ML Service:** Python, FastAPI, Scikit-learn, Gemini API (server-side)
+* **Browser Extension:** Chrome Manifest V3
+* **Tooling & Testing:** Git & GitHub, Postman, VS Code, Eclipse
+
+---
+
+## High-Level System Architecture
+
+MindfulStep AI uses a **monorepo** containing four primary runtime components:
+
+1. **React Frontend (`frontend/`)** — Communicates exclusively with the Spring Boot backend via REST APIs.
+2. **Spring Boot Modular Monolith (`backend/`)** — Owns authentication, authorization, business logic, MySQL persistence, and orchestrates calls to the AI service.
+3. **Python FastAPI AI/ML Service (`ai-service/`)** — Handles Scikit-learn preprocessing/training/inference and server-side Gemini API calls.
+4. **Chrome Manifest V3 Extension (`browser-extension/`)** — Collects consent-gated, domain-level active-tab/idle telemetry and sends it to authorized backend endpoints.
+
+For full details and diagrams, see [System Architecture](docs/architecture/system-architecture.md) and [Architecture Decisions](docs/architecture/architecture-decisions.md).
+
+---
+
+## Repository Structure
+
+```text
+MindfulStep-AI/
+├── frontend/             # React + TypeScript + Vite + Tailwind + shadcn/ui (to be scaffolded)
+├── backend/              # Java Spring Boot modular monolith (to be scaffolded)
+├── ai-service/           # Python FastAPI + Scikit-learn + Gemini service (to be scaffolded)
+├── browser-extension/    # Chrome Manifest V3 extension (to be scaffolded)
+├── database/             # Administrative SQL scripts, seed data, and DB docs
+│   ├── migrations/
+│   └── seed/
+├── docs/                 # Architecture, API, requirements, testing, security, deployment docs
+│   ├── architecture/
+│   ├── api/
+│   ├── requirements/
+│   ├── testing/
+│   ├── security/
+│   └── deployment/
+├── scripts/              # Utility and automation scripts
+├── infrastructure/       # Deployment and containerization configs
+├── .github/workflows/    # CI/CD workflows
+├── .gitignore
+├── .gitattributes
+├── .editorconfig
+├── README.md
+├── CONTRIBUTING.md
+└── SECURITY.md
+```
+
+---
+
+## Local Service Ports
+
+| Component | Port |
+| :--- | :--- |
+| React Frontend (Vite) | `5173` |
+| Spring Boot Backend | `8080` |
+| Python FastAPI AI Service | `8000` |
+| MySQL Server | `3306` |
+
+---
+
+## Development Prerequisites
+
+* **Java:** JDK 17 LTS (or JDK 21 LTS targeting Java 17)
+* **Maven:** 3.9.x (or Maven Wrapper)
+* **Node.js & npm:** Node 24 LTS & bundled npm
+* **Python & pip:** Python 3.11+ / 3.12.x
+* **Database:** MySQL Server 8.0+ & MySQL Workbench
+* **Version Control:** Git 2.x
+* **Browsers & Tools:** Google Chrome, Postman, VS Code / Eclipse
+
+---
+
+## Privacy & Security Principles
+
+* **Explicit Consent First:** Browser activity tracking is disabled until the user explicitly grants consent.
+* **Domain-Level Minimization:** Telemetry aggregates domain-level usage rather than full page contents.
+* **Server-Side AI Keys:** Gemini API credentials never leave the server environment.
+* **No Secrets in Git:** `.env` files, API keys, certificates, and raw user datasets are excluded via `.gitignore`.
+
+---
+
+## Database Configuration Overview
+
+* **Database Engine:** MySQL (`8.0.46` local / `8.4 LTS` compatible)
+* **Database Name:** `mindfulstep_db` (`utf8mb4` / `utf8mb4_unicode_ci`, InnoDB)
+* **Local Host & Port:** `localhost:3306`
+* **Least-Privilege Accounts:**
+  * `mindfulstep_user` — Runtime DML (`SELECT`, `INSERT`, `UPDATE`, `DELETE` on `mindfulstep_db.*`)
+  * `mindfulstep_migrator` — Flyway DDL/DML (`CREATE`, `ALTER`, `DROP`, `INDEX`, `REFERENCES`, plus DML on `mindfulstep_db.*`)
+* **Setup & Administration Guide:** [database/README.md](database/README.md)
+
+---
+
+## Current Development Status
+
+* **Phase 1, Step 1 (Environment Setup & Verification):** Audited and ready (deferred items prompted as needed).
+* **Phase 1, Step 2 (Monorepo Architecture & Git Initialization):** Structure, configs, and docs created; `git init` completed (`main` branch, pending Git identity & initial commit approval).
+* **Phase 1, Step 3 (MySQL Database Setup & Configuration):** Database scripts, `.env.example`, `.gitignore` updates, and DB docs created; pending interactive `root` execution of `init.sql`, `create-users.local.sql`, and `verify.sql`.
+* **Application Code / DB Schemas / AI Models:** Not yet implemented.
