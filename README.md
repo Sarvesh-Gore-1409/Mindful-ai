@@ -161,5 +161,6 @@ MindfulStep-AI/
 * **Phase 1, Step 1 (Environment Setup & Verification):** Audited and ready (deferred items prompted as needed).
 * **Phase 1, Step 2 (Monorepo Architecture & Git Initialization):** Completed (`main` committed at `86a3bc0`, `develop` branch active).
 * **Phase 1, Step 3 (MySQL Database Setup & Configuration):** `mindfulstep_db`, `mindfulstep_user`, and `mindfulstep_migrator` created; `verify.sql` deferred to Step 5.
-* **Phase 1, Step 4 (Spring Boot Backend Initialization):** Implemented (`bootstrap` & `test` profiles verified, 9/9 tests passing, JAR packaged, live health/security/CORS verified); pending Git commit approval.
-* **DB Integration / Business Modules / Frontend / AI Service:** Not yet implemented.
+* **Phase 1, Step 4 (Spring Boot Backend Initialization):** Completed (`develop` committed at `f24c78b`).
+* **Phase 1, Step 5 (Spring Boot–MySQL Integration & Flyway):** Implemented (`application-dev.properties`, HikariCP, Hibernate `validate`/UTC, Flyway `V1`, `DatabaseHealthService`, DB exception handling, isolated integration tests); `13/13` unit/regression tests passing. Pending local `dev` profile startup with DB credentials and optional `mindfulstep_test_db` creation.
+* **Business Modules / Frontend / AI Service:** Not yet implemented.
