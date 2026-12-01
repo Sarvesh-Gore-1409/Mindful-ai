@@ -156,11 +156,21 @@ MindfulStep-AI/
 
 ---
 
+## Frontend Overview (`frontend/`)
+
+* **Framework:** React `19.3.x`, TypeScript `5.9.x` (strict), Vite `8.4.x`
+* **Port:** `5173` (`npm run preview` on `4173`)
+* **Startup Command:**
+  ```powershell
+  cd "D:\Mindful AI\MindfulStep-AI\frontend"
+  npm run dev
+  ```
+* **Documentation:** [frontend/README.md](frontend/README.md) | [docs/architecture/frontend-architecture.md](docs/architecture/frontend-architecture.md)
+
+---
+
 ## Current Development Status
 
-* **Phase 1, Step 1 (Environment Setup & Verification):** Audited and ready (deferred items prompted as needed).
-* **Phase 1, Step 2 (Monorepo Architecture & Git Initialization):** Completed (`main` committed at `86a3bc0`, `develop` branch active).
-* **Phase 1, Step 3 (MySQL Database Setup & Configuration):** `mindfulstep_db`, `mindfulstep_user`, and `mindfulstep_migrator` created; `verify.sql` deferred to Step 5.
-* **Phase 1, Step 4 (Spring Boot Backend Initialization):** Completed (`develop` committed at `f24c78b`).
-* **Phase 1, Step 5 (Spring Boot–MySQL Integration & Flyway):** Implemented (`application-dev.properties`, HikariCP, Hibernate `validate`/UTC, Flyway `V1`, `DatabaseHealthService`, DB exception handling, isolated integration tests); `13/13` unit/regression tests passing. Pending local `dev` profile startup with DB credentials and optional `mindfulstep_test_db` creation.
-* **Business Modules / Frontend / AI Service:** Not yet implemented.
+* **Phase 1, Steps 1–5:** Completed (`develop` committed at `10ad2e8`; MySQL + Flyway `V1` + Spring Boot `dev` profile verified).
+* **Phase 1, Step 6 (React, TypeScript & Vite Frontend Initialization):** Implemented (`typecheck`, `lint`, `format:check`, `22/22` Vitest tests, `build`, `:5173` & `:4173` verified; Tailwind/shadcn deferred to Step 7, live API integration deferred to Step 8); pending Git commit approval.
+* **AI Service / Browser Extension / Business Modules:** Not yet implemented.

@@ -1,0 +1,13 @@
+interface ErrorMessageProps {
+  title?: string;
+  message: string;
+}
+
+export function ErrorMessage({ title = 'Something went wrong', message }: ErrorMessageProps) {
+  return (
+    <div role="alert" className="status-block status-error">
+      <strong>{title}: </strong>
+      <span>{message}</span>
+    </div>
+  );
+}
