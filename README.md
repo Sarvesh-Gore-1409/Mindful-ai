@@ -68,7 +68,7 @@ For full details and diagrams, see [System Architecture](docs/architecture/syste
 
 ```text
 MindfulStep-AI/
-├── frontend/             # React + TypeScript + Vite + Tailwind + shadcn/ui (to be scaffolded)
+├── frontend/             # React + TypeScript + Vite + Tailwind + shadcn/ui prototype
 ├── backend/              # Java Spring Boot modular monolith (to be scaffolded)
 ├── ai-service/           # Python FastAPI + Scikit-learn + Gemini service (to be scaffolded)
 ├── browser-extension/    # Chrome Manifest V3 extension (to be scaffolded)
@@ -171,6 +171,7 @@ MindfulStep-AI/
 
 ## Current Development Status
 
-* **Phase 1, Steps 1–5:** Completed (`develop` committed at `10ad2e8`; MySQL + Flyway `V1` + Spring Boot `dev` profile verified).
-* **Phase 1, Step 6 (React, TypeScript & Vite Frontend Initialization):** Implemented (`typecheck`, `lint`, `format:check`, `22/22` Vitest tests, `build`, `:5173` & `:4173` verified; Tailwind/shadcn deferred to Step 7, live API integration deferred to Step 8); pending Git commit approval.
-* **AI Service / Browser Extension / Business Modules:** Not yet implemented.
+* **Phase 1, Steps 1–5:** Completed. MySQL, Flyway `V1`, and the Spring Boot `dev` profile were verified in Step 5.
+* **Phase 1, Step 6:** The frontend foundation is committed as `aa91c0d`. Its TypeScript, lint, format, 22 tests, build, and local servers were verified.
+* **Phase 1, Step 7:** The interactive frontend prototype includes cohort-based onboarding, wellness tools, scripted interventions, rewards, career roadmaps, and sample analytics. See the [design system](docs/architecture/design-system.md) and [Step 7 verification](docs/testing/design-system-verification.md).
+* **Deferred:** Live frontend API integration, authentication, browser monitoring, and external AI.

@@ -7,7 +7,23 @@
       name="description"
       content="MindfulStep AI — An AI-Powered Web-Based Digital Detox, Gamification, and Career Guidance System."
     />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>MindfulStep AI</title>
+    <script>
+      document.documentElement.classList.add('dark');
+      try {
+        const theme = localStorage.getItem('mindfulstep-theme');
+        const light =
+          theme === 'light' ||
+          (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+        if (light) {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch {
+        // Default to dark when storage is unavailable.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

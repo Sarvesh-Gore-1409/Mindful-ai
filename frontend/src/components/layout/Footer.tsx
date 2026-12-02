@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="footer-inner">
         <p>
-          {env.appName} (v{env.appVersion}) — Phase 1 Frontend Foundation
+          {env.appName} (v{env.appVersion}) — Interactive frontend prototype
         </p>
       </div>
     </footer>

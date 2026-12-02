@@ -21,7 +21,7 @@ describe('AppRouter and Layouts', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: /Build healthier digital habits\. Focus better\. Grow your career\./i,
+        name: /Take Control of Your Digital Life\./i,
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();

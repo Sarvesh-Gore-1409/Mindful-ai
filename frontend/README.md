@@ -8,10 +8,10 @@ The MindfulStep AI frontend is a **React + TypeScript + Vite** single-page appli
 - **Core:** React `19.3.x`, TypeScript `5.9.x` (strict mode), Vite `8.4.x`
 - **Routing & Data:** React Router DOM, Axios, TanStack Query, Zustand
 - **Forms & Validation:** React Hook Form, Zod, `@hookform/resolvers`
-- **Visualization & Icons:** Recharts, Lucide React
+- **Design and visualization:** Tailwind CSS 4.3.5, shadcn/ui (Radix Nova), Geist, Recharts, Lucide React
 - **Testing & Quality:** Vitest, React Testing Library, jsdom, ESLint, Prettier
 
-> **Deferred to Step 7 & Step 8:** Tailwind CSS and `shadcn/ui` will be configured in **Step 7**; live Spring Boot backend integration will be verified in **Step 8**.
+Start at `/` and choose **Start Your Mindful Journey**, or open `/dashboard` to explore the Student preview. Onboarding and Settings let you switch to the Knowledge Worker experience. The prototype runs with sample data, scripted guidance, and local state. Live Spring Boot API verification is planned for Step 8.
 
 ---
 
@@ -43,11 +43,12 @@ See [.env.example](.env.example). All `VITE_*` variables are validated at startu
 - `src/app/router/` — `AppRouter` with lazy-loaded routes and `Outlet` layouts
 - `src/components/common/` — `LoadingSpinner`, `ErrorMessage`, `EmptyState`, `ErrorBoundary`, `PagePlaceholder`
 - `src/components/layout/` — `PublicLayout`, `DashboardLayout`, `AdminLayout`, `Header`, `Footer`, `Sidebar`
-- `src/pages/` — `landing/`, `auth/`, `dashboard/`, `admin/`, `errors/`
-- `src/features/` — Planned domain modules (`onboarding`, `activity`, `detox`, `gamification`, `career`, `roadmap`, `chatbot`, `productivity`, `analytics`, `consent`)
+- `src/pages/` — `landing/`, `onboarding/`, `auth/`, `dashboard/`, `admin/`, `errors/`
+- `src/components/ui/` and `src/components/charts/` — shadcn/ui primitives and reusable analytics panels
+- `src/features/` — Local wellness, goal discovery, career and roadmap, assistant, analytics, and privacy interactions
 - `src/services/api/` — Axios `apiClient` + error normalization (`client.ts`) and `health.service.ts`
 - `src/hooks/` — TanStack Query hooks (`useBackendHealth`)
-- `src/store/` — Zustand client UI state (`useUIStore`)
+- `src/store/` — Zustand UI and in-memory prototype state
 - `src/lib/` — `query-client.ts` and Zod validation schemas (`lib/validation/`)
 - `src/config/` — Zod-validated environment config (`env.ts`)
 - `src/types/` — Shared TypeScript interfaces (`api.types.ts`)
@@ -76,7 +77,7 @@ See [.env.example](.env.example). All `VITE_*` variables are validated at startu
 | Issue                            | Resolution                                                                                                               |
 | :------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
 | **Node.js incompatibility**      | Use Node `24 LTS` (`node --version`).                                                                                    |
-| **PowerShell execution policy**  | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` if `npm.ps1` is blocked.                                       |
+| **PowerShell execution policy**  | Use `npm.cmd` (for example, `npm.cmd run dev`) if PowerShell blocks `npm.ps1`.                                           |
 | **Port `5173` already in use**   | Identify owning PID via `Get-NetTCPConnection -LocalPort 5173` (`strictPort: true` prevents silent port switching).      |
 | **Import alias `@/` fails**      | Confirm both `tsconfig.app.json` (`paths`) and `vite.config.ts`/`vitest.config.ts` (`resolve.alias`) map `@` -> `./src`. |
 | **Invalid env error at startup** | Check `VITE_API_BASE_URL` is a valid URL and `VITE_API_TIMEOUT` is `1000–60000` ms.                                      |

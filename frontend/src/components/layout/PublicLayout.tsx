@@ -6,7 +6,7 @@ export function PublicLayout() {
   return (
     <div className="app-shell">
       <Header />
-      <main className="page-container">
+      <main className="page-container" id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />
