@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useProfile } from '@/store/onboarding-preview.store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bot, BookOpenCheck, Coffee, Lightbulb } from 'lucide-react';
 import { PreviewDialog } from './PreviewDialog';
@@ -14,7 +15,7 @@ export function InterventionOverlay() {
   return (
     <PreviewDialog
       title="MindfulStep AI Assistant"
-      description="Contextual intervention · Scripted prototype"
+      description="Simulated browser intervention"
       onClose={close}
       returnFocus={active.trigger}
     >
@@ -33,6 +34,7 @@ function Conversation({
   close: () => void;
 }) {
   const { pathname } = useLocation();
+  const name = useProfile((state) => state.profile.previewName);
   const navigate = useNavigate();
   const [view, setView] = useState<'choice' | 'tutor' | 'reflection' | 'break'>('choice');
   const [summary, setSummary] = useState('');
@@ -64,7 +66,8 @@ function Conversation({
         <>
           <p className="inset">
             {reason === 'restricted'
-              ? 'You simulated opening Instagram during your ' +
+              ? (name ? 'Hi, ' + name + '! ' : '') +
+                'You simulated opening Instagram during your ' +
                 context +
                 ' focus block. How is your session going?'
               : 'Would you like to review what you learned, get help with a topic, or take a short break?'}
@@ -89,6 +92,34 @@ function Conversation({
             <button className="btn-secondary action-option" onClick={() => setView('break')}>
               <Coffee aria-hidden="true" /> I Need a Short Break
             </button>
+            <div className="workspace-actions">
+              <button className="btn-secondary" onClick={close}>
+                Continue Learning
+              </button>
+              <button
+                className="btn-secondary"
+                onClick={() => {
+                  close();
+                  navigate('/dashboard/games');
+                }}
+              >
+                Play a Mind Game
+              </button>
+              <button
+                className="btn-secondary"
+                onClick={() => {
+                  close();
+                  navigate('/dashboard/timetable');
+                }}
+              >
+                Reschedule My Activity
+              </button>
+              {reason === 'restricted' && (
+                <button className="btn-secondary" onClick={close}>
+                  Continue Browsing
+                </button>
+              )}
+            </div>
           </div>
         </>
       )}

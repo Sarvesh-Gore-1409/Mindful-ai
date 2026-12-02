@@ -1,0 +1,35 @@
+import { z } from 'zod';
+
+export const loginSchema = z.object({
+  email: z.email('Enter a valid email address.').max(254),
+  password: z
+    .string()
+    .min(1, 'Enter your password.')
+    .refine(
+      (value) => new TextEncoder().encode(value).length <= 72,
+      'Enter a password of 72 UTF-8 bytes or fewer.',
+    ),
+});
+
+export const registrationSchema = loginSchema
+  .extend({
+    nickname: z
+      .string()
+      .trim()
+      .min(1, 'Enter your preferred name.')
+      .max(80, 'Use 80 characters or fewer.'),
+    password: z
+      .string()
+      .min(12, 'Use at least 12 characters.')
+      .refine(
+        (value) => new TextEncoder().encode(value).length <= 72,
+        'Enter a password of 72 UTF-8 bytes or fewer.',
+      ),
+    confirm: z.string(),
+    eligible: z.boolean().refine(Boolean, 'Confirm that you’re 18 or older to continue.'),
+    agreed: z.boolean().refine(Boolean, 'Accept the terms and privacy notice to continue.'),
+  })
+  .refine(({ password, confirm }) => password === confirm, {
+    path: ['confirm'],
+    message: 'Passwords must match.',
+  });

@@ -11,7 +11,7 @@ The MindfulStep AI frontend is a **React + TypeScript + Vite** single-page appli
 - **Design and visualization:** Tailwind CSS 4.3.5, shadcn/ui (Radix Nova), Geist, Recharts, Lucide React
 - **Testing & Quality:** Vitest, React Testing Library, jsdom, ESLint, Prettier
 
-Start at `/` and choose **Start Your Mindful Journey**, or open `/dashboard` to explore the Student preview. Onboarding and Settings let you switch to the Knowledge Worker experience. The prototype runs with sample data, scripted guidance, and local state. Live Spring Boot API verification is planned for Step 8.
+Start at `/` and choose **Start Your Mindful Journey**, or open `/dashboard` to explore the Student preview. Onboarding and Settings let you switch to the Knowledge Worker experience. The prototype runs with sample data, scripted guidance, and local state. Dashboard Settings checks Spring Boot liveness. The health check does not affect local prototype state.
 
 ---
 
@@ -31,7 +31,7 @@ npm run dev
 
 ## 3. Environment Variables
 
-See [.env.example](.env.example). All `VITE_*` variables are validated at startup in [src/config/env.ts](src/config/env.ts) using Zod.
+See [.env.example](.env.example). All `VITE_*` variables are validated at startup in [src/config/env.ts](src/config/env.ts) using Zod. Configure `VITE_API_BASE_URL` before a production build and set `VITE_API_TIMEOUT_MS` between 1000 and 60000. `VITE_ENABLE_INTEGRATION_DIAGNOSTICS=true` enables `/dev/integration` in Vite development builds. See the [integration guide](../docs/architecture/frontend-backend-integration.md).
 
 - **Security Rule:** All `VITE_*` variables are embedded in the client bundle—**never** place database passwords, JWT secrets, or Gemini API keys in frontend env files.
 
@@ -80,5 +80,5 @@ See [.env.example](.env.example). All `VITE_*` variables are validated at startu
 | **PowerShell execution policy**  | Use `npm.cmd` (for example, `npm.cmd run dev`) if PowerShell blocks `npm.ps1`.                                           |
 | **Port `5173` already in use**   | Identify owning PID via `Get-NetTCPConnection -LocalPort 5173` (`strictPort: true` prevents silent port switching).      |
 | **Import alias `@/` fails**      | Confirm both `tsconfig.app.json` (`paths`) and `vite.config.ts`/`vitest.config.ts` (`resolve.alias`) map `@` -> `./src`. |
-| **Invalid env error at startup** | Check `VITE_API_BASE_URL` is a valid URL and `VITE_API_TIMEOUT` is `1000–60000` ms.                                      |
+| **Invalid env error at startup** | Check `VITE_API_BASE_URL` is a valid URL and `VITE_API_TIMEOUT_MS` is `1000–60000` ms.                                   |
 | **SPA 404 on refresh in prod**   | Configure host rewrite rules to serve `index.html` for unknown client routes.                                            |

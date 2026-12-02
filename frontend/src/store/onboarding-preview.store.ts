@@ -8,8 +8,12 @@ export const activities = ['Movement', 'Rest', 'Creative', 'Reading'] as const;
 export type Cohort = keyof typeof experiences;
 export type Duration = 15 | 20 | 30;
 
-interface Profile {
+export interface Profile {
   cohort: Cohort;
+  previewName?: string;
+  hiddenModules?: string[];
+  previewExperience?: string;
+  distraction?: string;
   target: string;
   goals: string;
   skills: string;

@@ -1,19 +1,14 @@
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
-  data: T;
+  data: T | null;
   timestamp: string;
+  requestId: string;
+  errorCode?: string;
 }
 
-export interface BackendHealthData {
-  application: string;
-  service: string;
-  status: string;
-  version: string;
-}
-
-export interface ApiError {
-  status?: number;
-  message: string;
-  code?: string;
+export interface ApiResult<T> {
+  body: ApiResponse<T> & { data: T };
+  httpStatus: number;
+  durationMs: number;
 }

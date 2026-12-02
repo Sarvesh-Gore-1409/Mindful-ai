@@ -1,25 +1,42 @@
 package com.mindfulstep.backend.common.service;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-/**
- * Lightweight database connectivity service active only when a JdbcTemplate
- * (and DataSource) is configured in the active Spring profile.
- */
 @Service
-@ConditionalOnBean(JdbcTemplate.class)
 public class DatabaseHealthService {
+    public enum DatabaseStatus { UP, DOWN, UNKNOWN }
 
-    private final JdbcTemplate jdbcTemplate;
+    private final ObjectProvider<JdbcTemplate> templates;
 
-    public DatabaseHealthService(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public DatabaseHealthService(ObjectProvider<JdbcTemplate> templates) {
+        this.templates = templates;
     }
 
     public boolean isDatabaseAvailable() {
-        Integer result = jdbcTemplate.queryForObject("SELECT 1", Integer.class);
-        return Integer.valueOf(1).equals(result);
+        return check() == DatabaseStatus.UP;
+    }
+
+    public DatabaseStatus check() {
+        JdbcTemplate jdbc = templates.getIfAvailable();
+        if (jdbc == null) {
+            return DatabaseStatus.UNKNOWN;
+        }
+        try {
+            Boolean available = jdbc.execute((ConnectionCallback<Boolean>) connection -> {
+                try (var statement = connection.createStatement()) {
+                    statement.setQueryTimeout(2);
+                    try (var result = statement.executeQuery("SELECT 1")) {
+                        return result.next() && result.getInt(1) == 1;
+                    }
+                }
+            });
+            return Boolean.TRUE.equals(available) ? DatabaseStatus.UP : DatabaseStatus.DOWN;
+        } catch (DataAccessException ex) {
+            return DatabaseStatus.DOWN;
+        }
     }
 }

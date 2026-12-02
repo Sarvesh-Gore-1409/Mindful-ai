@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useDemoAccess } from '@/features/auth/dashboard-access';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BriefcaseBusiness, GraduationCap } from 'lucide-react';
 import { GoalQuiz } from '@/features/goal-discovery/GoalQuiz';
 import { recommend } from '@/features/career/paths';
@@ -19,7 +20,13 @@ export function OnboardingPage() {
   const profile = useProfile((state) => state.profile);
   const save = useProfile((state) => state.update);
   const navigate = useNavigate();
-  const [draft, setDraft] = useState(profile);
+  const [params] = useSearchParams();
+  const [draft, setDraft] = useState(() => {
+    const experience = params.get('experience');
+    return experience === 'student' || experience === 'professional'
+      ? { ...profile, cohort: experience as Cohort }
+      : profile;
+  });
   const [stage, setStage] = useState(0);
   const [direction, setDirection] = useState<'target' | 'discover' | ''>(
     profile.target ? 'target' : profile.interests.length ? 'discover' : '',
@@ -40,6 +47,7 @@ export function OnboardingPage() {
       path: target ? '' : (recommend(draft.interests, draft.work)[0]?.id ?? ''),
     });
     if (draft.reduction !== profile.reduction) useWellness.getState().setTarget(1, draft.reduction);
+    useDemoAccess.getState().enable();
     navigate('/dashboard');
   };
 

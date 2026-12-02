@@ -12,25 +12,27 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { Metric, SampleDay } from '@/features/analytics/sample-analytics';
+import type { Metric } from '@/features/analytics/sample-analytics';
 
-export type Series = { key: Metric; label: string; color?: string };
+export type Series<K extends string = Metric> = { key: K; label: string; color?: string };
 
-export function MetricChart({
+export function MetricChart<K extends string>({
   title,
   description,
   data,
   series,
   kind = 'line',
+  sample = true,
 }: {
   title: string;
   description: string;
-  data: SampleDay[];
-  series: Series[];
+  data: ({ date: string } & Record<K, number>)[];
+  series: Series<K>[];
+  sample?: boolean;
   kind?: 'line' | 'bar' | 'donut';
 }) {
   const Chart = kind === 'bar' ? BarChart : LineChart;
-  const color = (entry: Series) => entry.color ?? 'var(--primary)';
+  const color = (entry: Series<K>) => entry.color ?? 'var(--primary)';
   const donut = series.map((entry) => ({
     name: entry.label,
     value: data.reduce((sum, day) => sum + day[entry.key], 0),
@@ -110,7 +112,7 @@ export function MetricChart({
             </ResponsiveContainer>
           </div>
           <details>
-            <summary>View sample values</summary>
+            <summary>{sample ? 'View sample values' : 'View chart values'}</summary>
             <div className="table-scroll">
               <table>
                 <caption className="sr-only">{title}</caption>
@@ -148,7 +150,11 @@ export function MetricChart({
           </details>
         </>
       ) : (
-        <p className="inset">No sample data in this range. Select the last 3 or 7 sample days.</p>
+        <p className="inset">
+          {sample
+            ? 'No sample data in this range. Select the last 3 or 7 sample days.'
+            : 'No entries in this date range.'}
+        </p>
       )}
     </article>
   );

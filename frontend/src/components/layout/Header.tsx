@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Bell, Menu, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { env } from '@/config/env';
@@ -8,14 +9,20 @@ interface HeaderProps {
   onToggleSidebar?: (trigger: HTMLElement) => void;
   showSidebarToggle?: boolean;
   sidebarExpanded?: boolean;
+  hideTheme?: boolean;
+  tools?: ReactNode;
 }
 
 export function Header({
   onToggleSidebar,
   showSidebarToggle = false,
   sidebarExpanded,
+  hideTheme = false,
+  tools,
 }: HeaderProps) {
-  const cohort = useProfile((state) => state.profile.cohort);
+  const experience = useProfile(
+    (state) => state.profile.previewExperience || experiences[state.profile.cohort],
+  );
   return (
     <header className="site-header glass">
       <a className="skip-link" href="#main-content">
@@ -40,12 +47,14 @@ export function Header({
           </Link>
         </div>
         {showSidebarToggle ? (
-          <div className="header-context">
-            <span>{experiences[cohort]}</span>
-            <time>
-              {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date())}
-            </time>
-          </div>
+          tools ? null : (
+            <div className="header-context">
+              <span>{experience}</span>
+              <time>
+                {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date())}
+              </time>
+            </div>
+          )
         ) : (
           <nav aria-label="Primary navigation" className="header-nav">
             <Link to="/">Home</Link>
@@ -55,8 +64,9 @@ export function Header({
           </nav>
         )}
         <div className="header-tools">
-          <ThemeSelector />
-          {showSidebarToggle && (
+          {!hideTheme && <ThemeSelector />}
+          {tools}
+          {showSidebarToggle && !tools && (
             <>
               <span
                 className="icon-placeholder"

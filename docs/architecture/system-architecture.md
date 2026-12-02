@@ -9,7 +9,7 @@ MindfulStep AI is designed as a **monorepo** housing four loosely coupled runtim
 3. **AI/ML Service (`ai-service/`)** — Python FastAPI, Scikit-learn, and server-side Gemini API integration
 4. **Browser Extension (`browser-extension/`)** — Chrome Manifest V3 extension
 
-All client-to-server and service-to-service communication uses **REST over HTTP/HTTPS** with JSON payloads.
+The Step 8 foundation uses versioned JSON REST for live health checks from React to Spring Boot. The [live integration diagram and sequence](frontend-backend-integration.md) describe the current system. The following system diagram includes planned modules and authentication.
 
 ---
 

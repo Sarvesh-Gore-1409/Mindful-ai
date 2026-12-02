@@ -143,15 +143,16 @@ MindfulStep-AI/
 
 * **Framework:** Spring Boot `4.1.3` (Java 17 bytecode target, Maven Wrapper `3.10.2`)
 * **Port:** `8080`
-* **Active Bootstrap Profile:** `bootstrap` (starts without MySQL auto-configuration for Step 4)
+* **Profiles:** `dev` connects to MySQL and enables account registration and sign-in. `bootstrap` starts without MySQL and supports the demo.
 * **Health Endpoints:**
   * `GET http://localhost:8080/api/v1/health`
   * `GET http://localhost:8080/actuator/health`
-* **Startup Command:**
+* **Startup command after configuring the MySQL environment variables:**
   ```powershell
   cd "D:\Mindful AI\MindfulStep-AI\backend"
-  .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=bootstrap"
+  .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
   ```
+  Use the `bootstrap` profile for demo mode. See the [backend setup](backend/README.md) for the required environment variables.
 * **Documentation:** [backend/README.md](backend/README.md) | [docs/architecture/backend-architecture.md](docs/architecture/backend-architecture.md)
 
 ---
@@ -163,8 +164,9 @@ MindfulStep-AI/
 * **Startup Command:**
   ```powershell
   cd "D:\Mindful AI\MindfulStep-AI\frontend"
-  npm run dev
+  npm.cmd run dev
   ```
+  Open [http://localhost:5173](http://localhost:5173). For real accounts, run the backend with the `dev` profile. The frontend defaults to `http://localhost:8080/api/v1` in development.
 * **Documentation:** [frontend/README.md](frontend/README.md) | [docs/architecture/frontend-architecture.md](docs/architecture/frontend-architecture.md)
 
 ---
@@ -174,4 +176,5 @@ MindfulStep-AI/
 * **Phase 1, Steps 1–5:** Completed. MySQL, Flyway `V1`, and the Spring Boot `dev` profile were verified in Step 5.
 * **Phase 1, Step 6:** The frontend foundation is committed as `aa91c0d`. Its TypeScript, lint, format, 22 tests, build, and local servers were verified.
 * **Phase 1, Step 7:** The interactive frontend prototype includes cohort-based onboarding, wellness tools, scripted interventions, rewards, career roadmaps, and sample analytics. See the [design system](docs/architecture/design-system.md) and [Step 7 verification](docs/testing/design-system-verification.md).
-* **Deferred:** Live frontend API integration, authentication, browser monitoring, and external AI.
+* **Phase 1, Step 8:** Spring Boot exposes liveness and development readiness. React shows API connectivity in Dashboard Settings, with opt-in development diagnostics. See the [local startup and architecture guide](docs/architecture/frontend-backend-integration.md) and [verification checklist](docs/testing/integration-verification.md).
+* **Deferred:** Authentication, browser monitoring, and external AI.

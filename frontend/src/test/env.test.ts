@@ -22,6 +22,20 @@ describe('parseEnv', () => {
     ).toThrow();
   });
 
+  it('rejects protocols, credentials, and invalid diagnostics flags', () => {
+    for (const url of [
+      'ftp://localhost/api/v1',
+      'https://user:pass@localhost/api/v1',
+      'https://localhost/api/v1?secret=1',
+    ]) {
+      expect(() => parseEnv({ VITE_API_BASE_URL: url })).toThrow();
+    }
+    expect(() => parseEnv({ VITE_ENABLE_INTEGRATION_DIAGNOSTICS: 'yes' })).toThrow();
+    expect(
+      parseEnv({ VITE_ENABLE_INTEGRATION_DIAGNOSTICS: 'false', VITE_API_TIMEOUT_MS: '4500' }),
+    ).toMatchObject({ enableDiagnostics: false, apiTimeout: 4500 });
+  });
+
   it('rejects out-of-range timeout values', () => {
     expect(() =>
       parseEnv({

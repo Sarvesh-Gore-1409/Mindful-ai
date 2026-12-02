@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export const rewards = { focus: 25, quiz: 50, offline: 15, milestone: 30, weekly: 100 };
+export const rewards = { focus: 25, quiz: 50, offline: 15, milestone: 30, weekly: 100, game: 20 };
 type Reward = keyof typeof rewards;
 
 interface Progress {

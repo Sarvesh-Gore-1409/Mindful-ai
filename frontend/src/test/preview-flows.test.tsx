@@ -2,6 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppProviders } from '@/app/providers/AppProviders';
 import { AppRoutes } from '@/app/router/AppRouter';
 import { ThemeSelector } from '@/components/layout/ThemeSelector';
 import { FocusTimer } from '@/features/focus/FocusTimer';
@@ -23,9 +24,11 @@ function Clocks() {
 
 function AtRoute({ route }: { route: string }) {
   return (
-    <MemoryRouter initialEntries={[route]}>
-      <AppRoutes />
-    </MemoryRouter>
+    <AppProviders>
+      <MemoryRouter initialEntries={[route]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </AppProviders>
   );
 }
 
@@ -143,7 +146,7 @@ describe('Step 7 preview', () => {
 
   it('opens the restricted-site overlay, restores focus on Escape, and exercises every choice', async () => {
     const user = userEvent.setup();
-    render(<AtRoute route="/dashboard" />);
+    render(<AtRoute route="/dashboard?demo=1" />);
     const trigger = await screen.findByRole('button', { name: 'Simulate Restricted App Launch' });
     await user.click(trigger);
     let dialog = screen.getByRole('dialog', { name: 'MindfulStep AI Assistant' });

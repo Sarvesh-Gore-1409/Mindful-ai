@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PreviewHeading } from '@/components/common/PreviewHeading';
+import { BackendConnectionStatus } from '@/features/system/components/BackendConnectionStatus';
 import { experiences, useProfile, type Cohort } from '@/store/onboarding-preview.store';
 
 export function SettingsPage() {
@@ -35,6 +36,7 @@ export function SettingsPage() {
         <p>Reminder preference is local to this preview.</p>
         <Link to="/onboarding">Edit onboarding and wellness goals →</Link>
       </section>
+      <BackendConnectionStatus />
     </div>
   );
 }

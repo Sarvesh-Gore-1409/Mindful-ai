@@ -1,0 +1,487 @@
+.genz-shell .page-container {
+  max-width: 83rem;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.7rem);
+}
+.genz-dashboard {
+  display: grid;
+  gap: 1.35rem;
+  min-width: 0;
+}
+.genz-shell :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+.genz-shell p {
+  text-wrap: pretty;
+}
+.genz-account-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.genz-experience,
+.genz-avatar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--blush);
+  color: var(--ink-action);
+  font-weight: 750;
+  border-radius: 2rem;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.75rem;
+}
+.genz-header-date {
+  color: var(--secondary-ink);
+  margin-inline: 0.2rem;
+}
+.genz-menu {
+  position: relative;
+}
+.genz-menu summary {
+  list-style: none;
+  cursor: pointer;
+}
+.genz-menu summary::-webkit-details-marker {
+  display: none;
+}
+.genz-icon-link,
+.genz-user {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.55rem;
+  min-height: 2.55rem;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  color: var(--ink-action);
+  border-radius: 50%;
+  font-weight: 800;
+}
+.genz-user {
+  background: var(--beige);
+}
+.genz-popover {
+  z-index: 10;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.45rem);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  box-shadow: var(--landing-shadow);
+  width: min(16rem, 75vw);
+  padding: 0.85rem;
+  text-align: left;
+}
+.genz-shell .genz-popover h2 {
+  font-size: 1.05rem;
+}
+.genz-shell .header-tools {
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+.genz-masthead {
+  display: grid;
+  gap: 0.55rem;
+}
+.genz-dashboard .genz-masthead h1 {
+  font-size: clamp(2.4rem, 4.8vw, 5.05rem);
+  line-height: 1.02;
+  max-width: 18ch;
+}
+.genz-masthead p:last-child {
+  color: var(--secondary-ink);
+  font-size: 1rem;
+}
+.genz-kicker,
+.genz-stage {
+  color: var(--ink-action);
+  font-weight: 750;
+  font-size: 0.75rem;
+}
+.genz-companion {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  border: 1px solid var(--edge);
+  border-radius: 1.65rem;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: var(--landing-shadow);
+}
+.genz-avatar {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  isolation: isolate;
+  background: var(--blush);
+  min-height: 22rem;
+}
+.genz-avatar-art {
+  height: 100%;
+  display: grid;
+  align-content: stretch;
+  overflow: hidden;
+}
+.genz-avatar-art img {
+  width: 100%;
+  height: 100%;
+  min-height: 22rem;
+  object-fit: cover;
+  object-position: 50% 44%;
+}
+.genz-avatar-label {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  background: var(--paper);
+  box-shadow: var(--landing-shadow);
+}
+.genz-chat {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+  padding: clamp(1rem, 2.8vw, 2rem);
+}
+.genz-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+.genz-shell .genz-chat h2 {
+  font-size: clamp(1.7rem, 2.6vw, 2.45rem);
+}
+.genz-shell .genz-chat h3 {
+  font-size: clamp(1.15rem, 1.7vw, 1.48rem);
+}
+.genz-progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  appearance: none;
+  accent-color: var(--ink-action);
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 0;
+  background: var(--blush);
+}
+.genz-progress::-webkit-progress-bar {
+  background: var(--blush);
+}
+.genz-progress::-webkit-progress-value {
+  background: var(--ink-action);
+}
+.genz-progress::-moz-progress-bar {
+  background: var(--ink-action);
+}
+.genz-chat-line,
+.genz-chat-user {
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: var(--oat);
+  padding: 0.73rem 0.85rem;
+  overflow-wrap: anywhere;
+}
+.genz-chat-line strong,
+.genz-chat-user strong {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ink-action);
+  margin-bottom: 0.2rem;
+}
+.genz-chat-user {
+  max-width: 90%;
+  justify-self: end;
+  background: var(--blush);
+  border-radius: 1rem 1rem 0.25rem 1rem;
+}
+.genz-chat-log {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 19rem;
+  overflow: auto;
+}
+.genz-chat-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+.genz-voice {
+  grid-column: 1/-1;
+}
+.genz-voice summary,
+.genz-chat-details summary,
+.genz-text-button {
+  color: var(--ink-action);
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.genz-text-button {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0.2rem 0;
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+}
+.genz-chat-details {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--edge);
+}
+.genz-chat-details > div {
+  margin-top: 0.7rem;
+}
+.genz-answer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 0.45rem;
+  overflow-wrap: anywhere;
+}
+.genz-plan ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+}
+.genz-plan li + li {
+  margin-top: 0.3rem;
+}
+.genz-quick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.genz-quick article {
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.26rem 0.57rem;
+  align-items: center;
+}
+.genz-quick article svg {
+  color: var(--ink-action);
+  width: 1.08rem;
+}
+.genz-quick span {
+  font-size: 0.77rem;
+  color: var(--secondary-ink);
+}
+.genz-quick strong {
+  grid-column: 2;
+  font-size: 1.18rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.genz-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.genz-card {
+  display: grid;
+  position: relative;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(0.95rem, 2.3vw, 1.4rem);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 1.25rem;
+}
+.genz-shell .genz-card h2 {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+}
+.genz-tile-icon {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: var(--blush);
+  color: var(--ink-action);
+}
+.genz-today {
+  grid-column: span 7;
+}
+.genz-learning {
+  grid-column: span 5;
+  background: var(--oat);
+  isolation: isolate;
+}
+.genz-learning img {
+  width: min(8rem, 32%);
+  height: auto;
+  border-radius: 35% 5% 35% 5%;
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  opacity: 0.86;
+  z-index: -1;
+}
+.genz-learning p {
+  max-width: 22ch;
+}
+.genz-wellness,
+.genz-games,
+.genz-growth {
+  grid-column: span 4;
+}
+.genz-games {
+  background: var(--blush);
+}
+.genz-games .genz-tile-icon {
+  background: var(--paper);
+}
+.genz-card-link {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+  font-weight: 750;
+  color: var(--ink-action);
+}
+.genz-mini-schedule {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+}
+.genz-mini-schedule li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: baseline;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 0.25rem;
+}
+.genz-mini-schedule time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink-action);
+}
+.genz-next strong {
+  color: var(--ink-action);
+  margin-right: 0.45rem;
+}
+.genz-shell .genz-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.65rem;
+}
+.genz-week article {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--oat);
+  border-radius: 0.9rem;
+}
+.genz-week ul {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+.genz-kind {
+  display: inline-block;
+  padding: 0.12rem 0.4rem;
+  background: var(--oat);
+  border-radius: 1rem;
+  color: var(--secondary-ink);
+  font-size: 0.73rem;
+  margin: 0.2rem;
+}
+.genz-kind[data-kind='learning'],
+.genz-kind[data-kind='recreation'] {
+  background: var(--blush);
+  color: var(--ink-action);
+}
+.genz-shell .workspace-table td select {
+  min-width: 7rem;
+}
+.genz-career-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0;
+  list-style: none;
+}
+.genz-career-flow li {
+  background: var(--blush);
+  color: var(--ink-action);
+  padding: 0.35rem 0.65rem;
+  border-radius: 2rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.genz-career-card img {
+  width: 100%;
+  height: 9rem;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+@media (max-width: 780px) {
+  .genz-companion {
+    grid-template-columns: 1fr;
+  }
+  .genz-avatar {
+    min-height: 0;
+  }
+  .genz-avatar-art {
+    height: clamp(10.5rem, 44vw, 17rem);
+  }
+  .genz-avatar-art img {
+    min-height: 0;
+    height: 100%;
+    object-position: center 38%;
+  }
+  .genz-quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .genz-today,
+  .genz-learning,
+  .genz-wellness,
+  .genz-games,
+  .genz-growth {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 480px) {
+  .genz-today,
+  .genz-learning,
+  .genz-wellness,
+  .genz-games,
+  .genz-growth {
+    grid-column: 1/-1;
+  }
+  .genz-header-date {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .genz-shell .header-tools {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .genz-shell .header-inner {
+    gap: 0.38rem;
+  }
+}
+.genz-avatar-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--ink-action);
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 9rem);
+}

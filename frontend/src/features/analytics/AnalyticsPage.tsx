@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MetricChart, type Series } from '@/components/charts/MetricChart';
 import { PreviewHeading } from '@/components/common/PreviewHeading';
+import { BrowsingPlan } from '@/features/workspace/BrowsingPlan';
 import { sampleAnalytics } from './sample-analytics';
 
 const usage: Series[] = [
@@ -16,6 +17,8 @@ export function AnalyticsPage() {
       <PreviewHeading title="Analytics & Reports">
         Explore fictional sample data for November 2026.
       </PreviewHeading>
+      <BrowsingPlan />
+      <h2>Example browser and wellness charts</h2>
       <label className="field self-start">
         Date range
         <select value={range} onChange={(event) => setRange(event.target.value)}>

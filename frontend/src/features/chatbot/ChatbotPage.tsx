@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { MentorPortrait, mentorImage } from '@/pages/landing/MentorPortrait';
+import { VoiceControls } from '@/features/workspace/VoiceControls';
 import { Bot } from 'lucide-react';
 import { PreviewHeading } from '@/components/common/PreviewHeading';
 import { useIntervention } from '@/store/intervention-preview.store';
@@ -47,6 +50,16 @@ export function ChatbotPage() {
       <PreviewHeading title="MindfulStep AI Assistant">
         Scripted responses for study, career, wellness, and focus.
       </PreviewHeading>
+      <section className="panel workspace-companion">
+        <div className="workspace-mentor">
+          <MentorPortrait source={mentorImage} greeting />
+        </div>
+        <div className="stack">
+          <h2>How can I help?</h2>
+          <p>Use the text box, a suggested topic, or optional on-device voice tools.</p>
+          <Link to="/dashboard/timetable">Plan or reschedule an activity</Link>
+        </div>
+      </section>
       <div className="panel glass stack">
         <div className="action-row">
           <button
@@ -86,6 +99,10 @@ export function ChatbotPage() {
             </button>
           ))}
         </div>
+        <VoiceControls
+          text={messages.at(-1)?.text ?? welcome}
+          onDictate={(value) => setDraft(value.slice(0, 600))}
+        />
         <form
           className="stack"
           onSubmit={(event) => {

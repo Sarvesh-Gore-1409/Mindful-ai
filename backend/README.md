@@ -4,7 +4,7 @@
 The MindfulStep AI backend is a **modular monolithic** Java service built with **Spring Boot `4.1.3`**, **Java 17** bytecode target (`maven.compiler.release=17`), and **Maven Wrapper (`3.10.2`)**.
 
 * **Core:** Spring Boot WebMVC, Validation, Actuator
-* **Security:** Spring Security (restrictive foundation; JWT planned for Phase 2)
+* **Security:** Spring Security, BCrypt password hashing, cookie-based sessions, CSRF protection and origin allowlisting
 * **Persistence (Step 5+):** Spring Data JPA, Hibernate, MySQL Connector/J, Flyway
 * **Testing:** Spring Boot Starter Test, WebMVC Test, Security Test
 
@@ -13,10 +13,11 @@ The MindfulStep AI backend is a **modular monolithic** Java service built with *
 ## 2. Package Architecture (`com.mindfulstep.backend`)
 
 * `config/` — `SecurityConfig`, `CorsConfig`
-* `common/controller/` — `HealthController`
+* `account/` — registration, sign-in, logout and saved dashboard preferences
+* `common/controller/` — `HealthController`, `SystemController`
 * `common/dto/` — `ApiResponse<T>`
 * `exception/` — `GlobalExceptionHandler`
-* **Planned Feature Modules (Phase 2+):** `auth`, `user`, `onboarding`, `activity`, `detox`, `gamification`, `career`, `roadmap`, `chatbot`, `productivity`, `analytics`, `consent`, `admin`, `integration`
+* **Planned Feature Modules (Phase 2+):** `activity`, `detox`, `gamification`, `career`, `roadmap`, `chatbot`, `productivity`, `analytics`, `consent`, `admin`, `integration`
 
 ---
 
@@ -32,7 +33,7 @@ The MindfulStep AI backend is a **modular monolithic** Java service built with *
 ---
 
 ## 4. Environment Variables
-See [backend/.env.example](.env.example) and root [.env.example](../.env.example).
+Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `DB_MIGRATION_USERNAME` and `DB_MIGRATION_PASSWORD` using the runtime and Flyway accounts you set up in [database/README.md](../database/README.md). `DB_URL` defaults to `jdbc:mysql://localhost:3306/mindfulstep_db` in `dev`. Flyway applies `V2__create_user_accounts.sql` when the dev server starts. See [backend/.env.example](.env.example) and root [.env.example](../.env.example).
 
 > **Important:** Spring Boot does **not** automatically load `.env` files. Supply environment variables via PowerShell (`$env:...`), Eclipse/IntelliJ run configurations, or an explicit env loader.
 
@@ -49,25 +50,28 @@ cd "D:\Mindful AI\MindfulStep-AI\backend"
 # Run full verification & package JAR
 .\mvnw.cmd clean verify
 
-# Start backend in bootstrap profile (port 8080)
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=bootstrap"
+# Start the complete dev stack after supplying the database environment variables
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
 
 # Run packaged JAR
-java -jar target/backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=bootstrap
+java -jar target/backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=dev
 ```
 
 ---
 
-## 6. Implemented Endpoints (Step 4)
+## 6. Implemented Endpoints
 
-* `GET /api/v1/health` — Returns `ApiResponse` with service status (`200 OK`). Does **not** verify MySQL or FastAPI connectivity yet.
-* `GET /actuator/health` — Returns `{"status":"UP"}` (`200 OK`).
-* All other endpoints (including `/actuator/env`, `/api/v1/private`) return `403 Forbidden`.
+* `GET /api/v1/health` returns application liveness with a request ID.
+* `GET /actuator/health` returns native Spring Boot summary health.
+* `GET /api/v1/system/info` and `GET /api/v1/system/readiness` require the development profile. Readiness returns `503` when the database is unavailable.
+* `GET /api/v1/auth/status` reports whether MySQL account storage is available. `GET /api/v1/auth/csrf` initializes the request token for account writes.
+* `POST /api/v1/auth/register` and `POST /api/v1/auth/login` establish an authenticated session. `GET /api/v1/auth/me`, `PUT /api/v1/auth/workspace/{section}` and `POST /api/v1/auth/logout` require that session.
+* The default policy denies the remaining endpoints. See the [API foundation](../docs/api/api-foundation.md) and [local integration guide](../docs/architecture/frontend-backend-integration.md).
 
 ### Security & CORS Summary
-* HTTP Basic, form login, and logout are disabled.
+* The account API rotates the session on sign-in and invalidates it on logout. Session cookies are HttpOnly, SameSite=Lax and Secure in the `prod` profile. The frontend sends the CSRF header for account writes.
 * An explicit empty `UserDetailsService` prevents Spring Boot from generating a default user/password while keeping the `SecurityFilterChain` active.
-* CORS allows `GET` and `OPTIONS` from `app.frontend.url` (default `http://localhost:5173`) on `/api/**`.
+* Credentialed CORS is limited to `/api/v1/auth/**` and the explicit `CORS_ALLOWED_ORIGINS` allowlist. The local default is `http://localhost:5173`. For HTTPS deployment, use the same site for the frontend and API so the browser can send the session cookie.
 
 ---
 
@@ -80,4 +84,4 @@ java -jar target/backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=bootstrap
 ## 8. Troubleshooting & Current Limitations
 * **Port `8080` in use:** Check `Get-NetTCPConnection -LocalPort 8080`.
 * **Java version mismatch:** Ensure `JAVA_HOME` points to JDK 17+ (`pom.xml` compiles with `--release 17`).
-* **Current Limitations:** Database auto-configuration is excluded in `bootstrap` and `test` profiles; JWT auth, MySQL integration, and business modules are not yet implemented.
+* The `bootstrap` and `test` profiles support the guest demo. Password recovery requires a mail service. The companion uses scripted guidance, and browser tracking requires a connected consent-based extension.

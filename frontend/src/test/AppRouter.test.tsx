@@ -20,9 +20,14 @@ describe('AppRouter and Layouts', () => {
     renderAtRoute('/');
 
     expect(
-      await screen.findByRole('heading', {
-        name: /Take Control of Your Digital Life\./i,
-      }),
+      await screen.findByRole(
+        'heading',
+        {
+          name: /^Less Scrolling/i,
+          level: 1,
+        },
+        { timeout: 4000 },
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
@@ -34,14 +39,16 @@ describe('AppRouter and Layouts', () => {
     const user = userEvent.setup();
     renderAtRoute('/');
 
-    const loginLink = await screen.findByRole('link', { name: /^Login$/i });
+    const loginLink = await screen.findByRole('link', { name: /^Login$/i }, { timeout: 4000 });
     await user.click(loginLink);
 
-    expect(await screen.findByRole('heading', { name: /User Login/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Welcome back/i, level: 1 }, { timeout: 4000 }),
+    ).toBeInTheDocument();
   });
 
   it('renders nested dashboard routes inside DashboardLayout with sidebar', async () => {
-    renderAtRoute('/dashboard/detox');
+    renderAtRoute('/dashboard/detox?demo=1');
 
     expect(
       await screen.findByRole('heading', { name: /Adaptive Digital Detox/i }),

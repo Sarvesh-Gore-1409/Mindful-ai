@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { useGenZ } from '@/features/genz/useGenZWorkspace';
+import { GenZHeader } from '@/features/genz/HeaderTools';
+import '@/features/genz/genz.css';
 import { Outlet } from 'react-router-dom';
+import { PeachTheme } from '@/components/layout/PeachPublic';
+import { SessionActions } from '@/features/auth/components/SessionActions';
+import '@/features/workspace/workspace.css';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -11,6 +17,7 @@ import { usePreviewClocks } from '@/hooks/usePreviewClocks';
 const mobileQuery = '(max-width: 900px)';
 
 export function DashboardLayout() {
+  const genZ = useGenZ();
   const sidebarOpen = useUIStore((state) => state.sidebarOpen);
   const toggleSidebar = useUIStore((state) => state.toggleSidebar);
   const [mobile, setMobile] = useState(() => window.matchMedia?.(mobileQuery).matches ?? false);
@@ -29,8 +36,19 @@ export function DashboardLayout() {
   }, []);
 
   return (
-    <div className="app-shell">
+    <PeachTheme
+      className={genZ ? 'peach-workspace app-shell genz-shell' : 'peach-workspace app-shell'}
+    >
       <Header
+        hideTheme
+        tools={
+          genZ ? (
+            <>
+              <GenZHeader />
+              <SessionActions />
+            </>
+          ) : undefined
+        }
         showSidebarToggle
         sidebarExpanded={mobile ? drawer : sidebarOpen}
         onToggleSidebar={(button) => {
@@ -59,11 +77,16 @@ export function DashboardLayout() {
           </PreviewDialog>
         )}
         <main className="page-container" id="main-content" tabIndex={-1} ref={main}>
+          {!genZ && (
+            <div className="workspace-session">
+              <SessionActions />
+            </div>
+          )}
           <Outlet />
         </main>
       </div>
       <Footer />
       <InterventionOverlay />
-    </div>
+    </PeachTheme>
   );
 }
