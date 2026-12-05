@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useBuddyAudio, buddyChime } from '@/features/genz/audio';
 import { Mic, Volume2, VolumeX } from 'lucide-react';
 
 type LocalRecognition = EventTarget & {
@@ -6,6 +7,7 @@ type LocalRecognition = EventTarget & {
   lang: string;
   start(): void;
   abort(): void;
+  stop(): void;
 };
 type LocalRecognitionConstructor = {
   new (): LocalRecognition;
@@ -24,12 +26,15 @@ export function VoiceControls({
   onDictate,
   onState,
   allowDictation = true,
+  buddy = false,
 }: {
   text: string;
   onDictate: (value: string) => void;
   onState?: (state: 'speaking' | 'listening' | undefined) => void;
   allowDictation?: boolean;
+  buddy?: boolean;
 }) {
+  const prefs = useBuddyAudio();
   const [message, setMessage] = useState('');
   const [listening, setListening] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -52,17 +57,26 @@ export function VoiceControls({
   };
   const speak = () => {
     const synth = window.speechSynthesis;
-    const voice = synth
-      ?.getVoices()
-      .find((candidate) => candidate.localService && candidate.lang.startsWith('en'));
+    const language = buddy ? prefs.language : 'en-US';
+    const voices = synth?.getVoices().filter((candidate) => candidate.localService) ?? [];
+    const voice =
+      voices.find((candidate) => candidate.lang === language) ??
+      voices.find((candidate) => candidate.lang.startsWith(language.slice(0, 2)));
     if (!synth || !voice) {
-      setMessage('An English voice is unavailable on this device. You can read the message here.');
+      setMessage(
+        'A local voice for this language is unavailable. The full message is shown in text.',
+      );
       return;
     }
     stopSpeaking();
     const line = new SpeechSynthesisUtterance(text);
     line.voice = voice;
     line.lang = voice.lang;
+    if (buddy) {
+      line.volume = prefs.volume;
+      line.rate = 0.96;
+      line.pitch = 1.12;
+    }
     line.onstart = () => onState?.('speaking');
     const finish = () => {
       if (utterance.current !== line) return;
@@ -78,7 +92,7 @@ export function VoiceControls({
 
   const dictate = async () => {
     if (recognition.current) {
-      recognition.current.abort();
+      recognition.current.stop();
       return;
     }
     const API = recognitionApi();
@@ -86,7 +100,7 @@ export function VoiceControls({
       setMessage('On-device dictation is unavailable here. You can type your reply.');
       return;
     }
-    const lang = 'en-US';
+    const lang = buddy ? prefs.language : 'en-US';
     setListening(true);
     setMessage('Checking on-device dictation…');
     try {
@@ -125,7 +139,7 @@ export function VoiceControls({
       });
     } catch {
       if (!active.current) return;
-      setMessage('On-device English dictation is unavailable. You can type your reply.');
+      setMessage('On-device dictation is unavailable for this language. You can type your reply.');
       setListening(false);
     }
   };
@@ -133,8 +147,13 @@ export function VoiceControls({
   return (
     <div className="stack">
       <div className="workspace-actions">
-        <button type="button" className="landing-chip" onClick={speak} disabled={muted || !text}>
-          <Volume2 size={16} aria-hidden="true" /> Read aloud
+        <button
+          type="button"
+          className="landing-chip"
+          onClick={speak}
+          disabled={muted || !text || (buddy && (!prefs.voice || prefs.volume === 0))}
+        >
+          <Volume2 size={16} aria-hidden="true" /> {buddy ? 'Play or replay voice' : 'Read aloud'}
         </button>
         <button type="button" className="landing-chip" onClick={stopSpeaking}>
           Stop speaking
@@ -154,13 +173,85 @@ export function VoiceControls({
           <button
             type="button"
             className="landing-chip"
-            disabled={listening && message === 'Checking on-device dictation…'}
+            disabled={
+              (buddy && !prefs.microphone) ||
+              (listening && message === 'Checking on-device dictation…')
+            }
             onClick={() => void dictate()}
           >
             <Mic size={16} aria-hidden="true" /> {listening ? 'Stop microphone' : 'Use microphone'}
           </button>
         )}
       </div>
+      {buddy && (
+        <div className="buddy-audio-settings">
+          <label>
+            <input
+              type="checkbox"
+              checked={prefs.voice}
+              onChange={(event) => {
+                stopSpeaking();
+                useBuddyAudio.setState({ voice: event.target.checked });
+              }}
+            />{' '}
+            Voice on
+          </label>
+          {allowDictation && (
+            <label>
+              <input
+                type="checkbox"
+                checked={prefs.microphone}
+                onChange={(event) => {
+                  if (!event.target.checked) recognition.current?.abort();
+                  useBuddyAudio.setState({ microphone: event.target.checked });
+                }}
+              />{' '}
+              Microphone enabled
+            </label>
+          )}
+          <label>
+            Language{' '}
+            <select
+              aria-label="Language"
+              value={prefs.language}
+              onChange={(event) => {
+                stopSpeaking();
+                recognition.current?.abort();
+                useBuddyAudio.setState({ language: event.target.value as typeof prefs.language });
+              }}
+            >
+              <option value="en-US">English</option>
+              <option value="en-IN">Hinglish (Indian English)</option>
+              <option value="hi-IN">Hindi</option>
+            </select>
+          </label>
+          <label>
+            Volume{' '}
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={prefs.volume}
+              onChange={(event) => {
+                stopSpeaking();
+                useBuddyAudio.setState({ volume: Number(event.target.value) });
+              }}
+            />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={prefs.effects}
+              onChange={(event) => {
+                useBuddyAudio.setState({ effects: event.target.checked });
+                if (event.target.checked) buddyChime();
+              }}
+            />{' '}
+            Sound effects
+          </label>
+        </div>
+      )}
       {message && (
         <p className="workspace-muted" role="status">
           {message}

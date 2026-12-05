@@ -2,6 +2,7 @@ import { motion, useInView, useReducedMotion } from 'motion/react';
 import { useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { mentorImage } from '@/pages/landing/MentorPortrait';
+import { Robot } from './Robot';
 import { avatarLabels, type AvatarState, type Journey } from './journey';
 
 const pose = {
@@ -29,6 +30,18 @@ export function Avatar({
   const reduce = useReducedMotion();
   const image =
     appearance === 'campus' ? import.meta.env.BASE_URL + 'landing-student.webp' : mentorImage;
+  if (!appearance) {
+    return (
+      <div className="genz-avatar" data-state={state}>
+        <div className="buddy-avatar-stage">
+          <Robot state={state} />
+        </div>
+        <span className="genz-avatar-label">
+          <Sparkles size={15} aria-hidden="true" /> Mira · {avatarLabels[state]}
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="genz-avatar" ref={art} data-state={state}>
       <div className="genz-avatar-art">

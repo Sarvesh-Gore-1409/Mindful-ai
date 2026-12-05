@@ -5,15 +5,42 @@ import { initialSettings, settingsSchema, type Settings } from '@/features/works
 const short = z.string().max(240);
 export const journeySchema = z.object({
   step: z.number().int().min(0).max(10),
+  started: z.boolean().optional(),
+  chat: z
+    .array(
+      z.object({
+        role: z.enum(['You', 'Mira']),
+        content: z.string().min(1).max(400),
+        actionId: z
+          .enum(['timetable', 'career', 'roadmap', 'browsing', 'progress', 'games', 'focus'])
+          .optional(),
+      }),
+    )
+    .max(16)
+    .optional(),
   paused: z.boolean(),
   approved: z.boolean(),
   answers: z.record(z.string(), short),
   settings: settingsSchema,
+  careerNotes: z.object({ style: short, shortGoal: short, longGoal: short }).optional(),
   estimated: z.number().int().min(0).max(1440).optional(),
   appearance: z.enum(['peach', 'campus']).optional(),
   privacy: z
     .object({
       consent: z.boolean(),
+      started: z.boolean().optional(),
+      chat: z
+        .array(
+          z.object({
+            role: z.enum(['You', 'Mira']),
+            content: z.string().min(1).max(400),
+            actionId: z
+              .enum(['timetable', 'career', 'roadmap', 'browsing', 'progress', 'games', 'focus'])
+              .optional(),
+          }),
+        )
+        .max(16)
+        .optional(),
       paused: z.boolean(),
       excluded: z.array(z.string().max(200)).max(30),
     })
@@ -32,7 +59,7 @@ export const chatSteps = [
   {
     key: 'mood',
     label: 'Check-in',
-    question: 'Before we get started, how are you doing today?',
+    question: "Hiiii! What's upppp? How's your day going? Don't say just fine, I need the tea! 😂",
     suggestions: ['Doing well', 'Feeling a little tired', 'Ready to explore'],
   },
   {
@@ -132,8 +159,14 @@ export function interestCategories(answers: Journey['answers']) {
   return interests.filter((_, index) => categoryPatterns[index]?.test(text));
 }
 
-export function journeyCareers(answers: Journey['answers']) {
-  const choices = recommend(interestCategories(answers), '');
+export function journeyCareers(answers: Journey['answers'], workStyle?: string) {
+  const styles: Record<string, string> = {
+    Creative: 'Designing creative experiences',
+    Analytical: 'Analyzing information',
+    'People and management': 'Managing projects',
+    Technical: 'Building technology',
+  };
+  const choices = recommend(interestCategories(answers), styles[workStyle ?? ''] ?? '');
   const named = careerPaths.find(
     (path) => path.title.toLowerCase() === answers.career?.trim().toLowerCase(),
   );

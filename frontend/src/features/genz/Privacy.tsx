@@ -44,8 +44,10 @@ export function GenZPrivacy() {
           ...initialJourney,
           privacy,
           appearance: workspace.journey.appearance,
+          chat: workspace.journey.chat,
+          careerNotes: workspace.journey.careerNotes,
         });
-      else await browsing.save({ ...browsing.value, estimates: {} });
+      else await browsing.save({ ...browsing.value, estimates: {}, apps: [] });
       setNotice(
         kind === 'setup' ? 'Saved setup answers cleared.' : 'Manual screen-time estimates cleared.',
       );
@@ -127,8 +129,8 @@ export function GenZPrivacy() {
       <section className="panel stack">
         <h2>Conversation and browsing data</h2>
         <p>
-          Your account stores structured setup answers. Open chat messages stay on the current page.
-          Voice is optional and uses supported on-device tools.
+          Your account stores structured setup answers and up to 16 recent messages. You can clear
+          chat from Mira’s conversation. Voice is optional and uses supported on-device tools.
         </p>
         <div className="workspace-actions">
           <DeleteData

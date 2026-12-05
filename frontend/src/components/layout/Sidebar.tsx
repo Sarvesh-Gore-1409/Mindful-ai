@@ -60,9 +60,9 @@ const genZGroups = [
   [
     'My space',
     [
-      ['', 'Overview', LayoutDashboard],
-      ['assistant', 'AI Companion', Bot],
-      ['career', 'AI Career Discovery', Compass],
+      ['', 'Home', LayoutDashboard],
+      ['assistant', 'My AI Buddy', Bot],
+      ['career', 'Career Discovery', Compass],
       ['timetable', 'My Timetable', CalendarDays],
       ['roadmap', 'Learning Roadmap', BookOpen],
     ],
@@ -70,8 +70,8 @@ const genZGroups = [
   [
     'Habits',
     [
-      ['screen-time', 'Screen-Time Analytics', BarChart3],
-      ['games', 'Mind Games', Gamepad2],
+      ['screen-time', 'Digital Habits', BarChart3],
+      ['games', 'Brain Playground', Gamepad2],
       ['focus', 'Focus Sessions', Timer],
       ['detox', 'Digital Detox', Leaf],
       ['offline', 'Offline Activities', TreeDeciduous],

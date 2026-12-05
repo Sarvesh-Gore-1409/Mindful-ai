@@ -27,7 +27,9 @@ export function GenZSettings() {
           />{' '}
           Prefer voluntary wellness reminders
         </label>
-        <p>Browser reminders will need the browser extension connection.</p>
+        <p>
+          Show a reminder in the dashboard up to ten minutes before a scheduled activity starts.
+        </p>
         <div className="workspace-actions">
           <Link to="/dashboard/profile">Edit my profile</Link>
           <Link to="/dashboard/assistant">Companion setup and appearance</Link>

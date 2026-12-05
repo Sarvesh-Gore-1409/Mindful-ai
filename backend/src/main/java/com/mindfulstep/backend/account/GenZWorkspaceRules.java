@@ -12,11 +12,17 @@ final class GenZWorkspaceRules {
 
     private static final Pattern TIME = Pattern.compile("(?:[01]\\d|2[0-3]):[0-5]\\d");
     private static final Set<String> ACTIVITIES = Set.of("commitment", "routine", "learning", "recreation", "break");
-    private static final Map<String, String> GAMES = Map.of(
-        "logic-master", "Logic Master", "memory-match", "Memory Match", "code-quest", "Code Quest",
-        "brain-puzzle", "Brain Puzzle", "career-quiz", "Career Quiz", "flashcards", "Knowledge Flashcards",
-        "decision-master", "Decision Master", "focus-challenge", "Focus Challenge"
+    private static final Map<String, String> GAMES = Map.ofEntries(
+        Map.entry("logic-master", "Logic Master"), Map.entry("memory-match", "Memory Match"),
+        Map.entry("code-quest", "Code Quest"), Map.entry("brain-puzzle", "Brain Puzzle"),
+        Map.entry("career-quiz", "Career Quiz"), Map.entry("flashcards", "Knowledge Flashcards"),
+        Map.entry("decision-master", "Decision Master"), Map.entry("focus-challenge", "Focus Challenge"),
+        Map.entry("sudoku", "Sudoku"), Map.entry("word-puzzles", "Word Puzzles"),
+        Map.entry("quick-maths", "Quick Maths"), Map.entry("pattern-recognition", "Pattern Recognition"),
+        Map.entry("reaction-time", "Reaction Time")
     );
+    private static final Set<String> CHAT_ROLES = Set.of("You", "Mira");
+    private static final Set<String> CHAT_ACTIONS = Set.of("timetable", "career", "roadmap", "browsing", "progress", "games", "focus");
     private static final Set<String> ANSWERS = Set.of(
         "interests", "skills", "situation", "career", "sleep", "commitments", "learning", "estimate", "target"
     );
@@ -42,7 +48,9 @@ final class GenZWorkspaceRules {
         if (!journey.isObject() || !number(journey.path("step"), 0, 10)
                 || !journey.path("paused").isBoolean() || !journey.path("approved").isBoolean()
                 || (journey.path("approved").asBoolean() && journey.path("step").asInt() != 10)
-                || !settings(journey.path("settings"))) return false;
+                || !settings(journey.path("settings"))
+                || (journey.has("started") && !journey.path("started").isBoolean())
+                || !chat(journey.path("chat"))) return false;
         JsonNode answers = journey.path("answers");
         if (!answers.isObject()) return false;
         for (var entry : answers.properties()) {
@@ -50,6 +58,16 @@ final class GenZWorkspaceRules {
                     || entry.getValue().asString().length() > 240) return false;
         }
         return !journey.has("estimated") || number(journey.path("estimated"), 0, 1440);
+    }
+
+    private static boolean chat(JsonNode chat) {
+        if (chat.isMissingNode()) return true;
+        if (!chat.isArray() || chat.size() > 16) return false;
+        for (JsonNode line : chat) {
+            if (!CHAT_ROLES.contains(line.path("role").asString("")) || !text(line.path("content"), 400)
+                    || (line.has("actionId") && !CHAT_ACTIONS.contains(line.path("actionId").asString("")))) return false;
+        }
+        return true;
     }
 
     private static boolean timetable(JsonNode value) {

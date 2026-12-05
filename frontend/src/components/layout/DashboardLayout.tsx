@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useGenZ } from '@/features/genz/useGenZWorkspace';
 import { GenZHeader } from '@/features/genz/HeaderTools';
 import '@/features/genz/genz.css';
+import '@/features/genz/buddy.css';
+import { BuddyReminder } from '@/features/genz/BuddyReminder';
+import { BuddyDock } from '@/features/genz/BuddyDock';
 import { Outlet } from 'react-router-dom';
 import { PeachTheme } from '@/components/layout/PeachPublic';
 import { SessionActions } from '@/features/auth/components/SessionActions';
@@ -82,10 +85,12 @@ export function DashboardLayout() {
               <SessionActions />
             </div>
           )}
+          {genZ && <BuddyReminder />}
           <Outlet />
         </main>
       </div>
       <Footer />
+      {genZ && <BuddyDock />}
       <InterventionOverlay />
     </PeachTheme>
   );

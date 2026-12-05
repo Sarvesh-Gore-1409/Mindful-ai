@@ -9,6 +9,11 @@ export const gameNames = [
   'Knowledge Flashcards',
   'Decision Master',
   'Focus Challenge',
+  'Sudoku',
+  'Word Puzzles',
+  'Quick Maths',
+  'Pattern Recognition',
+  'Reaction Time',
 ] as const;
 export const gameRoutes = [
   'logic-master',
@@ -19,12 +24,21 @@ export const gameRoutes = [
   'flashcards',
   'decision-master',
   'focus-challenge',
+  'sudoku',
+  'word-puzzles',
+  'quick-maths',
+  'pattern-recognition',
+  'reaction-time',
 ] as const;
 export const gameLink = (name: Game) => '/dashboard/games/' + gameRoutes[gameNames.indexOf(name)];
 export type Game = (typeof gameNames)[number];
 const results = z.object({
   played: z.number().int().nonnegative(),
   best: z.number().int().min(0).max(100),
+  days: z
+    .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+    .max(60)
+    .optional(),
 });
 export const gamesSchema = z.partialRecord(z.enum(gameNames), results);
 export type GameResults = z.infer<typeof gamesSchema>;
@@ -37,12 +51,77 @@ export const gameDescriptions: Record<Game, string> = {
   'Knowledge Flashcards': 'Practice recalling ideas about learning and technology.',
   'Decision Master': 'Practice making choices when priorities compete.',
   'Focus Challenge': 'Give close attention to details and patterns.',
+  Sudoku: 'Fill a four-by-four number grid.',
+  'Word Puzzles': 'Unscramble words and spot letter patterns.',
+  'Quick Maths': 'Warm up with three short sums.',
+  'Pattern Recognition': 'Find the missing piece in each sequence.',
+  'Reaction Time': 'Wait for the cue and test your reflexes.',
 };
 type Question = { prompt: string; options: string[]; correct: number; explain: string };
 export const questions: Record<
-  Exclude<Game, 'Memory Match' | 'Knowledge Flashcards'>,
+  Exclude<Game, 'Memory Match' | 'Knowledge Flashcards' | 'Sudoku' | 'Reaction Time'>,
   Question[]
 > = {
+  'Word Puzzles': [
+    {
+      prompt: 'Unscramble HPAEC to name a fruit.',
+      options: ['Peach', 'Cheap', 'Each'],
+      correct: 0,
+      explain: 'The clue is a stone fruit with a soft skin.',
+    },
+    {
+      prompt: 'Which word is spelled the same forwards and backwards?',
+      options: ['Mint', 'Level', 'Peach'],
+      correct: 1,
+      explain: 'LEVEL reads identically in both directions.',
+    },
+    {
+      prompt: 'Find the word that shares a root with “replay”.',
+      options: ['Repeat', 'Layer', 'Playful'],
+      correct: 2,
+      explain: 'Replay and playful both use “play”.',
+    },
+  ],
+  'Quick Maths': [
+    {
+      prompt: 'What is 18 + 27?',
+      options: ['35', '45', '55'],
+      correct: 1,
+      explain: '18 + 20 + 7 equals 45.',
+    },
+    {
+      prompt: 'What is 7 × 8?',
+      options: ['54', '64', '56'],
+      correct: 2,
+      explain: 'Seven groups of eight add up to 56.',
+    },
+    {
+      prompt: 'What is one quarter of 80?',
+      options: ['20', '16', '25'],
+      correct: 0,
+      explain: '80 divided by 4 equals 20.',
+    },
+  ],
+  'Pattern Recognition': [
+    {
+      prompt: '2, 4, 8, 16… What comes next?',
+      options: ['24', '32', '36'],
+      correct: 1,
+      explain: 'Each number doubles.',
+    },
+    {
+      prompt: 'Circle, triangle, square, circle… What comes next?',
+      options: ['Triangle', 'Circle', 'Square'],
+      correct: 0,
+      explain: 'The same three shapes repeat.',
+    },
+    {
+      prompt: 'A, C, F, J… What comes next?',
+      options: ['L', 'M', 'O'],
+      correct: 2,
+      explain: 'Move 2, 3, 4, then 5 positions along the alphabet.',
+    },
+  ],
   'Logic Master': [
     {
       prompt: 'All roses are flowers. A tulip is a flower. Does it follow that a tulip is a rose?',

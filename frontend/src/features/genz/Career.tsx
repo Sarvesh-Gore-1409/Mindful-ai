@@ -44,10 +44,18 @@ export function GenZCareer() {
   const [comparison, setComparison] = useState<CareerPath[]>([]);
   const [candidate, setCandidate] = useState<CareerPath>();
   const [notice, setNotice] = useState('');
+  const [notes, setNotes] = useState(
+    workspace.journey.careerNotes ?? { style: '', shortGoal: '', longGoal: '' },
+  );
+  const [editedInterests, setEditedInterests] = useState(workspace.journey.answers.interests ?? '');
+  const [editedSkills, setEditedSkills] = useState(workspace.journey.answers.skills ?? '');
   const categories = [
     ...new Set([...workspace.profile.interests, ...interestCategories(workspace.journey.answers)]),
   ];
-  const recommended = journeyCareers(workspace.journey.answers);
+  const recommended = journeyCareers(
+    workspace.journey.answers,
+    workspace.journey.careerNotes?.style,
+  );
   const ordered = [
     ...recommended,
     ...careerPaths.filter((path) => !recommended.some(({ id }) => id === path.id)),
@@ -74,6 +82,85 @@ export function GenZCareer() {
           ready.
         </p>
       </header>
+      <details className="panel stack">
+        <summary>My interests, strengths and goals</summary>
+        <form
+          className="stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void workspace
+              .save(
+                {
+                  ...workspace.journey,
+                  careerNotes: notes,
+                  answers: {
+                    ...workspace.journey.answers,
+                    interests: editedInterests.trim(),
+                    skills: editedSkills.trim(),
+                  },
+                },
+                {
+                  skills: editedSkills.trim(),
+                  interests: interestCategories({
+                    ...workspace.journey.answers,
+                    interests: editedInterests.trim(),
+                    skills: editedSkills.trim(),
+                  }),
+                },
+              )
+              .then(() => setNotice('Career preferences saved and recommendations refreshed.'))
+              .catch(() => undefined);
+          }}
+        >
+          <label className="field">
+            Interests
+            <input
+              maxLength={240}
+              value={editedInterests}
+              onChange={(event) => setEditedInterests(event.target.value)}
+            />
+          </label>
+          <label className="field">
+            Strengths
+            <input
+              maxLength={240}
+              value={editedSkills}
+              onChange={(event) => setEditedSkills(event.target.value)}
+            />
+          </label>
+          <label className="field">
+            How I like to work
+            <select
+              value={notes.style}
+              onChange={(event) => setNotes({ ...notes, style: event.target.value })}
+            >
+              <option value="">Still exploring</option>
+              {['Creative', 'Analytical', 'People and management', 'Technical'].map((style) => (
+                <option key={style}>{style}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            Short-term goal
+            <input
+              maxLength={240}
+              value={notes.shortGoal}
+              onChange={(event) => setNotes({ ...notes, shortGoal: event.target.value })}
+            />
+          </label>
+          <label className="field">
+            Long-term goal
+            <input
+              maxLength={240}
+              value={notes.longGoal}
+              onChange={(event) => setNotes({ ...notes, longGoal: event.target.value })}
+            />
+          </label>
+          <button className="btn-primary self-start" type="submit" disabled={workspace.pending}>
+            Save and refresh recommendations
+          </button>
+        </form>
+      </details>
       <ol className="genz-career-flow" aria-label="Career pathway">
         {flow.map((item) => (
           <li key={item}>{item}</li>

@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Sudoku, ReactionGame } from '@/features/genz/BrainGames';
+import { buddyChime } from '@/features/genz/audio';
+import { localDayKey } from '@/features/workspace/timetable';
 import { useGenZ } from '@/features/genz/useGenZWorkspace';
 import { useRewards } from '@/store/gamification-preview.store';
 import { Check, Gamepad2 } from 'lucide-react';
@@ -28,13 +31,29 @@ export function GamesPage() {
 
 function GamesHub({ initial, invalid }: { initial?: Game; invalid: boolean }) {
   const genZ = useGenZ();
-  const award = useRewards((state) => state.award);
+  const { award, points } = useRewards();
   const profile = useProfile((state) => state.profile);
   const workspace = useWorkspace('games', gamesSchema, emptyResults);
   const [game, setGame] = useState<Game | undefined>(initial);
   const [round, setRound] = useState(0);
   const [score, setScore] = useState<number>();
   const [saved, setSaved] = useState(false);
+  const dayKey = localDayKey(new Date());
+  const challenge =
+    gameNames[
+      (new Date().getFullYear() * 366 + new Date().getMonth() * 31 + new Date().getDate()) %
+        gameNames.length
+    ]!;
+  const playedDays = new Set(
+    Object.values(workspace.value).flatMap((result) => result?.days ?? []),
+  );
+  const day = new Date();
+  if (!playedDays.has(dayKey)) day.setDate(day.getDate() - 1);
+  let streak = 0;
+  while (playedDays.has(localDayKey(day))) {
+    streak += 1;
+    day.setDate(day.getDate() - 1);
+  }
   const suggested = recommendGames(profile.previewExperience, profile.interests);
   const begin = (choice: Game) => {
     setGame(choice);
@@ -45,6 +64,7 @@ function GamesHub({ initial, invalid }: { initial?: Game; invalid: boolean }) {
   const finish = (value: number) => {
     setScore(value);
     setSaved(false);
+    if (genZ) buddyChime(true);
   };
   const save = async () => {
     if (!game || score === undefined || saved) return;
@@ -52,7 +72,11 @@ function GamesHub({ initial, invalid }: { initial?: Game; invalid: boolean }) {
     try {
       await workspace.save({
         ...workspace.value,
-        [game]: { played: (prior?.played ?? 0) + 1, best: Math.max(score, prior?.best ?? 0) },
+        [game]: {
+          played: (prior?.played ?? 0) + 1,
+          best: Math.max(score, prior?.best ?? 0),
+          days: genZ ? [...new Set([dayKey, ...(prior?.days ?? [])])].sort().slice(-60) : undefined,
+        },
       });
       if (genZ) award('game', gameRoutes[gameNames.indexOf(game)]!);
       setSaved(true);
@@ -64,14 +88,29 @@ function GamesHub({ initial, invalid }: { initial?: Game; invalid: boolean }) {
   return (
     <div className="stack">
       <header className="workspace-title">
-        <h1>{genZ && game ? game : 'Mind Games'}</h1>
+        <h1>{genZ ? (game ?? 'Brain Playground') : 'Mind Games'}</h1>
         <p>Practice recall, reasoning and problem-solving at your own pace.</p>
       </header>
       {invalid && <p role="status">Choose one of the available games.</p>}
-      {genZ && initial && <Link to="/dashboard/games">Back to Mind Games</Link>}
+      {genZ && initial && <Link to="/dashboard/games">Back to Brain Playground</Link>}
+      {genZ && !initial && (
+        <section className="panel stack">
+          <h2>Daily challenge</h2>
+          <p>
+            {challenge} ·{' '}
+            {workspace.value[challenge]?.days?.includes(dayKey) ? 'Done today' : 'Ready to play'}
+          </p>
+          <p>
+            Level {1 + Math.floor(points / 100)} · {points} XP · {streak} day streak
+          </p>
+          <Link className="genz-card-link" to={gameLink(challenge)}>
+            Play today’s challenge
+          </Link>
+        </section>
+      )}
       {(!genZ || !initial) && (
         <section className="workspace-game-options" aria-label="Choose a game">
-          {gameNames.map((name) =>
+          {(genZ ? gameNames : gameNames.slice(0, 8)).map((name) =>
             genZ ? (
               <Link key={name} className="panel workspace-game-choice" to={gameLink(name)}>
                 <strong>{name}</strong>
@@ -130,6 +169,10 @@ function GamesHub({ initial, invalid }: { initial?: Game; invalid: boolean }) {
                 <p role="alert">Could not save your score. Try again.</p>
               )}
             </div>
+          ) : game === 'Sudoku' ? (
+            <Sudoku key={round} finish={finish} />
+          ) : game === 'Reaction Time' ? (
+            <ReactionGame key={round} finish={finish} />
           ) : game === 'Memory Match' ? (
             <MemoryGame key={round} finish={finish} />
           ) : game === 'Knowledge Flashcards' ? (

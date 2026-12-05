@@ -5,6 +5,7 @@ import { baseBrowsing, browsingSchema } from '@/features/workspace/browsing';
 import { MetricChart } from '@/components/charts/MetricChart';
 import { useWorkspace } from '@/features/auth/workspace';
 import { localDayKey } from '@/features/workspace/timetable';
+import { AppUsage } from './AppUsage';
 import { useGenZWorkspace } from './useGenZWorkspace';
 
 const websites = [
@@ -58,6 +59,7 @@ export function GenZScreenTime() {
         </article>
       </div>
       <BrowsingPlan />
+      <AppUsage target={profile.reduction} />
       <label className="field self-start">
         Date range
         <select value={range} onChange={(e) => setRange(Number(e.target.value))}>

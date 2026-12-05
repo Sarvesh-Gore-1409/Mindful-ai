@@ -40,6 +40,20 @@ class GenZWorkspaceRulesTest {
             """), json.createObjectNode())).isFalse();
     }
 
+    @Test
+    void onlyAcceptsBoundedMessagesWithKnownRolesAndActions() {
+        assertThat(profileChat("[{\"role\":\"Mira\",\"content\":\"Review the plan\",\"actionId\":\"timetable\"}]")).isTrue();
+        assertThat(profileChat("[{\"role\":\"External\",\"content\":\"Hello\"}]")).isFalse();
+        assertThat(profileChat("[{\"role\":\"Mira\",\"content\":\"Hello\",\"actionId\":\"external\"}]")).isFalse();
+    }
+
+    private boolean profileChat(String messages) {
+        var profile = json.readTree("""
+            {"genZJourney":{"step":0,"started":true,"paused":false,"approved":false,"answers":{},"settings":%s,"chat":%s}}
+            """.formatted(settings, messages));
+        return GenZWorkspaceRules.accepts("profile", profile, json.createObjectNode());
+    }
+
     private boolean timetable(String rows) {
         var table = json.readTree("""
             {"settings":%s,"week":[[%s],[],[],[],[],[],[]]}

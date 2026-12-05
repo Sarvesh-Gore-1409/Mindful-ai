@@ -21,6 +21,7 @@ import {
 import { gamesSchema, recommendGames } from '@/features/workspace/games';
 import { browsingSchema, baseBrowsing } from '@/features/workspace/browsing';
 import { careerPaths } from '@/features/career/paths';
+import { BuddyWelcome } from './BuddyWelcome';
 import { Companion } from './Companion';
 import { useGenZWorkspace } from './useGenZWorkspace';
 
@@ -28,6 +29,18 @@ const dateShort = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'num
 const motionImages = import.meta.env.BASE_URL;
 
 export function GenZDashboard() {
+  const { journey } = useGenZWorkspace();
+  if (!journey.started && journey.step === 0) return <BuddyWelcome />;
+  if (!journey.approved)
+    return (
+      <div className="genz-dashboard">
+        <Companion compact />
+      </div>
+    );
+  return <PersonalOverview />;
+}
+
+function PersonalOverview() {
   const { journey, profile } = useGenZWorkspace();
   const plan = useWorkspace('timetable', planSchema, emptyPlan);
   const games = useWorkspace('games', gamesSchema, {});

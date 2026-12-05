@@ -6,7 +6,12 @@ import { careerPaths } from '@/features/career/paths';
 import { useRewards, rewards } from '@/store/gamification-preview.store';
 import { useWorkspace } from '@/features/auth/workspace';
 import { baseBrowsing, browsingSchema } from '@/features/workspace/browsing';
-import { emptyPlan, localDayKey, planSchema } from '@/features/workspace/timetable';
+import {
+  emptyPlan,
+  getScheduleStatus,
+  localDayKey,
+  planSchema,
+} from '@/features/workspace/timetable';
 import { gamesSchema } from '@/features/workspace/games';
 import { useGenZWorkspace } from './useGenZWorkspace';
 
@@ -74,6 +79,24 @@ export function GenZProgress() {
   );
   const completed = activity.filter(([, state]) => state === 'completed').length;
   const skipped = activity.length - completed;
+  const today = new Date();
+  const schedule = getScheduleStatus(timetable, today);
+  const pending = schedule.rows.filter(
+    (row) => !timetable.activityLog?.[[localDayKey(today), row.start, row.end, row.kind].join('|')],
+  ).length;
+  const tracked = new Map<string, { date: string; completed: number; learning: number }>();
+  const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  for (const [key, status] of activity) {
+    if (status !== 'completed') continue;
+    const [date, start, end, kind] = key.split('|');
+    if (!date || !start || !end) continue;
+    const row = tracked.get(date) ?? { date, completed: 0, learning: 0 };
+    row.completed++;
+    if (kind === 'learning') row.learning += (1440 + minutes(end) - minutes(start)) % 1440;
+    tracked.set(date, row);
+  }
+  const taskDays = [...tracked.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const learningMinutes = taskDays.reduce((sum, row) => sum + row.learning, 0);
   const sessions = Object.values(events).filter((kind) => kind === 'focus').length;
   const career = careerPaths.find(({ id }) => id === profile.path);
   const milestones =
@@ -99,14 +122,15 @@ export function GenZProgress() {
         <article className="genz-card">
           <h2>Timetable</h2>
           <p>
-            <strong>{completed}</strong> completed · {skipped} skipped
+            <strong>{completed}</strong> completed · {skipped} skipped · {pending} pending today
           </p>
           <Link to="/dashboard/timetable">Open timetable</Link>
         </article>
         <article className="genz-card">
           <h2>Focus</h2>
           <p>
-            <strong>{sessions}</strong> completed sessions, all time
+            <strong>{sessions}</strong> completed sessions, all time.{' '}
+            {Math.round(learningMinutes / 6) / 10} learning hours in this period.
           </p>
           <Link to="/dashboard/focus">Start a focus session</Link>
         </article>
@@ -129,6 +153,14 @@ export function GenZProgress() {
           <Link to="/dashboard/achievements">Explore achievements</Link>
         </article>
       </div>
+      <p>{taskDays.length} active days with completed activities in this period.</p>
+      <MetricChart
+        title="Daily consistency"
+        description="Number of timetable activities you marked complete."
+        data={taskDays}
+        sample={false}
+        series={[{ key: 'completed', label: 'Completed tasks' }]}
+      />
       <MetricChart
         title="Estimated recreational browsing"
         description="Manual entries during the selected period."

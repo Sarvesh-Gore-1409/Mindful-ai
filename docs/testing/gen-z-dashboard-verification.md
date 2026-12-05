@@ -43,3 +43,12 @@ The Gen Z selection opens `/gen-z/auth`. This route reuses the existing registra
 React used port `5184`, Spring Boot used `8082`, and the isolated MySQL instance used `3309`. Flyway applied both existing migrations and readiness returned HTTP 200. The regular MySQL instance was outside this run.
 
 Chrome exercised the new account flow, draft and approval, progress persistence, sign-in recovery, user isolation, and 390-pixel mobile layout. The screenshot files are `backend/target/gen-z-verification/dashboard-desktop.png` and `backend/target/gen-z-verification/dashboard-mobile.png`.
+
+## Animated buddy update
+
+- The Gen Z account opens to a simple first-login screen. The mint robot uses the supplied video as a visual reference and animates its eyes, arm, mouth and posture for the relevant states. Reduced-motion settings pause those animations.
+- The floating buddy opens from every Gen Z dashboard page. Spring Boot saves the latest 16 chat messages in the signed-in account's MySQL workspace. The user can clear those messages in the chat. Replies use built-in English and Hinglish guidance.
+- Voice playback, dictation, language, microphone, volume and sound effects are optional. Audio stays on supported device services. Access to particular voices and speech languages depends on the browser and installed packs.
+- The Brain Playground adds Sudoku, Word Puzzles, Quick Maths, Pattern Recognition and Reaction Time. Daily challenges, play dates, streaks, XP levels and best scores use the saved account data. Digital Habits supports manually entered per-app minutes and clearly labels example browser analytics.
+- Career preferences can be edited and used to refresh recommendations. The daily and weekly planner remains editable and can show in-app reminders. Progress reports include completed activities, learning time and active days.
+- Verification uses React on port 5185, Spring Boot on 8083, and an isolated MySQL instance on 3310. The existing account API and MySQL migrations are reused. Live LLM replies, hosted speech, background reminders and an application-usage collector require separate integrations.
