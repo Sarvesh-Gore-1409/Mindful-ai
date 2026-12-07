@@ -1,104 +1,63 @@
-# Database Architecture — MindfulStep AI
+# Database Architecture & ER Diagram — MindfulStep AI
 
-> **Note:** This document defines provisional entity candidates and design standards for Phase 2. **No application tables have been created in Phase 1, Step 3.**
-
----
-
-## 1. Local & Target Database Standards
-
-| Property | Standard |
-| :--- | :--- |
-| **Database Engine** | MySQL (`8.0.46` retained locally; `8.4 LTS` compatible) |
-| **Database Name** | `mindfulstep_db` |
-| **Character Set / Collation** | `utf8mb4` / `utf8mb4_unicode_ci` |
-| **Storage Engine** | `InnoDB` |
-| **Timestamp Standard** | UTC (`TIMESTAMP` / `DATETIME` stored in UTC) |
-| **Schema Management** | Flyway (`backend/src/main/resources/db/migration/`) |
-| **ORM & Strategy** | Spring Data JPA + Hibernate (`ddl-auto=validate`) |
-| **Connection Pooling** | HikariCP |
+**Schema Status:** Normalized schema active via Flyway `V1`–`V7` (`mindfulstep_db`, `utf8mb4` / `utf8mb4_unicode_ci`, `InnoDB`).
 
 ---
 
-## 2. Planned Database Domains & Provisional Entity Candidates
+## 1. Entity-Relationship Diagram
 
-### Identity and Access Management
-* `users`
-* `roles`
-* `user_roles`
-* `user_profiles`
-* `refresh_tokens`
-
-### Privacy and Consent
-* `user_consents`
-* `consent_history`
-* `privacy_preferences`
-* `data_deletion_requests`
-
-### Browser Activity Monitoring
-* `browser_devices`
-* `website_categories`
-* `websites`
-* `activity_sessions`
-* `daily_usage_summaries`
-
-### Adaptive Digital Detox
-* `detox_plans`
-* `detox_rules`
-* `usage_limits`
-* `detox_interventions`
-* `detox_progress`
-
-### Gamification
-* `user_points`
-* `points_transactions`
-* `badges`
-* `user_badges`
-* `challenges`
-* `user_challenges`
-* `streaks`
-
-### Productivity Management
-* `focus_sessions`
-* `tasks`
-* `goals`
-* `productivity_logs`
-
-### Career Guidance
-* `career_profiles`
-* `skills`
-* `user_skills`
-* `career_paths`
-* `career_recommendations`
-* `skill_assessments`
-
-### Personalized Learning Roadmaps
-* `learning_roadmaps`
-* `roadmap_milestones`
-* `learning_resources`
-* `learning_progress`
-
-### AI Chatbot
-* `chat_sessions`
-* `chat_messages`
-* `ai_recommendations`
-
-### Analytics and Administration
-* `analytics_snapshots`
-* `notifications`
-* `audit_logs`
-* `system_settings`
+```mermaid
+erDiagram
+    user_account ||--o| user_profile : has
+    user_account ||--o| user_consent : grants
+    user_account ||--o| detox_plan : configures
+    user_account ||--o| arcade_allowance : tracks
+    user_account ||--o{ password_reset_token : requests
+    user_account ||--o{ career_goal : pursues
+    user_account ||--o{ learning_milestone : completes
+    user_account ||--o{ timetable_activity : schedules
+    user_account ||--o{ chat_conversation : owns
+    chat_conversation ||--o{ chat_message : contains
+    user_account ||--o{ chat_message : authors
+    user_account ||--o{ browser_activity : records
+    user_account ||--o{ daily_usage_summary : aggregates
+    user_account ||--o{ focus_session : logs
+    user_account ||--o{ game_result : plays
+    user_account ||--o{ xp_transaction : earns
+    user_account ||--o{ user_achievement : unlocks
+```
 
 ---
 
-## 3. Database Design Standards (Phase 2+)
+## 2. Implemented Tables (`V2`–`V7`)
 
-* **Normalization:** Target Third Normal Form (3NF) where appropriate; evaluate denormalization (e.g., `daily_usage_summaries`, `analytics_snapshots`) only when justified by query patterns.
-* **Naming:** Consistent `snake_case` for all table and column names.
-* **Keys & Constraints:** Explicit primary keys, foreign key constraints, and unique constraints for business identifiers (e.g., `email`, `slug`, `domain`).
-* **Indexing:** Index foreign keys and frequent filter/sort columns (`user_id`, `created_at`, `session_date`, etc.).
-* **Timestamps:** Store and process all application timestamps in **UTC**.
-* **Transactions & Concurrency:** Manage transactions in Spring Boot `@Service` boundaries; use optimistic locking (`@Version`) where concurrent updates occur (e.g., `user_points`, `streaks`).
-* **Pagination:** Enforce pagination on all list/analytics queries.
-* **Cascading:** Avoid uncontrolled `ON DELETE CASCADE` on audit/history tables; handle lifecycle cleanup explicitly.
-* **Migrations & Validation:** Flyway owns all DDL changes; Hibernate runs with `ddl-auto=validate` and `open-in-view=false`.
-* **Retention & Auditing:** Apply data retention policies to granular browsing telemetry and maintain privacy-aware audit logs.
+### Identity, Recovery & Arcade (`V2`–`V5`)
+* `user_account` — Core account identity (`id`, `email`, `preferred_name`, `password_hash`, `experience`, `terms_accepted_at`, `auth_version`, `workspace` JSON preserved during transition, `workspace_migrated_at`, `workspace_migration_version`).
+* `arcade_allowance` — Daily Gen Z arcade time budget and lease (`email` FK -> `user_account(email)`).
+* `password_reset_token` & `password_recovery_rate_limit` — Hashed single-use password reset tokens and sliding-window rate limits.
+
+### Normalized Workspace Tables (`V6` + Backfill `V7` + `WorkspaceNormalizationService`)
+| Table | Unique Scope | Purpose |
+| :--- | :--- | :--- |
+| `user_profile` | `uk_user_profile_user (user_id)` | Preferences, academic/professional details, timetable defaults, routine state |
+| `career_goal` | `uk_career_goal_user_path (user_id, career_path)` | Selected career paths, learning style, short/long goals |
+| `learning_milestone` | `uk_learning_milestone_user_key (user_id, milestone_key)` | Concept mastery stages & saved/watched resources |
+| `timetable_activity` | `uk_timetable_activity_user_entry (user_id, entry_key)` | Weekly schedule slots and dated completion/skip logs |
+| `chat_conversation` | `uk_chat_conversation_user_thread (user_id, thread_uuid)` | Mochi, adaptive companion, and onboarding conversations |
+| `chat_message` | `uk_chat_message_conv_uuid (conversation_id, message_uuid)` | Message history, intent, topic, hearts, and action pointers |
+| `browser_activity` | `uk_browser_activity_user_entry (user_id, entry_uuid)` | Consent-gated domain/app usage records |
+| `daily_usage_summary` | `uk_daily_usage_user_date (user_id, summary_date)` | Aggregated daily screen-time and learning minutes |
+| `focus_session` | `uk_focus_session_user_key (user_id, session_key)` | Recorded focus sessions (`session_date`, `duration_minutes`) |
+| `game_result` | `uk_game_result_user_game (user_id, game_name)` | Educational game play counts, best scores, and last round telemetry |
+| `xp_transaction` | `uk_xp_transaction_user_event (user_id, event_key)` | Deduplicated XP reward ledger (`focus`, `quiz`, `offline`, `milestone`, `weekly`, `game`) |
+| `user_achievement` | `uk_user_achievement_user_code (user_id, achievement_code)` | Unlocked badges derived from verified milestones and XP events |
+| `user_consent` | `uk_user_consent_user (user_id)` | Browser monitoring consent, pause toggle, excluded domains, terms timestamp |
+| `detox_plan` | `uk_detox_plan_user (user_id)` | Daily detox targets, recommendation status, tapering steps, reschedules |
+
+---
+
+## 3. Migration & Backward-Compatibility Strategy
+1. **Flyway `V6`:** Creates all 14 normalized tables with `ON DELETE CASCADE` foreign keys to `user_account(id)` and adds migration tracking columns (`workspace_migration_version`, `workspace_migrated_at`).
+2. **Flyway `V7` + `WorkspaceBackfillRunner`:** Idempotently backfills existing `user_account.workspace` JSON rows (`INSERT IGNORE` / `ON DUPLICATE KEY UPDATE`), first in SQL (`V7` -> version `1`) and then across all dynamic JSON maps via Java (`WorkspaceNormalizationService` -> version `2`).
+3. **Dual-Write Compatibility:** `JdbcAccountStore.save(...)` updates `user_account.workspace` JSON (preserving `GET /api/v1/auth/me` and `PUT /api/v1/auth/workspace/{section}` contracts) and synchronously persists normalized JPA entities inside the same `@Transactional` boundary.
+4. **Original Data Safety:** `user_account.workspace` is preserved untouched until full live MySQL parity is verified.
