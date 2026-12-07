@@ -1,8 +1,11 @@
 package com.mindfulstep.backend.config;
 
+import com.mindfulstep.backend.account.AccountSessionVersionFilter;
+import com.mindfulstep.backend.account.AccountStore;
 import com.mindfulstep.backend.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
@@ -14,9 +17,12 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
@@ -25,10 +31,12 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment environment, ObjectMapper json,
-            SecurityContextRepository contexts, CsrfTokenRepository csrfTokens) throws Exception {
+            SecurityContextRepository contexts, CsrfTokenRepository csrfTokens,
+            ObjectProvider<AccountStore> stores) throws Exception {
         http
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
+            .addFilterAfter(new AccountSessionVersionFilter(stores, json), CsrfFilter.class)
             .securityContext(security -> security.securityContextRepository(contexts))
             .requestCache(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
@@ -50,7 +58,8 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.GET, "/api/v1/system/info", "/api/v1/system/readiness").permitAll();
                 }
                 auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/status", "/api/v1/auth/csrf").permitAll();
-                auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
+                    "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll();
                 auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated();
                 auth.requestMatchers(HttpMethod.PUT, "/api/v1/auth/workspace/*").authenticated();
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated();
@@ -69,6 +78,11 @@ public class SecurityConfig {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         json.writeValue(response.getOutputStream(), ApiResponse.failure(code, message, null));
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean

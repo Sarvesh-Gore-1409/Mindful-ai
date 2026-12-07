@@ -33,14 +33,20 @@ class JdbcAccountStore implements AccountStore {
     @Override
     public Optional<Account> find(String email) {
         return jdbc.query("""
-                SELECT email, preferred_name, password_hash, experience, workspace
+                SELECT email, preferred_name, password_hash, experience, workspace, auth_version
                 FROM user_account WHERE email = ?
                 """, (row, index) -> {
                     String workspace = row.getString("workspace");
                     return new Account(row.getString("email"), row.getString("preferred_name"),
                         row.getString("password_hash"), row.getString("experience"),
-                        workspace == null ? json.createObjectNode() : json.readTree(workspace));
+                        workspace == null ? json.createObjectNode() : json.readTree(workspace), row.getLong("auth_version"));
                 }, email).stream().findFirst();
+    }
+
+    @Override
+    public long authVersion(String email) {
+        return jdbc.query("SELECT auth_version FROM user_account WHERE email = ?",
+            (row, index) -> row.getLong("auth_version"), email).stream().findFirst().orElse(-1L);
     }
 
     @Override
@@ -49,7 +55,7 @@ class JdbcAccountStore implements AccountStore {
                 INSERT INTO user_account(email, preferred_name, password_hash, experience)
                 VALUES (?, ?, ?, ?)
                 """, email, name, hash, experience);
-        return new Account(email, name, hash, experience, json.createObjectNode());
+        return new Account(email, name, hash, experience, json.createObjectNode(), 0);
     }
 
     @Override

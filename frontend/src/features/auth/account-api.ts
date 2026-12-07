@@ -104,6 +104,30 @@ function useAccountMutation<T extends 'login' | 'register'>(path: T) {
   });
 }
 
+export function useRequestPasswordReset() {
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (input: { email: string }) => {
+      const response = await write('forgot-password', input);
+      data(z.null(), response.data);
+    },
+  });
+}
+
+export function useResetPassword() {
+  const query = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (input: { token: string; password: string }) => {
+      const response = await write('reset-password', input);
+      data(z.null(), response.data);
+    },
+    onSuccess: () => {
+      void query.invalidateQueries({ queryKey: accountKey });
+    },
+  });
+}
+
 export function useSignOut() {
   const query = useQueryClient();
   return useMutation({
@@ -132,6 +156,11 @@ export function useSaveWorkspace() {
 
 export function accountError(error: unknown) {
   if (error instanceof ApiError) {
+    if (error.code === 'RECOVERY_UNAVAILABLE')
+      return 'Password recovery is temporarily unavailable. Try again later.';
+    if (error.code === 'RESET_RATE_LIMITED')
+      return 'Too many reset attempts. Wait a few minutes before trying again.';
+    if (error.code === 'INVALID_PASSWORD') return 'Enter a password of 72 UTF-8 bytes or fewer.';
     if (error.code === 'INVALID_CREDENTIALS') return 'Email or password was incorrect.';
     if (error.code === 'EMAIL_IN_USE') return 'An account already uses this email. Try signing in.';
     if (error.code === 'FORBIDDEN' || error.status === 401)

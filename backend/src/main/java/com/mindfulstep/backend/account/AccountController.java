@@ -22,7 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -39,14 +39,16 @@ public class AccountController {
     private final ObjectProvider<AccountStore> stores;
     private final SecurityContextRepository contexts;
     private final CsrfTokenRepository csrfTokens;
-    private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder(12);
-    private final String dummyHash = passwords.encode(UUID.randomUUID().toString());
+    private final PasswordEncoder passwords;
+    private final String dummyHash;
 
     public AccountController(ObjectProvider<AccountStore> stores, SecurityContextRepository contexts,
-            CsrfTokenRepository csrfTokens) {
+            CsrfTokenRepository csrfTokens, PasswordEncoder passwords) {
         this.stores = stores;
         this.contexts = contexts;
         this.csrfTokens = csrfTokens;
+        this.passwords = passwords;
+        this.dummyHash = passwords.encode(UUID.randomUUID().toString());
     }
 
     @GetMapping("/status")
@@ -131,17 +133,19 @@ public class AccountController {
         request.changeSessionId();
         csrfTokens.saveToken(null, request, response);
         var context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-            account.email(), null, AuthorityUtils.createAuthorityList("ROLE_USER")));
+        var authentication = UsernamePasswordAuthenticationToken.authenticated(
+            account.email(), null, AuthorityUtils.createAuthorityList("ROLE_USER"));
+        authentication.setDetails(account.authVersion());
+        context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         contexts.saveContext(context, request, response);
     }
 
-    private static String normalize(String email) {
+    static String normalize(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
     }
 
-    private static int passwordBytes(String password) {
+    static int passwordBytes(String password) {
         return password.getBytes(StandardCharsets.UTF_8).length;
     }
 

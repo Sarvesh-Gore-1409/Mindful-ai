@@ -51,9 +51,9 @@ class AccountControllerTest {
             String hash = invocation.getArgument(2);
             assertThat(hash).isNotEqualTo(PASSWORD);
             assertThat(new BCryptPasswordEncoder().matches(PASSWORD, hash)).isTrue();
-            return new AccountStore.Account(EMAIL, "Avery", hash, "genX", json.createObjectNode());
+            return new AccountStore.Account(EMAIL, "Avery", hash, "genX", json.createObjectNode(), 0);
         });
-        when(store.find(EMAIL)).thenReturn(Optional.of(new AccountStore.Account(EMAIL, "Avery", "hash", "genX", json.createObjectNode())));
+        when(store.find(EMAIL)).thenReturn(Optional.of(new AccountStore.Account(EMAIL, "Avery", "hash", "genX", json.createObjectNode(), 0)));
 
         mvc.perform(get(BASE + "/status").header("Origin", ORIGIN)).andExpect(status().isOk())
             .andExpect(header().string("Access-Control-Allow-Credentials", "true"))

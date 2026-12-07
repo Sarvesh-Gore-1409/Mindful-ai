@@ -21,6 +21,7 @@ const ForgotPasswordPage = page(
   () => import('@/pages/auth/ForgotPasswordPage'),
   'ForgotPasswordPage',
 );
+const ResetPasswordPage = page(() => import('@/pages/auth/ResetPasswordPage'), 'ResetPasswordPage');
 const ExperiencePage = page(() => import('@/pages/onboarding/ExperiencePage'), 'ExperiencePage');
 const WelcomePage = page(() => import('@/pages/onboarding/WelcomePage'), 'WelcomePage');
 const QuestionnairePage = page(
@@ -84,6 +85,7 @@ export function AppRoutes() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/register/:experience" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/onboarding/experience" element={<ExperiencePage />} />
           <Route path="/onboarding/welcome" element={<WelcomePage />} />
           <Route path="/onboarding/questionnaire" element={<QuestionnairePage />} />

@@ -6,6 +6,7 @@ import { AppProviders } from '@/app/providers/AppProviders';
 import { AppRoutes } from '@/app/router/AppRouter';
 import { useJourney } from '@/features/onboarding/journey.store';
 import { apiClient } from '@/services/api/client';
+import { ApiError } from '@/services/api/api-error';
 import { useDemoAccess } from '@/features/auth/dashboard-access';
 import { useProfile } from '@/store/onboarding-preview.store';
 
@@ -57,7 +58,20 @@ describe('demo account journey', () => {
     expect(await screen.findByText('Spring Boot service online')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Forgot password?' }));
     await headline(/Forgot your password/i);
-    expect(screen.getByRole('button', { name: 'Send Reset Link' })).toBeDisabled();
+    vi.mocked(apiClient.get).mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: { header: 'X-CSRF-TOKEN', token: 'test-csrf-token-for-recovery' },
+      },
+    });
+    vi.spyOn(apiClient, 'request').mockRejectedValueOnce(
+      new ApiError('Unavailable', 'RECOVERY_UNAVAILABLE', 503),
+    );
+    await user.type(screen.getByRole('textbox', { name: 'Email address' }), 'morgan@example.test');
+    await user.click(screen.getByRole('button', { name: 'Send Reset Link' }));
+    expect(
+      await screen.findByText('Password recovery is temporarily unavailable. Try again later.'),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Back to Login' }));
     await headline(/Welcome back/i);
     await user.click(screen.getByRole('button', { name: 'Explore Demo' }));

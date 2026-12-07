@@ -84,4 +84,4 @@ java -jar target/backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=dev
 ## 8. Troubleshooting & Current Limitations
 * **Port `8080` in use:** Check `Get-NetTCPConnection -LocalPort 8080`.
 * **Java version mismatch:** Ensure `JAVA_HOME` points to JDK 17+ (`pom.xml` compiles with `--release 17`).
-* The `bootstrap` and `test` profiles support the guest demo. Password recovery requires a mail service. The companion uses scripted guidance, and browser tracking requires a connected consent-based extension.
+* The `bootstrap` and `test` profiles support the guest demo. Password recovery runs with a database-backed account profile and requires SMTP for email delivery. See the [password recovery setup](../docs/security/password-recovery.md). The companion uses scripted guidance, and browser tracking requires a connected consent-based extension.
