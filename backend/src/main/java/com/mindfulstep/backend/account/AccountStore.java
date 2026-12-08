@@ -11,6 +11,7 @@ public interface AccountStore {
     boolean available();
     Optional<Account> find(String email);
     long authVersion(String email);
+    Optional<Account> findUniqueName(String name, String experience);
     Account create(String email, String name, String passwordHash, String experience);
     void save(String email, String section, JsonNode value);
 }

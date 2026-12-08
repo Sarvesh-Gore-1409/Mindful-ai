@@ -1,0 +1,29 @@
+# Isolated virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local ML artifacts & raw data
+models/*.pkl
+models/*.joblib
+models/*.h5
+models/*.onnx
+logs/

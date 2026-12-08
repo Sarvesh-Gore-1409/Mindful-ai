@@ -66,6 +66,7 @@ java -jar target/backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=dev
 * `GET /api/v1/system/info` and `GET /api/v1/system/readiness` require the development profile. Readiness returns `503` when the database is unavailable.
 * `GET /api/v1/auth/status` reports whether MySQL account storage is available. `GET /api/v1/auth/csrf` initializes the request token for account writes.
 * `POST /api/v1/auth/register` and `POST /api/v1/auth/login` establish an authenticated session. `GET /api/v1/auth/me`, `PUT /api/v1/auth/workspace/{section}` and `POST /api/v1/auth/logout` require that session.
+* `GET /api/v1/ai/status` and `GET /api/v1/ai/info` expose FastAPI health and metadata to development diagnostics. Set the same `AI_SERVICE_API_KEY` on both servers. See the [AI integration guide](../docs/api/ai-service-integration.md).
 * The default policy denies the remaining endpoints. See the [API foundation](../docs/api/api-foundation.md) and [local integration guide](../docs/architecture/frontend-backend-integration.md).
 
 ### Security & CORS Summary

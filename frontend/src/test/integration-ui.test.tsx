@@ -53,6 +53,26 @@ beforeEach(() => {
     httpStatus: 200,
     durationMs: 11,
   });
+  vi.mocked(system.getAiStatus).mockResolvedValue({
+    body: { ...common, success: true, data: { ...health.body.data, service: 'ai-service' } },
+    httpStatus: 200,
+    durationMs: 13,
+  });
+  vi.mocked(system.getAiInfo).mockResolvedValue({
+    body: {
+      ...common,
+      success: true,
+      data: {
+        serviceName: 'mindfulstep-ai-service',
+        version: '0.1.0',
+        environment: 'development',
+        apiVersion: 'v1',
+        status: 'AVAILABLE',
+      },
+    },
+    httpStatus: 200,
+    durationMs: 14,
+  });
   vi.mocked(system.getSystemReadiness).mockResolvedValue({
     body: {
       ...common,
@@ -79,6 +99,26 @@ describe('Integration UI', () => {
   });
 
   it('distinguishes database unavailability from an unreachable backend', async () => {
+    vi.mocked(system.getAiStatus).mockResolvedValue({
+      body: { ...common, success: true, data: { ...health.body.data, service: 'ai-service' } },
+      httpStatus: 200,
+      durationMs: 13,
+    });
+    vi.mocked(system.getAiInfo).mockResolvedValue({
+      body: {
+        ...common,
+        success: true,
+        data: {
+          serviceName: 'mindfulstep-ai-service',
+          version: '0.1.0',
+          environment: 'development',
+          apiVersion: 'v1',
+          status: 'AVAILABLE',
+        },
+      },
+      httpStatus: 200,
+      durationMs: 14,
+    });
     vi.mocked(system.getSystemReadiness).mockResolvedValue({
       body: {
         ...common,
@@ -102,7 +142,26 @@ describe('Integration UI', () => {
     expect(screen.getByText('An unexpected error occurred.')).toBeInTheDocument();
     expect(screen.queryByText('internal secret detail')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Clear Diagnostic Results' }));
-    expect(await screen.findAllByText('Awaiting verification.', { exact: true })).toHaveLength(3);
+    expect(await screen.findAllByText('Awaiting verification.', { exact: true })).toHaveLength(5);
+  });
+
+  it('reports an unavailable AI service without losing the other diagnostic results', async () => {
+    vi.mocked(system.getAiStatus).mockResolvedValue({
+      body: {
+        ...common,
+        message: 'AI service is unavailable.',
+        success: false,
+        errorCode: 'AI_SERVICE_UNAVAILABLE',
+        data: null,
+      },
+      httpStatus: 503,
+      durationMs: 13,
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<IntegrationPage />);
+    await user.click(screen.getByRole('button', { name: 'Run All Connectivity Checks' }));
+    expect(await screen.findByText('AI service is unavailable.')).toBeInTheDocument();
+    expect(screen.getByText('HTTP 200 · 10 ms')).toBeInTheDocument();
   });
 
   it('registers the diagnostics route when its development flag is enabled', async () => {

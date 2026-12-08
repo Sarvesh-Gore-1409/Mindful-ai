@@ -55,7 +55,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> {
                 auth.requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health").permitAll();
                 if (environment.matchesProfiles("dev & !prod")) {
-                    auth.requestMatchers(HttpMethod.GET, "/api/v1/system/info", "/api/v1/system/readiness").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/v1/system/info", "/api/v1/system/readiness",
+                        "/api/v1/ai/status", "/api/v1/ai/info").permitAll();
                 }
                 auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/status", "/api/v1/auth/csrf").permitAll();
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",

@@ -52,7 +52,8 @@ class HealthControllerTest {
 
     @Test
     void diagnosticEndpointsAreRestrictedOutsideDev() throws Exception {
-        for (String route : new String[] {"/api/v1/system/info", "/api/v1/system/readiness"}) {
+        for (String route : new String[] {"/api/v1/system/info", "/api/v1/system/readiness",
+                "/api/v1/ai/status", "/api/v1/ai/info"}) {
             mockMvc.perform(get(route).header("X-Request-ID", "restricted"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value("FORBIDDEN"))

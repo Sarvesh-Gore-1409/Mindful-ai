@@ -3,8 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { env } from '@/config/env';
 import { healthKey, useBackendHealth } from '@/hooks/useBackendHealth';
 import {
+  aiInfoKey,
+  aiStatusKey,
   infoKey,
   readinessKey,
+  useAiInfo,
+  useAiStatus,
   useSystemInfo,
   useSystemReadiness,
 } from '@/features/system/hooks/useSystem';
@@ -16,8 +20,15 @@ export function IntegrationPage() {
   const health = useBackendHealth();
   const readiness = useSystemReadiness();
   const info = useSystemInfo();
+  const aiStatus = useAiStatus();
+  const aiInfo = useAiInfo();
   const [lastReady, setLastReady] = useState<number>();
-  const busy = health.isFetching || readiness.isFetching || info.isFetching;
+  const busy =
+    health.isFetching ||
+    readiness.isFetching ||
+    info.isFetching ||
+    aiStatus.isFetching ||
+    aiInfo.isFetching;
 
   async function checkReadiness() {
     const result = await readiness.refetch();
@@ -26,7 +37,7 @@ export function IntegrationPage() {
 
   async function clear() {
     await Promise.all(
-      [healthKey, readinessKey, infoKey].map((queryKey) =>
+      [healthKey, readinessKey, infoKey, aiStatusKey, aiInfoKey].map((queryKey) =>
         client.resetQueries({ queryKey, exact: true }),
       ),
     );
@@ -40,6 +51,10 @@ export function IntegrationPage() {
     health.errorUpdatedAt,
     readiness.errorUpdatedAt,
     info.errorUpdatedAt,
+    aiStatus.dataUpdatedAt,
+    aiStatus.errorUpdatedAt,
+    aiInfo.dataUpdatedAt,
+    aiInfo.errorUpdatedAt,
   );
   const readyAt = lastReady ?? (readiness.data?.body.success ? readiness.dataUpdatedAt : undefined);
 
@@ -47,7 +62,7 @@ export function IntegrationPage() {
     <div className="stack">
       <header className="feature-heading">
         <h1>Integration diagnostics</h1>
-        <p>Development checks for the React, Spring Boot, and MySQL connection.</p>
+        <p>Development checks for React, Spring Boot, MySQL, and the AI service.</p>
       </header>
       <section className="panel stack">
         <h2>Frontend status</h2>
@@ -71,9 +86,24 @@ export function IntegrationPage() {
             Retrieve System Information
           </button>
           <button
+            className="btn-secondary"
+            disabled={busy}
+            onClick={() => void Promise.all([aiStatus.refetch(), aiInfo.refetch()])}
+          >
+            Check AI Service
+          </button>
+          <button
             className="btn-primary"
             disabled={busy}
-            onClick={() => void Promise.all([health.refetch(), checkReadiness(), info.refetch()])}
+            onClick={() =>
+              void Promise.all([
+                health.refetch(),
+                checkReadiness(),
+                info.refetch(),
+                aiStatus.refetch(),
+                aiInfo.refetch(),
+              ])
+            }
           >
             Run All Connectivity Checks
           </button>
@@ -98,6 +128,8 @@ export function IntegrationPage() {
           note={readyAt ? 'Last ready: ' + new Date(readyAt).toLocaleString() : undefined}
         />
         <Result title="System Information" result={info.data} error={info.error} />
+        <Result title="AI Service Status" result={aiStatus.data} error={aiStatus.error} />
+        <Result title="AI Service Information" result={aiInfo.data} error={aiInfo.error} />
       </div>
     </div>
   );

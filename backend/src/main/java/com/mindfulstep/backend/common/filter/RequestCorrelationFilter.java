@@ -27,7 +27,8 @@ public class RequestCorrelationFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(RequestCorrelationFilter.class);
     private static final Pattern CLIENT_ID = Pattern.compile("[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}");
     private static final Set<String> ROUTES = Set.of(
-        "/api/v1/health", "/api/v1/system/info", "/api/v1/system/readiness", "/actuator/health"
+        "/api/v1/health", "/api/v1/system/info", "/api/v1/system/readiness", "/actuator/health",
+        "/api/v1/ai/status", "/api/v1/ai/info"
     );
 
     @Override

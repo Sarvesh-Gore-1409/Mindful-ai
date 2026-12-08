@@ -31,7 +31,7 @@ npm run dev
 
 ## 3. Environment Variables
 
-See [.env.example](.env.example). All `VITE_*` variables are validated at startup in [src/config/env.ts](src/config/env.ts) using Zod. Configure `VITE_API_BASE_URL` before a production build and set `VITE_API_TIMEOUT_MS` between 1000 and 60000. `VITE_ENABLE_INTEGRATION_DIAGNOSTICS=true` enables `/dev/integration` in Vite development builds. See the [integration guide](../docs/architecture/frontend-backend-integration.md).
+See [.env.example](.env.example). All `VITE_*` variables are validated at startup in [src/config/env.ts](src/config/env.ts) using Zod. Configure `VITE_API_BASE_URL` before a production build and set `VITE_API_TIMEOUT_MS` between 1000 and 60000. `VITE_ENABLE_INTEGRATION_DIAGNOSTICS=true` enables `/dev/integration` in Vite development builds. The AI Service check uses Spring Boot endpoints and needs no AI service key or URL in React. See the [integration guide](../docs/architecture/frontend-backend-integration.md).
 
 - **Security Rule:** All `VITE_*` variables are embedded in the client bundle—**never** place database passwords, JWT secrets, or Gemini API keys in frontend env files.
 

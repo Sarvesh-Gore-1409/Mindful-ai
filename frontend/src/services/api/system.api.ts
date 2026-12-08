@@ -1,5 +1,6 @@
 import type { output, ZodType } from 'zod';
-import { health, info, readiness } from '@/features/system/schemas/system';
+import { aiInfo, aiStatus, health, info, readiness } from '@/features/system/schemas/system';
+import { env } from '@/config/env';
 import type { ApiResult } from '@/types/api.types';
 import { ApiError, normalizeApiError, responseRequestId } from './api-error';
 import { apiClient } from './client';
@@ -8,14 +9,16 @@ async function check<T>(
   path: string,
   schema: ZodType<ApiResult<T>['body']>,
   signal?: AbortSignal,
-  allowUnavailable = false,
+  failureStatuses: readonly number[] = [],
+  timeout?: number,
 ): Promise<ApiResult<T>> {
   const start = performance.now();
   const elapsed = () => Math.round(performance.now() - start);
   const response = await apiClient
     .get<unknown>(path, {
       signal,
-      validateStatus: (status) => status === 200 || (allowUnavailable && status === 503),
+      timeout,
+      validateStatus: (status) => status === 200 || failureStatuses.includes(status),
     })
     .catch((error: unknown) => {
       const apiError = normalizeApiError(error);
@@ -47,5 +50,25 @@ async function check<T>(
 
 export const getBackendHealth = (signal?: AbortSignal) => check('/health', health, signal);
 export const getSystemReadiness = (signal?: AbortSignal) =>
-  check<output<typeof readiness>['data']>('/system/readiness', readiness, signal, true);
+  check<output<typeof readiness>['data']>('/system/readiness', readiness, signal, [503]);
 export const getSystemInfo = (signal?: AbortSignal) => check('/system/info', info, signal);
+
+const aiFailureStatuses = [502, 503, 504];
+const aiDiagnosticTimeout = Math.max(env.apiTimeout, 15_000);
+
+export const getAiStatus = (signal?: AbortSignal) =>
+  check<output<typeof aiStatus>['data']>(
+    '/ai/status',
+    aiStatus,
+    signal,
+    aiFailureStatuses,
+    aiDiagnosticTimeout,
+  );
+export const getAiInfo = (signal?: AbortSignal) =>
+  check<output<typeof aiInfo>['data']>(
+    '/ai/info',
+    aiInfo,
+    signal,
+    aiFailureStatuses,
+    aiDiagnosticTimeout,
+  );

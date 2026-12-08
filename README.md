@@ -57,7 +57,7 @@ MindfulStep AI uses a **monorepo** containing four primary runtime components:
 
 1. **React Frontend (`frontend/`)** — Communicates exclusively with the Spring Boot backend via REST APIs.
 2. **Spring Boot Modular Monolith (`backend/`)** — Owns authentication, authorization, business logic, MySQL persistence, and orchestrates calls to the AI service.
-3. **Python FastAPI AI/ML Service (`ai-service/`)** — Handles Scikit-learn preprocessing/training/inference and server-side Gemini API calls.
+3. **Python FastAPI AI/ML Service (`ai-service/`)** — Provides authenticated health and metadata to Spring Boot. AI processing integrations are planned.
 4. **Chrome Manifest V3 Extension (`browser-extension/`)** — Collects consent-gated, domain-level active-tab/idle telemetry and sends it to authorized backend endpoints.
 
 For full details and diagrams, see [System Architecture](docs/architecture/system-architecture.md) and [Architecture Decisions](docs/architecture/architecture-decisions.md).
@@ -70,7 +70,7 @@ For full details and diagrams, see [System Architecture](docs/architecture/syste
 MindfulStep-AI/
 ├── frontend/             # React + TypeScript + Vite + Tailwind + shadcn/ui prototype
 ├── backend/              # Java Spring Boot modular monolith (to be scaffolded)
-├── ai-service/           # Python FastAPI + Scikit-learn + Gemini service (to be scaffolded)
+├── ai-service/           # Python FastAPI service
 ├── browser-extension/    # Chrome Manifest V3 extension (to be scaffolded)
 ├── database/             # Administrative SQL scripts, seed data, and DB docs
 │   ├── migrations/
@@ -102,6 +102,8 @@ MindfulStep-AI/
 | React Frontend (Vite) | `5173` |
 | Spring Boot Backend | `8080` |
 | Python FastAPI AI Service | `8000` |
+
+The local diagnostics call FastAPI through Spring Boot. Configure both servers with the same `AI_SERVICE_API_KEY` and keep it out of the React environment. See the [AI integration guide](docs/api/ai-service-integration.md).
 | MySQL Server | `3306` |
 
 ---

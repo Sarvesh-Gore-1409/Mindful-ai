@@ -38,6 +38,10 @@ Example readiness failure with HTTP 503:
 
 `UNKNOWN` indicates the datasource was unconfigured. Other errors carry a stable code and usually `data: null`. Validation may return field errors. Spring MVC handles 400, 404, 405, 409, 500 and 503 where applicable. Requests that reach the deny-by-default security policy return a JSON 403, including unknown paths and unauthorized writes. Rejected CORS requests are handled by Spring's CORS filter.
 
+## AI service diagnostics
+
+`GET /api/v1/ai/status` and `GET /api/v1/ai/info` give development diagnostics access to FastAPI health and metadata through Spring Boot. Both use the standard JSON envelope. See the [AI integration guide](ai-service-integration.md) for configuration and error codes.
+
 ## Password recovery
 
 Both routes are public and require the usual session-backed CSRF token. First call `GET /api/v1/auth/csrf`, keep the session cookie, and send the returned token in `X-CSRF-TOKEN` with the JSON request. Browser requests use the configured origin allowlist and credentials.
