@@ -1,4 +1,13 @@
 HELP.md
+.env
+.env.*
+!.env.example
+application-local.*
+application-private.*
+application-secrets.*
+!application-local.*.example
+!application-private.*.example
+!application-secrets.*.example
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
