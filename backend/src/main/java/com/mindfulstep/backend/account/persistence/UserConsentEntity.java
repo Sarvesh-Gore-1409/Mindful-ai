@@ -23,6 +23,12 @@ public class UserConsentEntity {
     @Column(name = "excluded_domains_text", columnDefinition = "TEXT")
     private String excludedDomainsText;
 
+    @Column(name = "activity_allowed_since")
+    private Instant activityAllowedSince;
+
+    @Column(name = "activity_deleted_through")
+    private Instant activityDeletedThrough;
+
     @Column(name = "terms_accepted_at", nullable = false)
     private Instant termsAcceptedAt;
 
@@ -54,6 +60,10 @@ public class UserConsentEntity {
     public void setTrackingPaused(boolean trackingPaused) { this.trackingPaused = trackingPaused; }
     public String getExcludedDomainsText() { return excludedDomainsText; }
     public void setExcludedDomainsText(String excludedDomainsText) { this.excludedDomainsText = excludedDomainsText; }
+    public Instant getActivityAllowedSince() { return activityAllowedSince; }
+    public void setActivityAllowedSince(Instant value) { this.activityAllowedSince = value; }
+    public Instant getActivityDeletedThrough() { return activityDeletedThrough; }
+    public void setActivityDeletedThrough(Instant value) { this.activityDeletedThrough = value; }
     public Instant getTermsAcceptedAt() { return termsAcceptedAt; }
     public void setTermsAcceptedAt(Instant termsAcceptedAt) { this.termsAcceptedAt = termsAcceptedAt; }
 }

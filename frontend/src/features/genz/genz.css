@@ -485,3 +485,107 @@
   font-family: var(--font-display);
   font-size: clamp(4rem, 12vw, 9rem);
 }
+.buddy-dock-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.buddy-lobby-stage .genz-avatar {
+  min-height: 0;
+  width: min(17rem, 100%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 48%;
+}
+.buddy-lobby-stage .genz-avatar-art img {
+  min-height: 0;
+  height: 100%;
+}
+.buddy-welcome-conversation {
+  width: min(100%, 46rem);
+  text-align: left;
+  margin-top: 1rem;
+}
+.buddy-welcome-conversation .genz-companion {
+  display: block;
+}
+.buddy-welcome-conversation .genz-avatar {
+  display: none;
+}
+.conversation-card ul {
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+.assistant-message-text {
+  white-space: pre-wrap;
+}
+.growth-report {
+  background: #fff9f0;
+  color: #30251f;
+  border: 1px solid #ead9ca;
+  border-radius: 1rem;
+  padding: 1.3rem;
+  max-width: 43rem;
+  margin-top: 1rem;
+}
+.growth-report dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.5rem;
+  background: #f8f0e5;
+}
+.growth-report dd {
+  font-weight: 750;
+  text-align: right;
+}
+@media print {
+  body:has(.growth-report) * {
+    visibility: hidden;
+  }
+  body:has(.growth-report) .growth-report,
+  body:has(.growth-report) .growth-report * {
+    visibility: visible;
+  }
+  body:has(.growth-report) .growth-report {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    margin: 0;
+    print-color-adjust: exact;
+  }
+}
+.buddy-interactive-welcome {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+}
+.buddy-welcome-intro {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.buddy-welcome-intro > p {
+  max-width: 34ch;
+}
+.buddy-welcome-intro .genz-avatar-label {
+  left: 50%;
+  bottom: 0.7rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.genz-shell .buddy-interactive-welcome h1 {
+  font-size: clamp(2.5rem, 4.2vw, 4rem);
+  max-width: 16ch;
+}
+.buddy-interactive-welcome .buddy-welcome-conversation {
+  width: 100%;
+  margin: 0;
+}
+@media (min-width: 1050px) {
+  .buddy-interactive-welcome {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-content: center;
+    gap: clamp(1rem, 3.5vw, 3.4rem);
+  }
+}

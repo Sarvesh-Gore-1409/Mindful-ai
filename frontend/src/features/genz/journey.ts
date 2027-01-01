@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { careerPaths, interests, recommend } from '@/features/career/paths';
+import { interests, recommend } from '@/features/career/paths';
+import { genZCareerPaths as careerPaths, animationPath } from './careerPaths';
 import { initialSettings, settingsSchema, type Settings } from '@/features/workspace/timetable';
 
 const short = z.string().max(240);
@@ -24,7 +25,17 @@ export const journeySchema = z.object({
   settings: settingsSchema,
   careerNotes: z.object({ style: short, shortGoal: short, longGoal: short }).optional(),
   estimated: z.number().int().min(0).max(1440).optional(),
-  appearance: z.enum(['peach', 'campus']).optional(),
+  appearance: z.enum(['peach', 'campus', 'robot']).optional(),
+  petSkin: z.enum(['peach', 'sage', 'orchid']).optional(),
+  concepts: z
+    .record(
+      z.string().regex(/^[a-z]+-\d+$/),
+      z.object({
+        stage: z.enum(['not-started', 'started', 'practiced', 'demonstrated', 'completed']),
+        saved: z.boolean(),
+      }),
+    )
+    .optional(),
   privacy: z
     .object({
       consent: z.boolean(),
@@ -166,7 +177,11 @@ export function journeyCareers(answers: Journey['answers'], workStyle?: string) 
     'People and management': 'Managing projects',
     Technical: 'Building technology',
   };
-  const choices = recommend(interestCategories(answers), styles[workStyle ?? ''] ?? '');
+  const regular = recommend(interestCategories(answers), styles[workStyle ?? ''] ?? '');
+  const creative = /(?:animation|blender|3d art|motion design)/i.test(
+    [answers.interests, answers.skills, answers.career].join(' '),
+  );
+  const choices = creative ? [animationPath, ...regular].slice(0, 3) : regular;
   const named = careerPaths.find(
     (path) => path.title.toLowerCase() === answers.career?.trim().toLowerCase(),
   );
@@ -198,6 +213,7 @@ export const avatarLabels = {
   idle: 'Ready',
   greeting: 'Greeting',
   listening: 'Listening',
+  playing: 'Playing',
   thinking: 'Preparing',
   speaking: 'Speaking',
   explaining: 'Explaining',

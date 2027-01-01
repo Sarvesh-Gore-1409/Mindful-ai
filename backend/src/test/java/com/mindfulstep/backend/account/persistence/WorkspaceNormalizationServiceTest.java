@@ -147,7 +147,7 @@ class WorkspaceNormalizationServiceTest {
         verify(profiles, atLeastOnce()).save(any());
         verify(consents, atLeastOnce()).save(any());
         verify(careerGoals).save(any());
-        verify(milestones).save(any());
+        verify(milestones, atLeastOnce()).save(any());
         verify(timetableActivities, atLeastOnce()).save(any());
         verify(conversations, atLeastOnce()).save(any());
         verify(chatMessages, atLeastOnce()).save(any());
@@ -164,7 +164,7 @@ class WorkspaceNormalizationServiceTest {
     }
 
     @Test
-    void preventsDuplicateXpTransactionsAcrossRepeatedSync() throws Exception {
+    void preventsClientProgressFromCreatingFocusOrXpTransactions() throws Exception {
         var existing = new XpTransactionEntity();
         existing.setUserId(7L);
         existing.setEventKey("focus:1");
@@ -180,6 +180,54 @@ class WorkspaceNormalizationServiceTest {
         service.syncSection(7L, "genZ", Instant.now(), "progress", progress);
 
         verify(xpTransactions, never()).save(any());
-        verify(focusSessions).save(any());
+        verify(focusSessions, never()).save(any());
+    }
+
+    @Test
+    void ignoresClientPrivacyFlagsInOrdinaryProfileWritesAndHandlesCompanionReset() throws Exception {
+        var profile = json.readTree("""
+            {
+              "cohort": "professional",
+              "path": "data",
+              "reminders": true,
+              "privacy": { "consent": true, "paused": false, "excluded": ["work.example"] }
+            }
+            """);
+        service.syncSection(15L, "millennial", Instant.now(), "profile", profile);
+
+        ArgumentCaptor<UserConsentEntity> consentCaptor = ArgumentCaptor.forClass(UserConsentEntity.class);
+        verify(consents, atLeastOnce()).save(consentCaptor.capture());
+        var lastConsent = consentCaptor.getValue();
+        assertThat(lastConsent.isConsentGranted()).isFalse();
+        assertThat(lastConsent.isTrackingPaused()).isTrue();
+        assertThat(lastConsent.getExcludedDomainsText()).isNull();
+
+        var progress = json.readTree("""
+            {
+              "events": { "milestone:data-0": "milestone" },
+              "milestoneDays": { "milestone:data-0": "2026-12-07" }
+            }
+            """);
+        service.syncSection(15L, "millennial", Instant.now(), "progress", progress);
+
+        verify(milestones, never()).save(any());
+
+        var conv = new ChatConversationEntity();
+        conv.setUserId(15L);
+        conv.setThreadUuid("companion-15");
+        when(conversations.findByUserIdAndThreadUuid(15L, "companion-15")).thenReturn(Optional.of(conv));
+        var msg = new ChatMessageEntity();
+        when(chatMessages.findAllByUserIdAndConversationIdOrderBySentAtAsc(15L, null)).thenReturn(List.of(msg));
+
+        service.syncSection(15L, "millennial", Instant.now(), "companion", json.readTree("{\"messages\":[]}"));
+        verify(chatMessages).deleteAll(List.of(msg));
+
+        var usage = new DailyUsageSummaryEntity();
+        usage.setUserId(15L);
+        usage.setSummaryDate(java.time.LocalDate.of(2026, 12, 7));
+        usage.setEstimatedMinutes(25);
+        when(dailyUsages.findAllByUserId(15L)).thenReturn(List.of(usage));
+        service.syncSection(15L, "millennial", Instant.now(), "browsing", json.readTree("{\"estimates\":{},\"apps\":[]}"));
+        verify(dailyUsages).delete(usage);
     }
 }

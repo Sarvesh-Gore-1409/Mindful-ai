@@ -1,4 +1,6 @@
 import {
+  Heart,
+  Sparkles,
   Activity,
   BarChart3,
   BookOpen,
@@ -16,6 +18,10 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useGenZ } from '@/features/genz/useGenZWorkspace';
+import { useWorkspace } from '@/features/auth/workspace';
+import { useProfile } from '@/store/onboarding-preview.store';
+import { LearnerAvatar } from '@/features/genz/mochi/Characters';
+import { emptyMochi, mochiSchema } from '@/features/genz/mochi/conversation';
 import { NavLink } from 'react-router-dom';
 
 const groups = [
@@ -63,15 +69,18 @@ const genZGroups = [
       ['', 'Home', LayoutDashboard],
       ['assistant', 'My AI Buddy', Bot],
       ['career', 'Career Discovery', Compass],
+      ['degree-courses', 'Degrees & Courses', BookOpen],
       ['timetable', 'My Timetable', CalendarDays],
       ['roadmap', 'Learning Roadmap', BookOpen],
+      ['golden-study', 'Golden Study Block', Sparkles],
     ],
   ],
   [
     'Habits',
     [
       ['screen-time', 'Digital Habits', BarChart3],
-      ['games', 'Brain Playground', Gamepad2],
+      ['games', 'Mindful Arcade', Gamepad2],
+      ['cyber-pet', 'Cyber-pet', Heart],
       ['focus', 'Focus Sessions', Timer],
       ['detox', 'Digital Detox', Leaf],
       ['offline', 'Offline Activities', TreeDeciduous],
@@ -88,6 +97,16 @@ const genZGroups = [
     ],
   ],
 ] as const;
+
+function SidebarLearner({ onNavigate }: { onNavigate?: () => void }) {
+  const name = useProfile((state) => state.profile.previewName);
+  const mochi = useWorkspace('mochi', mochiSchema, emptyMochi);
+  return (
+    <NavLink className="genz-sidebar-learner" to="/dashboard/profile" onClick={onNavigate}>
+      <LearnerAvatar variant={mochi.value.avatar} /> <span>{name || 'My profile'}</span>
+    </NavLink>
+  );
+}
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const genZ = useGenZ();
@@ -114,6 +133,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </div>
         ))}
       </nav>
+      {genZ && <SidebarLearner onNavigate={onNavigate} />}
     </aside>
   );
 }

@@ -1,5 +1,6 @@
 import { PreviewHeading } from '@/components/common/PreviewHeading';
 import { WebsiteGrid } from '@/features/activity/WebsiteGrid';
+import { useWorkspaceSync } from '@/features/auth/workspace-sync';
 import { TaperingTracker } from '@/features/detox/TaperingTracker';
 import { FocusTimer } from '@/features/focus/FocusTimer';
 import { BreakStatus, OfflineMatcher } from '@/features/offline-activities/OfflineMatcher';
@@ -16,10 +17,13 @@ export function ActivityPage() {
 }
 
 export function DetoxPage() {
+  const { signedIn } = useWorkspaceSync();
   return (
     <div className="stack">
       <PreviewHeading title="Adaptive Digital Detox">
-        Choose a stage and adjust a voluntary target for this preview.
+        {signedIn
+          ? 'Review measured browsing and approve a voluntary daily goal.'
+          : 'Choose a stage and adjust a voluntary target for this preview.'}
       </PreviewHeading>
       <TaperingTracker />
     </div>

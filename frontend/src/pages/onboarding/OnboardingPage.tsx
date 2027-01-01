@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { accountError, useAccountAccess, useSaveWorkspace } from '@/features/auth/account-api';
 import { useDemoAccess } from '@/features/auth/dashboard-access';
+import { rawRecord } from '@/features/auth/workspace-sync';
+import { baseBrowsing, browsingSchema } from '@/features/workspace/browsing';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BriefcaseBusiness, GraduationCap } from 'lucide-react';
 import { GoalQuiz } from '@/features/goal-discovery/GoalQuiz';
@@ -19,6 +22,8 @@ const stages = ['Welcome', 'Experience', 'Career goals', 'Wellness goals', 'Revi
 export function OnboardingPage() {
   const profile = useProfile((state) => state.profile);
   const save = useProfile((state) => state.update);
+  const { account } = useAccountAccess();
+  const saveWorkspace = useSaveWorkspace();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [draft, setDraft] = useState(() => {
@@ -28,6 +33,7 @@ export function OnboardingPage() {
       : profile;
   });
   const [stage, setStage] = useState(0);
+  const [saveError, setSaveError] = useState('');
   const [direction, setDirection] = useState<'target' | 'discover' | ''>(
     profile.target ? 'target' : profile.interests.length ? 'discover' : '',
   );
@@ -37,15 +43,44 @@ export function OnboardingPage() {
     direction === 'target'
       ? Boolean(draft.target.trim())
       : direction === 'discover' && quizComplete;
-  const finish = () => {
+  const finish = async () => {
     const target = direction === 'target';
-    save({
+    const nextProfile = {
       ...draft,
       target: target ? draft.target.trim() : '',
       interests: target ? [] : draft.interests,
       work: target ? '' : draft.work,
       path: target ? '' : (recommend(draft.interests, draft.work)[0]?.id ?? ''),
-    });
+    };
+    setSaveError('');
+    if (account.data) {
+      try {
+        await saveWorkspace.mutateAsync({
+          section: 'profile',
+          value: { ...rawRecord(account.data.workspace.profile), ...nextProfile },
+        });
+        if (draft.reduction !== profile.reduction) {
+          const base = browsingSchema.safeParse(account.data.workspace.browsing).data ?? baseBrowsing;
+          const detox = base.detox ?? {
+            targets: [35, 30, 25] as [number, number, number],
+            completed: [] as number[],
+            paused: false,
+          };
+          const targets: [number, number, number] = [detox.targets[0], draft.reduction, detox.targets[2]];
+          await saveWorkspace.mutateAsync({
+            section: 'browsing',
+            value: { ...base, detox: { ...detox, targets } },
+          });
+          useWellness.getState().setTarget(1, draft.reduction);
+        }
+        save(nextProfile);
+        navigate('/dashboard');
+      } catch (err) {
+        setSaveError(accountError(err));
+      }
+      return;
+    }
+    save(nextProfile);
     if (draft.reduction !== profile.reduction) useWellness.getState().setTarget(1, draft.reduction);
     useDemoAccess.getState().enable();
     navigate('/dashboard');
@@ -278,9 +313,14 @@ export function OnboardingPage() {
             </dl>
           </>
         )}
+        {saveError && <p role="alert">{saveError}</p>}
         <div className="action-row">
           {stage > 0 && (
-            <button className="btn-secondary" onClick={() => setStage(stage - 1)}>
+            <button
+              className="btn-secondary"
+              disabled={saveWorkspace.isPending}
+              onClick={() => setStage(stage - 1)}
+            >
               Back
             </button>
           )}
@@ -300,8 +340,12 @@ export function OnboardingPage() {
               {stage === 0 ? 'Get started' : 'Continue'}
             </button>
           ) : (
-            <button className="btn-primary" onClick={finish}>
-              Open my dashboard
+            <button
+              className="btn-primary"
+              disabled={saveWorkspace.isPending}
+              onClick={() => void finish()}
+            >
+              {saveWorkspace.isPending ? 'Saving goals…' : 'Open my dashboard'}
             </button>
           )}
         </div>

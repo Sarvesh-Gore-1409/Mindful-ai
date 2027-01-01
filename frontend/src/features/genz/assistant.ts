@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export const actions = {
   timetable: { label: 'Review my timetable', path: '/dashboard/timetable' },
   career: { label: 'Explore careers', path: '/dashboard/career' },
@@ -8,7 +10,39 @@ export const actions = {
   focus: { label: 'Start a focus session', path: '/dashboard/focus' },
 } as const;
 
+export const assistantActionSchema = z.enum([
+  'timetable',
+  'career',
+  'roadmap',
+  'browsing',
+  'progress',
+  'games',
+  'focus',
+]);
 type AssistantAction = keyof typeof actions;
+const alternate: Record<AssistantAction, string> = {
+  timetable:
+    'Block your busiest commitment first. Add one small learning slot and check where a break fits.',
+  career: 'Write down one activity you enjoy, then compare which role uses it most often.',
+  roadmap:
+    'Pick the first unfinished concept and explain it with a small example before moving on.',
+  browsing: 'Choose a short recreational window after your learning block and record how it felt.',
+  progress:
+    'Compare two days you actually logged and pick one habit that felt manageable to repeat.',
+  games: 'Try reviewing the explanation on your last missed question before starting a new round.',
+  focus: 'Pick one task. Set a short timer, then write down what you completed when it ends.',
+};
+export function alternateGuidance(action: AssistantAction) {
+  return alternate[action];
+}
+export const assistantEnvelopeSchema = z.object({
+  id: z.string().min(1).max(80),
+  stage: z.enum(['onboarding', 'discussion']),
+  content: z.string().trim().min(1).max(400),
+  avatar: z.enum(['explaining', 'encouraging']),
+  actionId: assistantActionSchema,
+  suggestedReplies: z.array(z.string().max(100)).max(4),
+});
 
 type AssistantRequest = {
   message: string;

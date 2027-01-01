@@ -1,4 +1,6 @@
 import { Globe } from 'lucide-react';
+import { accountError } from '@/features/auth/account-api';
+import { useWorkspaceSync } from '@/features/auth/workspace-sync';
 import { useWellness } from '@/store/wellness-preview.store';
 
 const sites = [
@@ -17,6 +19,7 @@ const sites = [
 
 export function WebsiteGrid() {
   const { preferences, categorize } = useWellness();
+  const sync = useWorkspaceSync();
   const categorized = sites.map((name, index) => ({
     name,
     category: preferences[name] ?? (index < 6 ? 'learning' : 'recreation'),
@@ -24,9 +27,26 @@ export function WebsiteGrid() {
   return (
     <div className="stack">
       <p>
-        These labels reflect your focus preferences for the demo. They do not enforce browser
-        access. Choose the category that fits how you use each site.
+        {sync.signedIn
+          ? 'Your site labels are saved to your account as focus preferences. Automatic browser blocking requires a connected browser extension.'
+          : 'These labels reflect your focus preferences for the demo. They do not enforce browser access. Choose the category that fits how you use each site.'}
       </p>
+      {sync.signedIn && sync.pending && <p role="status">Saving website preference…</p>}
+      {sync.signedIn && Boolean(sync.error) && (
+        <div className="inset action-row" role="alert">
+          <span>{accountError(sync.error)}</span>
+          {sync.retryLast && (
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={sync.pending}
+              onClick={() => void sync.retryLast?.()}
+            >
+              Retry save
+            </button>
+          )}
+        </div>
+      )}
       {(['learning', 'recreation'] as const).map((category) => (
         <section key={category} className="stack">
           <h2>
@@ -43,16 +63,20 @@ export function WebsiteGrid() {
                     <Globe aria-hidden="true" /> {name}
                   </h3>
                   <p className="eyebrow">
-                    Demo · {category === 'learning' ? 'Allowed' : 'Restricted'}
+                    {sync.signedIn ? 'Saved' : 'Demo'} ·{' '}
+                    {category === 'learning' ? 'Allowed' : 'Restricted'}
                   </p>
                   <label className="field">
                     {name} preference
                     <select
                       id={'website-preference-' + name.replaceAll(' ', '-').toLowerCase()}
                       value={category}
+                      disabled={sync.signedIn && sync.pending}
                       onChange={(event) => {
                         const { id, value } = event.currentTarget;
-                        categorize(name, value as typeof category);
+                        const nextCategory = value as typeof category;
+                        if (sync.signedIn) void sync.saveSitePreference(name, nextCategory);
+                        else categorize(name, nextCategory);
                         window.requestAnimationFrame(() => document.getElementById(id)?.focus());
                       }}
                     >

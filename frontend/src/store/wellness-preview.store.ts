@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useRewards } from './gamification-preview.store';
+import { beginRewardTimer, rewardTimerCommand, type RewardTimer } from '@/features/gamification/reward-api';
 
 interface WellnessState {
   week: number;
@@ -14,6 +15,7 @@ interface WellnessState {
   categorize: (site: string, value: 'learning' | 'recreation') => void;
   breakId: number;
   breakDeadline: number | null;
+  breakRewardTimer?: RewardTimer;
   breakRemaining: number;
   breakActivity: string;
   breakStatus: 'Ready' | 'Running' | 'Ended' | 'Completed';
@@ -42,6 +44,7 @@ export const useWellness = create<WellnessState>((set, get) => ({
     set(({ preferences }) => ({ preferences: { ...preferences, [site]: value } })),
   breakId: 0,
   breakDeadline: null,
+  breakRewardTimer: undefined,
   breakRemaining: 0,
   breakActivity: '',
   breakStatus: 'Ready',
@@ -55,11 +58,15 @@ export const useWellness = create<WellnessState>((set, get) => ({
       breakRemaining,
       breakDeadline: Date.now() + breakRemaining,
       breakStatus: 'Running',
+      breakRewardTimer: beginRewardTimer('offline', minutes),
     });
   },
   endBreak: () => {
     get().tickBreak();
-    if (get().breakDeadline !== null) set({ breakDeadline: null, breakStatus: 'Ended' });
+    if (get().breakDeadline !== null) {
+      rewardTimerCommand(get().breakRewardTimer, 'cancel');
+      set({ breakDeadline: null, breakStatus: 'Ended' });
+    }
   },
   tickBreak: () => {
     const { breakDeadline, breakId } = get();
@@ -70,6 +77,7 @@ export const useWellness = create<WellnessState>((set, get) => ({
       return;
     }
     set({ breakDeadline: null, breakRemaining: 0, breakStatus: 'Completed' });
+    rewardTimerCommand(get().breakRewardTimer, 'finish');
     useRewards.getState().award('offline', String(breakId));
   },
 }));

@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType, type ReactElement } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -30,10 +30,18 @@ const QuestionnairePage = page(
 );
 const PreparationPage = page(() => import('@/pages/onboarding/PreparationPage'), 'PreparationPage');
 const LoginPage = page(() => import('@/pages/auth/LoginPage'), 'LoginPage');
+const ExtensionLinkPage = page(() => import('@/pages/auth/ExtensionLinkPage'), 'ExtensionLinkPage');
 const RegisterPage = page(() => import('@/pages/auth/RegisterPage'), 'RegisterPage');
 const GenZAuthPage = page(() => import('@/pages/auth/RegisterPage'), 'GenZAuthPage');
 const GenZDashboard = page(() => import('@/features/genz/Dashboard'), 'GenZDashboard');
 const GenZAssistant = page(() => import('@/features/genz/Dashboard'), 'GenZAssistantPage');
+const GenZDiscovery = page(() => import('@/features/genz/Discovery'), 'GenZDiscoveryPage');
+const GoldenStudy = lazy(() =>
+  import('@/features/genz/NextDashboard').then(({ GoldenStudyPage }) => ({
+    default: GoldenStudyPage,
+  })),
+);
+const CyberPet = page(() => import('@/features/genz/arcade/CyberPet'), 'CyberPet');
 const GenZCareer = page(() => import('@/features/genz/Career'), 'GenZCareer');
 const GenZRoadmap = page(() => import('@/features/genz/Career'), 'GenZRoadmap');
 const GenZScreenTime = page(() => import('@/features/genz/ScreenTime'), 'GenZScreenTime');
@@ -44,6 +52,16 @@ const GenZSettings = page(() => import('@/features/genz/Settings'), 'GenZSetting
 const GenZAchievements = page(() => import('@/features/genz/Progress'), 'GenZAchievements');
 const GenZProgress = page(() => import('@/features/genz/Progress'), 'GenZProgress');
 const OnboardingPage = page(() => import('@/pages/onboarding/OnboardingPage'), 'OnboardingPage');
+const AdaptiveDashboard = lazy(() =>
+  import('@/features/adaptive/Dashboard').then(({ AdaptiveDashboard }) => ({
+    default: AdaptiveDashboard,
+  })),
+);
+const AdaptiveAssistantPage = lazy(() =>
+  import('@/features/adaptive/Dashboard').then(({ AdaptiveAssistantPage }) => ({
+    default: AdaptiveAssistantPage,
+  })),
+);
 const DashboardPage = page(() => import('@/pages/dashboard/DashboardPage'), 'DashboardPage');
 const TimetablePage = page(() => import('@/pages/dashboard/TimetablePage'), 'TimetablePage');
 const GamesPage = page(() => import('@/pages/dashboard/GamesPage'), 'GamesPage');
@@ -64,6 +82,10 @@ const PrivacyPage = page(preferences, 'PrivacyPage');
 const ChatbotPage = page(() => import('@/features/chatbot/ChatbotPage'), 'ChatbotPage');
 const RewardsPage = page(() => import('@/features/gamification/RewardsPage'), 'RewardsPage');
 const AnalyticsPage = page(() => import('@/features/analytics/AnalyticsPage'), 'AnalyticsPage');
+const StandardProgressAnalytics = page(
+  () => import('@/features/analytics/ProgressAnalytics'),
+  'StandardProgressAnalytics',
+);
 
 const IntegrationPage =
   import.meta.env.DEV && diagnosticsEnabled
@@ -79,6 +101,7 @@ export function AppRoutes() {
     <Suspense fallback={<LoadingSpinner label="Loading page..." />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/extension/link" element={<ExtensionLinkPage />} />
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/gen-z/auth" element={<GenZAuthPage />} />
@@ -100,16 +123,60 @@ export function AppRoutes() {
             <Route
               index
               element={
-                <DashboardExperience genZ={<GenZDashboard />} standard={<DashboardPage />} />
+                <DashboardExperience
+                  genZ={<GenZDashboard />}
+                  standard={
+                    <AdaptiveDashboard>
+                      <DashboardPage />
+                    </AdaptiveDashboard>
+                  }
+                />
               }
             />
             <Route path="timetable" element={<TimetablePage />} />
+            <Route
+              path="degree-courses"
+              element={
+                <DashboardExperience
+                  genZ={<GenZDiscovery />}
+                  standard={<Navigate to="/dashboard" replace />}
+                />
+              }
+            />
+            <Route
+              path="golden-study"
+              element={
+                <DashboardExperience
+                  genZ={<GoldenStudy />}
+                  standard={<Navigate to="/dashboard" replace />}
+                />
+              }
+            />
+            <Route
+              path="cyber-pet"
+              element={
+                <DashboardExperience
+                  genZ={<CyberPet />}
+                  standard={<Navigate to="/dashboard" replace />}
+                />
+              }
+            />
             <Route path="games" element={<GamesPage />} />
             <Route path="games/:game" element={<GamesPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route
               path="progress"
-              element={<DashboardExperience genZ={<GenZProgress />} standard={<RewardsPage />} />}
+              element={
+                <DashboardExperience
+                  genZ={<GenZProgress />}
+                  standard={
+                    <>
+                      <StandardProgressAnalytics />
+                      <RewardsPage />
+                    </>
+                  }
+                />
+              }
             />
             <Route
               path="achievements"
@@ -131,10 +198,18 @@ export function AppRoutes() {
               path="roadmap"
               element={<DashboardExperience genZ={<GenZRoadmap />} standard={<RoadmapPage />} />}
             />
-            <Route path="chatbot" element={<ChatbotPage />} />
+            <Route
+              path="chatbot"
+              element={<DashboardExperience genZ={<GenZAssistant />} standard={<ChatbotPage />} />}
+            />
             <Route
               path="assistant"
-              element={<DashboardExperience genZ={<GenZAssistant />} standard={<ChatbotPage />} />}
+              element={
+                <DashboardExperience
+                  genZ={<GenZAssistant />}
+                  standard={<AdaptiveAssistantPage />}
+                />
+              }
             />
             <Route path="productivity" element={<FocusPage />} />
             <Route

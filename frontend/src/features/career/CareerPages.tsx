@@ -2,13 +2,37 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, CheckCircle2 } from 'lucide-react';
 import { PreviewHeading } from '@/components/common/PreviewHeading';
+import { accountError } from '@/features/auth/account-api';
+import { useWorkspaceSync } from '@/features/auth/workspace-sync';
 import { GoalQuiz } from '@/features/goal-discovery/GoalQuiz';
 import { useProfile, type Duration } from '@/store/onboarding-preview.store';
 import { useRewards } from '@/store/gamification-preview.store';
+import { CareerGuidancePanel } from './GuidancePanels';
 import { careerPaths, recommend, type CareerPath } from './paths';
+
+function CareerSyncAlert() {
+  const sync = useWorkspaceSync();
+  if (!sync.signedIn || !sync.error) return null;
+  return (
+    <div className="inset action-row" role="alert">
+      <span>{accountError(sync.error)}</span>
+      {sync.retryLast && (
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={sync.pending}
+          onClick={() => void sync.retryLast?.()}
+        >
+          Retry save
+        </button>
+      )}
+    </div>
+  );
+}
 
 function CareerCard({ path }: { path: CareerPath }) {
   const update = useProfile((state) => state.update);
+  const sync = useWorkspaceSync();
   return (
     <article className="panel glass stack">
       <h2>{path.title}</h2>
@@ -22,7 +46,10 @@ function CareerCard({ path }: { path: CareerPath }) {
       <Link
         className="btn-secondary self-start"
         to="/dashboard/roadmap"
-        onClick={() => update({ path: path.id })}
+        onClick={() => {
+          if (sync.signedIn) void sync.saveProfilePatch({ path: path.id });
+          else update({ path: path.id });
+        }}
       >
         Explore {path.title} roadmap
       </Link>
@@ -32,12 +59,15 @@ function CareerCard({ path }: { path: CareerPath }) {
 
 export function CareerPage() {
   const { profile, update } = useProfile();
+  const sync = useWorkspaceSync();
   const [quiz, setQuiz] = useState(false);
   const paths = recommend(profile.interests, profile.work);
   return (
     <div className="stack">
       <PreviewHeading title="AI Career Guidance">
-        Explore scripted career suggestions based on your preferences.
+        {sync.signedIn
+          ? 'Save your career target, interests, and suggested paths to your account.'
+          : 'Explore scripted career suggestions based on your preferences.'}
       </PreviewHeading>
       <section className="panel stack">
         <h2>Your career preferences</h2>
@@ -70,12 +100,26 @@ export function CareerPage() {
           <GoalQuiz
             initial={profile}
             onComplete={(answers) => {
-              update({ ...answers, path: recommend(answers.interests, answers.work)[0]?.id ?? '' });
-              setQuiz(false);
+              const patch = {
+                ...answers,
+                path: recommend(answers.interests, answers.work)[0]?.id ?? '',
+              };
+              if (sync.signedIn) {
+                void sync.saveProfilePatch(patch, 'Career preferences saved.').then((ok) => {
+                  if (ok) setQuiz(false);
+                });
+              } else {
+                update(patch);
+                setQuiz(false);
+              }
             }}
           />
         )}
+        {sync.signedIn && sync.pending && <p role="status">Saving career preferences…</p>}
+        {sync.signedIn && sync.notice && <p role="status">{sync.notice}</p>}
+        <CareerSyncAlert />
       </section>
+      <CareerGuidancePanel />
       <h2>Suggested paths and skills</h2>
       <div className="card-grid">
         {paths.map((path) => (
@@ -88,6 +132,7 @@ export function CareerPage() {
 
 export function RoadmapPage() {
   const { profile, update } = useProfile();
+  const sync = useWorkspaceSync();
   const { events, award } = useRewards();
   const [started, setStarted] = useState('');
   const path =
@@ -100,17 +145,26 @@ export function RoadmapPage() {
   return (
     <div className="stack">
       <PreviewHeading title="Personalized Learning Roadmaps">
-        Illustrative beginner milestones you can try at your own pace.
+        {sync.signedIn
+          ? 'Your selected roadmap path and completed milestones are saved to your account.'
+          : 'Illustrative beginner milestones you can try at your own pace.'}
       </PreviewHeading>
+      <CareerGuidancePanel roadmap />
       <div className="panel stack">
         <div className="form-grid">
           <label className="field">
             Career path
             <select
               value={path.id}
+              disabled={sync.signedIn && sync.pending}
               onChange={(event) => {
-                update({ path: event.target.value });
+                const nextPath = event.target.value;
                 setStarted('');
+                if (sync.signedIn) {
+                  void sync.saveProfilePatch({ path: nextPath }, 'Roadmap selection saved.');
+                } else {
+                  update({ path: nextPath });
+                }
               }}
             >
               {careerPaths.map((item) => (
@@ -124,7 +178,15 @@ export function RoadmapPage() {
             Daily learning duration
             <select
               value={profile.duration}
-              onChange={(event) => update({ duration: Number(event.target.value) as Duration })}
+              disabled={sync.signedIn && sync.pending}
+              onChange={(event) => {
+                const duration = Number(event.target.value) as Duration;
+                if (sync.signedIn) {
+                  void sync.saveProfilePatch({ duration }, 'Learning duration saved.');
+                } else {
+                  update({ duration });
+                }
+              }}
             >
               {[15, 20, 30].map((minutes) => (
                 <option key={minutes} value={minutes}>
@@ -134,6 +196,9 @@ export function RoadmapPage() {
             </select>
           </label>
         </div>
+        {sync.signedIn && sync.pending && <p role="status">Saving roadmap changes…</p>}
+        {sync.signedIn && sync.notice && <p role="status">{sync.notice}</p>}
+        <CareerSyncAlert />
         <p>
           {total} of {path.topics.length} milestones completed
         </p>

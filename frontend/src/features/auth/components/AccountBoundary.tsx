@@ -4,12 +4,14 @@ import { z } from 'zod';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { defaultProfile, useProfile } from '@/store/onboarding-preview.store';
 import { useFocus } from '@/store/focus-preview.store';
-import { useWellness } from '@/store/wellness-preview.store';
 import { rewards, useRewards } from '@/store/gamification-preview.store';
+import { useRewardSync } from '@/features/gamification/reward-api';
 import { gameNames, gameRoutes, gamesSchema } from '@/features/workspace/games';
 import { experienceOptions } from '@/features/onboarding/experience-data';
 import { resetDashboardPreview, useDemoAccess, useHydratedAccount } from '../dashboard-access';
 import { useAccountAccess, useSaveWorkspace, type Account } from '../account-api';
+import { hydrateWellnessFromAccount } from '../workspace-sync';
+import { WorkspaceSyncProvider } from '../WorkspaceSyncProvider';
 
 const profileSchema = z
   .object({
@@ -31,7 +33,13 @@ const profileSchema = z
   })
   .partial();
 const eventKinds = Object.keys(rewards) as (keyof typeof rewards)[];
-const progressSchema = z.object({ events: z.record(z.string(), z.enum(eventKinds)) });
+const progressSchema = z.object({
+  events: z.record(z.string(), z.enum(eventKinds)),
+  milestoneDays: z.record(z.string(), z.iso.date()).optional(),
+  focusSessions: z
+    .record(z.string(), z.object({ day: z.iso.date(), minutes: z.number().int().min(1).max(180) }))
+    .optional(),
+});
 
 export function AccountBoundary() {
   const [params] = useSearchParams();
@@ -68,31 +76,40 @@ export function AccountBoundary() {
 
 function AuthenticatedDashboard({ account }: { account: Account }) {
   const hydrated = useHydratedAccount((state) => state.email);
+  useRewardSync(account.email, hydrated === account.email);
   const events = useRewards((state) => state.events);
-  const { mutate } = useSaveWorkspace();
-  const savedProgress = progressSchema.safeParse(account.workspace.progress).data?.events;
+  const progressSave = useSaveWorkspace();
+  const focusSessions = useRewards((state) => state.focusSessions);
+  const milestoneDays = useRewards((state) => state.milestoneDays);
+  const saved = progressSchema.safeParse(account.workspace.progress).data;
+  const savedProgress = JSON.stringify(saved?.events);
+  const savedFocus = JSON.stringify(saved?.focusSessions ?? {});
+  const savedMilestoneDays = JSON.stringify(saved?.milestoneDays ?? {});
 
   useEffect(() => {
     if (hydrated === account.email) return;
     resetDashboardPreview();
+    progressSave.reset();
     const persisted = profileSchema.safeParse(account.workspace.profile).data;
     const profile = {
       ...defaultProfile,
+      cohort: account.experience === 'genZ' ? ('student' as const) : ('professional' as const),
       ...persisted,
       previewName: account.name,
       previewExperience: experienceOptions[account.experience].title,
     };
     useProfile.setState({ profile });
     const priorEvents = { ...progressSchema.safeParse(account.workspace.progress).data?.events };
-    if (account.experience === 'genZ') {
-      const gameResults = gamesSchema.safeParse(account.workspace.games).data;
-      for (const [index, name] of gameNames.entries()) {
-        if (gameResults?.[name]?.played) priorEvents['game:' + gameRoutes[index]] = 'game';
-      }
+    const gameResults = gamesSchema.safeParse(account.workspace.games).data;
+    for (const [index, name] of gameNames.entries()) {
+      if (gameResults?.[name]?.played) priorEvents['game:' + gameRoutes[index]] = 'game';
     }
     useRewards.setState({
+      owner: account.email,
       events: priorEvents,
-      points: Object.values(priorEvents).reduce((sum, type) => sum + rewards[type], 0),
+      milestoneDays: progressSchema.safeParse(account.workspace.progress).data?.milestoneDays ?? {},
+      focusSessions: progressSchema.safeParse(account.workspace.progress).data?.focusSessions ?? {},
+      points: 0,
     });
     const lastEvent = (kind: string) =>
       Math.max(
@@ -102,25 +119,49 @@ function AuthenticatedDashboard({ account }: { account: Account }) {
           .map((key) => Number(key.split(':')[1]) || 0),
       );
     useFocus.setState({ id: lastEvent('focus') });
-    useWellness.setState({ breakId: lastEvent('offline') });
+    hydrateWellnessFromAccount(account, lastEvent('offline'));
     useHydratedAccount.setState({ email: account.email });
-  }, [account, hydrated]);
+  }, [account, hydrated, progressSave]);
 
   useEffect(() => {
     if (
       hydrated !== account.email ||
       Object.keys(events).length === 0 ||
-      JSON.stringify(events) === JSON.stringify(savedProgress)
+      (JSON.stringify(events) === savedProgress &&
+        JSON.stringify(focusSessions) === savedFocus &&
+        JSON.stringify(milestoneDays) === savedMilestoneDays)
     )
       return;
-    const timer = window.setTimeout(() => mutate({ section: 'progress', value: { events } }), 350);
+    const timer = window.setTimeout(
+      () =>
+        progressSave.mutate({ section: 'progress', value: { events, focusSessions, milestoneDays } }),
+      350,
+    );
     return () => window.clearTimeout(timer);
-  }, [account.email, events, hydrated, mutate, savedProgress]);
+  }, [
+    account.email,
+    events,
+    focusSessions,
+    milestoneDays,
+    hydrated,
+    progressSave,
+    savedProgress,
+    savedFocus,
+    savedMilestoneDays,
+  ]);
 
-  if (account.experience !== 'genZ' && !account.workspace.profile)
-    return <Navigate to="/onboarding/welcome" replace />;
   return hydrated === account.email ? (
-    <Outlet />
+    <WorkspaceSyncProvider
+      key={account.email}
+      account={account}
+      progressError={progressSave.error}
+      progressPending={progressSave.isPending}
+      onRetryProgress={() =>
+        progressSave.mutate({ section: 'progress', value: { events, focusSessions, milestoneDays } })
+      }
+    >
+      <Outlet />
+    </WorkspaceSyncProvider>
   ) : (
     <LoadingSpinner label="Loading your dashboard…" />
   );

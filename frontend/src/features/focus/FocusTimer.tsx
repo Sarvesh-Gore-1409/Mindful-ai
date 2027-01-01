@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useWellness } from '@/store/wellness-preview.store';
 import { useFocus } from '@/store/focus-preview.store';
+import { useRewards } from '@/store/gamification-preview.store';
 import { useIntervention } from '@/store/intervention-preview.store';
 import { formatTime } from '@/lib/preview-time';
 
@@ -26,6 +27,7 @@ const contexts = [
 
 export function FocusTimer() {
   const focus = useFocus();
+  const timerError = useRewards((state) => state.timerError);
   const open = useIntervention((state) => state.open);
   const [duration, setDuration] = useState(
     [15, 25, 45].includes(focus.minutes) ? String(focus.minutes) : 'custom',
@@ -177,6 +179,7 @@ export function FocusTimer() {
         </Link>
       </div>
       {breakRunning && <p>End the offline break before starting or resuming a focus session.</p>}
+      {timerError && <p role="alert">{timerError}</p>}
     </section>
   );
 }

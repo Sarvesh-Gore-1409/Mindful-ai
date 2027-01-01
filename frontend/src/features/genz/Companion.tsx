@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Send, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Send, Sparkles } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,9 +12,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { useRewards } from '@/store/gamification-preview.store';
 import { accountError } from '@/features/auth/account-api';
-import { buddyChime, useBuddyAudio } from './audio';
+import { buddyChime } from './audio';
 import { VoiceControls } from '@/features/workspace/VoiceControls';
 import {
   generatePlan,
@@ -28,420 +27,192 @@ import {
   initialJourney,
   interestCategories,
   journeyCareers,
-  type AvatarState,
   type Journey,
 } from './journey';
 import { Avatar } from './Avatar';
-import { actions, getGuidedReply } from './assistant';
 import { useGenZWorkspace } from './useGenZWorkspace';
 
 const lastStep = chatSteps.length;
 type Workspace = ReturnType<typeof useGenZWorkspace>;
-export function Companion({
-  compact = false,
-  floating = false,
-}: {
-  compact?: boolean;
-  floating?: boolean;
-}) {
+
+export function Companion() {
   const workspace = useGenZWorkspace();
   const { journey, profile } = workspace;
-  const events = useRewards((state) => state.events);
-  const [params] = useSearchParams();
   const [editStep, setEditStep] = useState<number>();
-  const [chat, setChat] = useState(() => params.has('topic'));
-  const lines = journey.chat ?? [];
   const [voice, setVoice] = useState<'speaking' | 'listening'>();
-  const [feedback, setFeedback] = useState<AvatarState>();
   const current = editStep ?? journey.step;
   const prompt = chatSteps[current];
-  const topic = params.get('topic')?.slice(0, 100) || '';
-  const talk = floating || chat || (journey.approved && editStep === undefined);
-  const latest = lines.at(-1)?.content;
-  const state: AvatarState =
-    voice ??
-    (workspace.pending
-      ? 'thinking'
-      : workspace.error
-        ? 'error'
-        : journey.paused && !talk
-          ? 'resting'
-          : (feedback ??
-            (journey.step === 0 ? 'greeting' : journey.approved ? 'idle' : 'encouraging')));
-  const name = profile.previewName || 'there';
-  const pause = async (value: boolean) => {
-    try {
-      await workspace.save({ ...journey, paused: value });
-      setChat(false);
-    } catch {
-      /* A failed save keeps the current step open. */
-    }
-  };
-  const record = async (value: string) => {
-    const clean = value.trim().slice(0, 240);
-    if (!clean || workspace.pending) return false;
-    buddyChime();
-    const reply = getGuidedReply({
-      message: clean,
-      topic,
-      hinglish: useBuddyAudio.getState().language !== 'en-US',
-      previous: [...lines].reverse().find((line) => line.role === 'You')?.content,
-      career: profile.target,
-      completedFocus: Object.values(events).filter((kind) => kind === 'focus').length,
-      milestones: Object.values(events).filter((kind) => kind === 'milestone').length,
-    });
-    try {
-      await workspace.save({
-        ...journey,
-        chat: [
-          ...lines.slice(-14),
-          { role: 'You', content: clean },
-          { role: 'Mira', content: reply.content.slice(0, 400), actionId: reply.actionId },
-        ],
-      });
-      setFeedback(reply.avatar);
-      buddyChime(true);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  const submit = async (value: string, settings: Settings, estimate: number | undefined) => {
+  const editing = editStep !== undefined;
+  const save = (next: Journey) => void workspace.save(next).catch(() => undefined);
+  const submit = async (value: string, settings: Settings, estimate?: number) => {
     const next = acceptJourneyAnswer({ ...journey, step: current }, value, settings, estimate);
-    try {
-      await workspace.save(
-        editStep === undefined ? next : { ...next, step: journey.step, approved: journey.approved },
-      );
-      setEditStep(undefined);
-      setFeedback(next.step === lastStep ? 'celebrating' : 'encouraging');
-      buddyChime(next.step === lastStep);
-    } catch {
-      /* The saved step stays on screen when the write fails. */
-    }
+    await workspace.save(
+      editing
+        ? { ...next, step: journey.step, approved: journey.approved }
+        : {
+            ...next,
+            started: true,
+          },
+    );
+    setEditStep(undefined);
+    buddyChime(next.step === chatSteps.length);
   };
-  const reset = async () => {
-    try {
-      await workspace.save({
-        ...initialJourney,
-        appearance: journey.appearance,
-        privacy: journey.privacy,
-        chat: journey.chat,
-        careerNotes: journey.careerNotes,
-      });
-      setEditStep(undefined);
-      setChat(false);
-      setFeedback(undefined);
-    } catch {
-      /* Keep answers if the reset request fails. */
-    }
-  };
-  const context =
-    journey.step === 0
-      ? 'Hey, ' +
-        name +
-        '! It’s so nice to meet you. Welcome to MindfulStep AI! I can help you explore careers, plan your day, and build healthier digital habits.'
-      : journey.step === 2 && /gam/i.test(journey.answers.interests ?? '')
-        ? 'Games can involve strategy, creativity, teamwork, or building things. Which part pulls you in?'
-        : journey.step === 4 && journey.answers.situation
-          ? 'I’ll keep “' + journey.answers.situation + '” in mind while we explore your options.'
-          : '';
   return (
-    <section className="genz-companion" aria-label="Mira, MindfulStep companion">
-      <Avatar state={state} appearance={journey.appearance} />
+    <section className="genz-companion" aria-label="Guided setup">
+      <Avatar
+        state={
+          voice ??
+          (workspace.pending
+            ? 'thinking'
+            : workspace.error
+              ? 'error'
+              : journey.paused
+                ? 'resting'
+                : 'encouraging')
+        }
+        appearance={journey.appearance}
+      />
       <div className="genz-chat">
-        <header className="genz-card-head">
-          <div>
-            <span className="genz-kicker">MindfulStep companion · Guided replies</span>
-            <h2>
-              {talk
-                ? 'Chat with Mira'
-                : journey.paused
-                  ? 'Your setup is paused'
-                  : 'Build your plan with Mira'}
-            </h2>
-          </div>
-          {compact && (
-            <Link
-              className="genz-icon-link"
-              to="/dashboard/assistant"
-              aria-label="Expand conversation"
-            >
-              <ArrowUpRight size={19} />
-            </Link>
-          )}
-        </header>
-        {!talk && !journey.paused && editStep === undefined && (
+        <h2>
+          {journey.approved && !editing ? 'Your setup is saved' : 'Build your plan with Mochi'}
+        </h2>
+        {!editing && !journey.approved && (
           <progress
             className="genz-progress"
             aria-label="Setup progress"
             value={journey.step}
-            max={lastStep}
+            max={chatSteps.length}
           />
         )}
-        {talk ? (
-          <>
-            <div className="genz-chat-log" role="log" aria-label="Conversation">
-              {lines.length ? (
-                lines.map(({ role, content, actionId }, index) => (
-                  <p key={index} className={role === 'You' ? 'genz-chat-user' : 'genz-chat-line'}>
-                    <strong>{role}</strong>
-                    {content}
-                    {actionId && (
-                      <Link className="genz-card-link" to={actions[actionId].path}>
-                        {actions[actionId].label}
-                      </Link>
-                    )}
-                  </p>
-                ))
-              ) : (
-                <p className="genz-chat-line">
-                  <strong>Mira</strong>Hi, {name}!{' '}
-                  {topic
-                    ? 'Let’s talk about ' + topic + '. What would you like help with?'
-                    : 'What would you like to work on today?'}
-                </p>
-              )}
-            </div>
-            <ChatInput
-              key={topic}
-              send={record}
-              pending={workspace.pending}
-              text={latest ?? 'Hi, ' + name + '! What would you like to work on today?'}
-              onState={setVoice}
-            />
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <button
-                  type="button"
-                  className="genz-text-button"
-                  disabled={!lines.length || workspace.pending}
-                >
-                  Clear this chat
-                </button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Clear saved chat?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This removes these messages from your workspace.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() =>
-                      void workspace.save({ ...journey, chat: [] }).catch(() => undefined)
-                    }
-                  >
-                    Clear messages
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </>
-        ) : journey.paused && editStep === undefined ? (
+        {journey.paused && !editing ? (
           <>
             <p>Your answers are saved. Pick up where you left off whenever you’re ready.</p>
             <button
-              type="button"
               className="btn-primary self-start"
+              type="button"
               disabled={workspace.pending}
-              onClick={() => void pause(false)}
+              onClick={() => save({ ...journey, paused: false })}
             >
               Resume setup
             </button>
           </>
         ) : prompt ? (
-          <>
-            {context && editStep === undefined && <p className="genz-chat-line">{context}</p>}
-            <StepInput
-              key={current}
-              journey={journey}
-              step={current}
-              pending={workspace.pending}
-              submit={submit}
-              onState={setVoice}
-            />
-          </>
+          <StepInput
+            key={current}
+            journey={journey}
+            step={current}
+            pending={workspace.pending}
+            submit={submit}
+            onState={setVoice}
+          />
+        ) : journey.approved ? (
+          <Link to="/dashboard">Return to your dashboard</Link>
         ) : (
-          <PlanReview workspace={workspace} name={name} onDone={() => setFeedback('celebrating')} />
+          <PlanReview
+            workspace={workspace}
+            name={profile.previewName || 'friend'}
+            onDone={() => buddyChime(true)}
+          />
         )}
-        {workspace.error && (
-          <p role="alert" className="auth-error">
-            {accountError(workspace.error)}
-          </p>
-        )}
-        {!floating && (
-          <>
-            <div className="workspace-actions genz-chat-actions">
-              {editStep !== undefined ? (
+        {workspace.error && <p role="alert">{accountError(workspace.error)}</p>}
+        <div className="workspace-actions genz-chat-actions">
+          {editing ? (
+            <button
+              type="button"
+              className="genz-text-button"
+              onClick={() => setEditStep(undefined)}
+            >
+              Cancel edit
+            </button>
+          ) : (
+            !journey.paused &&
+            !journey.approved && (
+              <button
+                type="button"
+                className="genz-text-button"
+                disabled={workspace.pending}
+                onClick={() => save({ ...journey, paused: true })}
+              >
+                Pause setup
+              </button>
+            )
+          )}
+        </div>
+        <details className="genz-chat-details">
+          <summary>Setup answers and mentor settings</summary>
+          <div className="stack">
+            <label className="field">
+              Setup illustration
+              <select
+                value={journey.appearance ?? 'peach'}
+                disabled={workspace.pending}
+                onChange={(event) =>
+                  save({ ...journey, appearance: event.target.value as Journey['appearance'] })
+                }
+              >
+                <option value="robot">Mint robot</option>
+                <option value="peach">Peach studio</option>
+                <option value="campus">Campus studio</option>
+              </select>
+            </label>
+            {chatSteps.slice(1, journey.step).map(({ key, label, question }, index) => (
+              <div className="genz-answer" key={key}>
+                <span>
+                  <strong>{label}</strong> {journey.answers[key] || 'Skipped'}
+                </span>
                 <button
                   type="button"
                   className="genz-text-button"
-                  onClick={() => setEditStep(undefined)}
+                  aria-label={'Edit answer: ' + question}
+                  onClick={() => setEditStep(index + 1)}
                 >
-                  Cancel edit
+                  Edit
                 </button>
-              ) : (
-                <>
-                  {chat && !journey.approved && (
-                    <button
-                      type="button"
-                      className="genz-text-button"
-                      onClick={() => setChat(false)}
-                    >
-                      Back to setup
-                    </button>
-                  )}
-                  {!talk && !journey.paused && (
-                    <button
-                      type="button"
-                      className="genz-text-button"
-                      disabled={workspace.pending}
-                      onClick={() => void pause(true)}
-                    >
-                      Pause setup
-                    </button>
-                  )}
-                  {!talk && (
-                    <button
-                      type="button"
-                      className="genz-text-button"
-                      onClick={() => setChat(true)}
-                    >
-                      Ask another topic
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-            <details className="genz-chat-details">
-              <summary>Setup answers and companion settings</summary>
-              <div className="stack">
-                <label className="field">
-                  Companion appearance
-                  <select
-                    value={journey.appearance ?? 'robot'}
-                    disabled={workspace.pending}
-                    onChange={(e) =>
-                      void workspace
-                        .save({
-                          ...journey,
-                          appearance:
-                            e.target.value === 'robot'
-                              ? undefined
-                              : (e.target.value as Journey['appearance']),
-                        })
-                        .catch(() => undefined)
-                    }
-                  >
-                    <option value="robot">Mint robot</option>
-                    <option value="peach">Peach studio</option>
-                    <option value="campus">Campus studio</option>
-                  </select>
-                </label>
-                <p className="workspace-muted">
-                  Setup preferences and recent messages are saved with your account, and voice
-                  controls only use supported on-device tools.
-                </p>
-                {chatSteps.slice(1, journey.step).map(({ key, label, question }, index) => (
-                  <div className="genz-answer" key={key}>
-                    <span>
-                      <strong>{label}</strong> {journey.answers[key] || 'Skipped'}
-                    </span>
-                    <button
-                      className="genz-text-button"
-                      type="button"
-                      aria-label={'Edit answer: ' + question}
-                      onClick={() => {
-                        setEditStep(index + 1);
-                        setChat(false);
-                      }}
-                    >
-                      Edit
-                    </button>
-                  </div>
-                ))}
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <button
-                      className="btn-secondary self-start"
-                      type="button"
-                      disabled={workspace.pending || journey.step === 0}
-                    >
-                      Restart conversation
-                    </button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Restart your setup?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This clears your saved conversation answers. Your selected career and
-                        approved timetable are kept.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => void reset()}>
-                        Restart setup
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
               </div>
-            </details>
-          </>
-        )}
+            ))}
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button
+                  className="btn-secondary self-start"
+                  type="button"
+                  disabled={workspace.pending || journey.step === 0}
+                >
+                  Restart setup
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Restart your setup?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This clears your saved setup answers. Your career, chat and approved timetable
+                    are kept.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      setEditStep(undefined);
+                      save({
+                        ...initialJourney,
+                        appearance: journey.appearance,
+                        petSkin: journey.petSkin,
+                        privacy: journey.privacy,
+                        chat: journey.chat,
+                        careerNotes: journey.careerNotes,
+                        concepts: journey.concepts,
+                      });
+                    }}
+                  >
+                    Restart setup
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </details>
       </div>
     </section>
-  );
-}
-
-function ChatInput({
-  send,
-  pending,
-  text,
-  onState,
-}: {
-  send: (value: string) => Promise<boolean>;
-  pending: boolean;
-  text: string;
-  onState: (state: 'speaking' | 'listening' | undefined) => void;
-}) {
-  const [value, setValue] = useState('');
-  return (
-    <form
-      className="genz-chat-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!pending)
-          void send(value).then((saved) => {
-            if (saved) setValue('');
-          });
-      }}
-    >
-      <label className="field">
-        Message Mira
-        <input
-          value={value}
-          maxLength={240}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Ask about a plan, career or learning goal"
-        />
-      </label>
-      <button type="submit" className="btn-primary genz-send" disabled={pending || !value.trim()}>
-        <Send size={16} aria-hidden="true" /> Send
-      </button>
-      <details className="genz-voice">
-        <summary>Voice options</summary>
-        <VoiceControls
-          buddy
-          text={text}
-          onDictate={(value) => setValue(value.slice(0, 240))}
-          onState={onState}
-        />
-      </details>
-    </form>
   );
 }
 
@@ -749,9 +520,6 @@ function PlanReview({
     }
   })();
   const approve = async () => {
-    const career = options.find(
-      ({ title }) => title.toLowerCase() === journey.answers.career?.trim().toLowerCase(),
-    );
     try {
       await workspace.save(
         { ...journey, approved: true },
@@ -761,8 +529,6 @@ function PlanReview({
           cohort: /school|college|exam/i.test(journey.answers.situation ?? '')
             ? 'student'
             : 'professional',
-          target: workspace.profile.target || career?.title || '',
-          path: workspace.profile.path || career?.id || '',
           hours: journey.settings.preferred,
           duration:
             journey.settings.learning >= 30 ? 30 : journey.settings.learning >= 20 ? 20 : 15,
@@ -799,6 +565,18 @@ function PlanReview({
           <strong>Mind game</strong> {options[0]?.id === 'software' ? 'Code Quest' : 'Logic Master'}
         </li>
       </ul>
+      {preview && (
+        <details>
+          <summary>Preview a day from your draft</summary>
+          <ol>
+            {preview.plan.week[0]?.slice(0, 8).map((row) => (
+              <li key={row.start}>
+                <time>{row.start}</time>–<time>{row.end}</time> · {row.label}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       {preview && (
         <p>
           {preview.plan.week.filter((rows) => rows.length).length} days planned around{' '}

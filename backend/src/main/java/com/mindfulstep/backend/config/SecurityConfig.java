@@ -35,8 +35,22 @@ public class SecurityConfig {
             ObjectProvider<AccountStore> stores) throws Exception {
         http
             .cors(Customizer.withDefaults())
-            .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
+            .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
+                .ignoringRequestMatchers(
+                    org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.POST, "/api/v1/extension/exchange"),
+                    org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.DELETE, "/api/v1/extension/session"),
+                    org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.POST, "/api/v1/activity/sync"),
+                    org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.PATCH, "/api/v1/activity/consent"),
+                    org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.PATCH, "/api/v1/activity/extension-categories"),
+                    org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.POST, "/api/v1/detox/extension/check")))
             .addFilterAfter(new AccountSessionVersionFilter(stores, json), CsrfFilter.class)
+            .addFilterAfter(new SensitiveRequestLimitFilter(json), AccountSessionVersionFilter.class)
             .securityContext(security -> security.securityContextRepository(contexts))
             .requestCache(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
@@ -44,7 +58,8 @@ public class SecurityConfig {
             .logout(AbstractHttpConfigurer::disable)
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((request, response, ex) -> {
-                    if (request.getRequestURI().substring(request.getContextPath().length()).startsWith("/api/v1/auth/")) {
+                    String path = request.getRequestURI().substring(request.getContextPath().length());
+                    if (AccountSessionVersionFilter.isAccountPath(path)) {
                         writeError(response, json, HttpServletResponse.SC_UNAUTHORIZED, "SIGN_IN_REQUIRED", "Sign in to continue.");
                     } else {
                         forbidden(response, json);
@@ -54,6 +69,8 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> {
                 auth.requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health").permitAll();
+                auth.requestMatchers("/api/v1/admin/**").hasRole("ADMIN");
+                auth.requestMatchers("/api/v1/privacy", "/api/v1/privacy/**").hasRole("USER");
                 if (environment.matchesProfiles("dev & !prod")) {
                     auth.requestMatchers(HttpMethod.GET, "/api/v1/system/info", "/api/v1/system/readiness",
                         "/api/v1/ai/status", "/api/v1/ai/info").permitAll();
@@ -61,9 +78,41 @@ public class SecurityConfig {
                 auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/status", "/api/v1/auth/csrf").permitAll();
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
                     "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll();
-                auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated();
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/me", "/api/v1/auth/arcade").authenticated();
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/rewards", "/api/v1/analytics").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/rewards/timer").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/arcade", "/api/v1/ai/chat").authenticated();
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/roadmap", "/api/v1/timetable").authenticated();
+                auth.requestMatchers(HttpMethod.PUT, "/api/v1/timetable").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/timetable/generate", "/api/v1/timetable/regenerate").authenticated();
+                auth.requestMatchers(HttpMethod.PATCH, "/api/v1/timetable/activities/*/status").authenticated();
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/resources/videos", "/api/v1/resources/courses",
+                    "/api/v1/resources/saved").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/resources/save", "/api/v1/resources/attach").authenticated();
+                auth.requestMatchers(HttpMethod.DELETE, "/api/v1/resources/saved/*").authenticated();
+                auth.requestMatchers(HttpMethod.PATCH, "/api/v1/resources/saved/*/completion").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/career/recommendations", "/api/v1/career/select",
+                    "/api/v1/roadmap/generate").authenticated();
+                auth.requestMatchers(HttpMethod.PATCH, "/api/v1/roadmap/concepts/*/progress").authenticated();
                 auth.requestMatchers(HttpMethod.PUT, "/api/v1/auth/workspace/*").authenticated();
-                auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/game-rounds", "/api/v1/auth/game-rounds/**").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/logout", "/api/v1/auth/extension/pair",
+                    "/api/v1/auth/extension/revoke").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/extension/exchange").permitAll();
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/extension/session").permitAll();
+                auth.requestMatchers(HttpMethod.DELETE, "/api/v1/extension/session").permitAll();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/activity/sync").permitAll();
+                auth.requestMatchers(HttpMethod.PATCH, "/api/v1/activity/consent").permitAll();
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/activity/consent").permitAll();
+                auth.requestMatchers(HttpMethod.PATCH, "/api/v1/activity/extension-categories").permitAll();
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/activity/daily", "/api/v1/activity/weekly",
+                    "/api/v1/activity/monthly", "/api/v1/activity/top-websites").authenticated();
+                auth.requestMatchers(HttpMethod.PATCH, "/api/v1/activity/categories").authenticated();
+                auth.requestMatchers(HttpMethod.DELETE, "/api/v1/activity/history").authenticated();
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/detox").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/detox/approve", "/api/v1/detox/suggestion").authenticated();
+                auth.requestMatchers(HttpMethod.PATCH, "/api/v1/detox/plan").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/api/v1/detox/extension/check").permitAll();
                 auth.anyRequest().denyAll();
             });
 

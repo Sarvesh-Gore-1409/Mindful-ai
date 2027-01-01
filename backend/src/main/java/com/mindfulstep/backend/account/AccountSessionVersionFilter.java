@@ -26,7 +26,21 @@ public class AccountSessionVersionFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        return !path.startsWith("/api/v1/auth/");
+        return !isAccountPath(path);
+    }
+
+    public static boolean isAccountPath(String path) {
+        return path.startsWith("/api/v1/auth/") || path.equals("/api/v1/ai/chat")
+            || path.equals("/api/v1/privacy") || path.startsWith("/api/v1/privacy/")
+            || path.startsWith("/api/v1/admin/")
+            || path.equals("/api/v1/analytics")
+            || path.startsWith("/api/v1/career/") || path.equals("/api/v1/roadmap") || path.startsWith("/api/v1/roadmap/")
+            || path.equals("/api/v1/timetable") || path.startsWith("/api/v1/timetable/")
+            || path.startsWith("/api/v1/resources/") || path.equals("/api/v1/detox")
+            || path.equals("/api/v1/activity/daily") || path.equals("/api/v1/activity/weekly")
+            || path.equals("/api/v1/activity/monthly") || path.equals("/api/v1/activity/top-websites")
+            || path.equals("/api/v1/activity/categories") || path.equals("/api/v1/activity/history")
+            || (path.startsWith("/api/v1/detox/") && !path.equals("/api/v1/detox/extension/check"));
     }
 
     @Override
@@ -34,10 +48,13 @@ public class AccountSessionVersionFilter extends OncePerRequestFilter {
             throws IOException, ServletException {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication instanceof UsernamePasswordAuthenticationToken account && account.isAuthenticated()) {
-            long signedVersion = account.getDetails() instanceof Long stored ? stored : 0;
             var store = stores.getIfAvailable();
             try {
-                if (store == null || store.authVersion(account.getName()) != signedVersion) {
+                boolean current = store != null && (account.getDetails() instanceof AccountStore.Session bound
+                    ? bound.id() > 0 ? store.session(account.getName()).filter(bound::equals).isPresent()
+                        : store.authVersion(account.getName()) == bound.version()
+                    : account.getDetails() == null && store.authVersion(account.getName()) == 0);
+                if (!current) {
                     SecurityContextHolder.clearContext();
                     var session = request.getSession(false);
                     if (session != null) {

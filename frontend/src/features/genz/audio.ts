@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useFocus } from '@/store/focus-preview.store';
 
 type Language = 'en-US' | 'en-IN' | 'hi-IN';
 
@@ -7,14 +8,45 @@ export const useBuddyAudio = create<{
   volume: number;
   effects: boolean;
   voice: boolean;
+  rate: number;
+  voiceURI: string;
   microphone: boolean;
-}>(() => ({ language: 'en-US', volume: 0.45, effects: false, voice: true, microphone: true }));
+  quietPreference: 'auto' | 'quiet' | 'standard';
+}>(() => ({
+  language: 'en-US',
+  volume: 0.45,
+  effects: false,
+  voice: true,
+  rate: 1,
+  voiceURI: '',
+  microphone: true,
+  quietPreference: 'auto',
+}));
+
+export function isQuiet(preference: 'auto' | 'quiet' | 'standard', focusing: boolean) {
+  return preference === 'quiet' || (preference === 'auto' && focusing);
+}
+
+export function useQuietMode() {
+  const preference = useBuddyAudio((state) => state.quietPreference);
+  const focusing = useFocus(
+    (state) => state.status === 'Running' && state.context.startsWith('Golden Study'),
+  );
+  return isQuiet(preference, focusing);
+}
 
 let audio: AudioContext | undefined;
 
 export function buddyChime(complete = false) {
-  const { effects, volume } = useBuddyAudio.getState();
-  if (!effects || volume === 0 || typeof AudioContext === 'undefined') return;
+  const { effects, volume, quietPreference } = useBuddyAudio.getState();
+  const { status, context: task } = useFocus.getState();
+  if (
+    isQuiet(quietPreference, status === 'Running' && task.startsWith('Golden Study')) ||
+    !effects ||
+    volume === 0 ||
+    typeof AudioContext === 'undefined'
+  )
+    return;
   try {
     audio ??= new AudioContext();
     const context = audio;

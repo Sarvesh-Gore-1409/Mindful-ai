@@ -9,37 +9,70 @@ export const weekdays = [
   'Saturday',
   'Sunday',
 ] as const;
-const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+export const timeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const label = z.string().trim().min(1).max(90);
 export const settingsSchema = z.object({
-  wake: clock,
-  sleep: clock,
+  wake: timeSchema,
+  sleep: timeSchema,
   learning: z.number().int().min(0).max(240),
   recreation: z.number().int().min(0).max(240),
   commute: z.number().int().min(0).max(180),
   preferred: z.enum(['morning', 'afternoon', 'evening']),
   learningLabel: label.optional(),
+  goal: z.string().trim().min(1).max(80).optional(),
+  timeZone: z.string().max(80).optional(),
+  learningCourse: z
+    .string()
+    .regex(/^[a-z0-9-]{1,20}$/)
+    .optional(),
+  learningVideo: z
+    .string()
+    .regex(/^[\w-]{11}$/)
+    .optional(),
   commitments: z
     .array(
       z.object({
         label,
-        start: clock,
-        end: clock,
+        managed: z.boolean().optional(),
+        start: timeSchema,
+        end: timeSchema,
         days: z.array(z.number().int().min(0).max(6)).min(1).max(7),
       }),
     )
     .max(14),
 });
+export const activityCategories = [
+  'academic',
+  'coaching',
+  'travel',
+  'study',
+  'golden',
+  'recreation',
+  'game',
+  'personal',
+  'meal',
+  'rest',
+] as const;
+export const studyResourceSchema = z.object({
+  provider: z.string(),
+  title: z.string(),
+  url: z.url({ protocol: /^https$/ }),
+  method: z.string().nullish(),
+});
 const activity = z.object({
   label,
-  start: clock,
-  end: clock,
+  start: timeSchema,
+  end: timeSchema,
+  category: z.enum(activityCategories).optional(),
   kind: z.enum(['commitment', 'routine', 'learning', 'recreation', 'break']),
+  learningConcept: z.object({ id: z.string().regex(/^[a-z0-9-]{1,64}$/), title: label }).optional(),
+  resource: studyResourceSchema.optional(),
 });
 export const planSchema = z.object({
   settings: settingsSchema,
   week: z.array(z.array(activity).max(55)).length(7),
   activityLog: z.record(z.string(), z.enum(['completed', 'skipped'])).optional(),
+  reschedules: z.record(z.iso.date(), z.number().int().min(1).max(10_000)).optional(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export type Activity = z.infer<typeof activity>;
@@ -63,7 +96,7 @@ const minute = (time: string) => {
   return (hour ?? 0) * 60 + (min ?? 0);
 };
 const dayLength = 24 * 60;
-const time = (value: number) =>
+export const timeOfDay = (value: number) =>
   [Math.floor((value % dayLength) / 60), value % 60]
     .map((part) => String(part).padStart(2, '0'))
     .join(':');
@@ -76,8 +109,36 @@ export function localDayKey(date: Date) {
     .map((value) => String(value).padStart(2, '0'))
     .join('-');
 }
+export function rescheduleLog(previous: Plan, next: Plan, date = new Date()) {
+  const changed = next.week.reduce(
+    (sum, rows, day) =>
+      sum +
+      rows.filter((row) => {
+        const prior =
+          previous.week[day]?.filter(
+            (other) => other.label === row.label && other.kind === row.kind,
+          ) ?? [];
+        return (
+          prior.length > 0 &&
+          !prior.some((other) => other.start === row.start && other.end === row.end)
+        );
+      }).length,
+    0,
+  );
+  if (!changed) return previous.reschedules;
+  const key = localDayKey(date);
+  return Object.fromEntries(
+    Object.entries({
+      ...previous.reschedules,
+      [key]: Math.min(10_000, (previous.reschedules?.[key] ?? 0) + changed),
+    })
+      .sort(([a], [b]) => b.localeCompare(a))
+      .slice(0, 90),
+  );
+}
+
 export function scheduleClock(settings: Settings, date = new Date()) {
-  const clock = time(date.getHours() * 60 + date.getMinutes());
+  const clock = timeOfDay(date.getHours() * 60 + date.getMinutes());
   const startedYesterday = settings.wake > settings.sleep && clock < settings.sleep;
   const day = (date.getDay() + 6 - (startedYesterday ? 1 : 0) + 7) % 7;
   return { day, minute: startedYesterday ? minute(clock) + dayLength : minute(clock) };
@@ -96,7 +157,7 @@ export function getScheduleStatus(plan: Plan, date = new Date()) {
 }
 
 export function validateWeek(week: Activity[][], wake: string, sleep: string) {
-  if (!clock.safeParse(wake).success || !clock.safeParse(sleep).success || wake === sleep)
+  if (!timeSchema.safeParse(wake).success || !timeSchema.safeParse(sleep).success || wake === sleep)
     return 'Choose different wake-up and sleep times.';
   const point = (value: string) => inAwakeDay(value, wake, sleep);
   const awakeStart = point(wake),
@@ -169,7 +230,7 @@ export function generatePlan(settings: Settings): { plan: Plan; omitted: string[
         omitted.add(weekdays[day] + ': ' + label);
         return;
       }
-      rows.push({ label, kind, start: time(start), end: time(start + length) });
+      rows.push({ label, kind, start: timeOfDay(start), end: timeOfDay(start + length) });
       rows = orderActivities(rows, settings.wake, settings.sleep);
     };
 

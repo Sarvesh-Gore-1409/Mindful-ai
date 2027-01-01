@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Award, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MetricChart } from '@/components/charts/MetricChart';
-import { careerPaths } from '@/features/career/paths';
+import { genZCareerPaths as careerPaths } from './careerPaths';
 import { useRewards, rewards } from '@/store/gamification-preview.store';
 import { useWorkspace } from '@/features/auth/workspace';
+import { useWorkspaceSync } from '@/features/auth/workspace-sync';
+import { ProgressAnalytics } from '@/features/analytics/ProgressAnalytics';
 import { baseBrowsing, browsingSchema } from '@/features/workspace/browsing';
 import {
   emptyPlan,
@@ -13,13 +15,14 @@ import {
   planSchema,
 } from '@/features/workspace/timetable';
 import { gamesSchema } from '@/features/workspace/games';
+import { ReportCard } from './ReportCard';
 import { useGenZWorkspace } from './useGenZWorkspace';
 
 export function GenZAchievements() {
-  const { events, points } = useRewards();
+  const { events, points, owner, snapshot } = useRewards();
   const types = Object.values(events);
   const count = (kind: (typeof types)[number]) => types.filter((item) => item === kind).length;
-  const badges = [
+  const previewBadges = [
     ['First Focus', 'Complete one focus session.', count('focus') >= 1],
     ['Focus Champion', 'Complete three focus sessions.', count('focus') >= 3],
     ['Mindful Beginner', 'Earn your first XP.', points > 0],
@@ -29,6 +32,9 @@ export function GenZAchievements() {
     ['Consistent Learner', 'Complete three roadmap milestones.', count('milestone') >= 3],
     ['Offline Explorer', 'Complete an offline activity.', count('offline') >= 1],
   ] as const;
+  const badges = previewBadges.map(([name, rule, earned]) =>
+    [name, rule, owner ? snapshot?.achievements.includes(name) : earned] as const,
+  );
   return (
     <div className="genz-dashboard">
       <header className="genz-masthead">
@@ -36,7 +42,7 @@ export function GenZAchievements() {
           Celebrate your <em>progress.</em>
         </h1>
         <p>
-          <Trophy size={16} aria-hidden="true" /> {points} XP ·{' '}
+          <Trophy size={16} aria-hidden="true" /> {owner && !snapshot ? '—' : points} XP ·{' '}
           {badges.filter((badge) => badge[2]).length} badges earned
         </p>
       </header>
@@ -48,7 +54,7 @@ export function GenZAchievements() {
             </span>
             <h2>{name}</h2>
             <p>{rule}</p>
-            <strong>{earned ? 'Earned' : 'Available'}</strong>
+            <strong>{owner && !snapshot ? '—' : earned ? 'Earned' : 'Available'}</strong>
           </article>
         ))}
       </div>
@@ -58,9 +64,25 @@ export function GenZAchievements() {
 }
 
 export function GenZProgress() {
+  const { signedIn } = useWorkspaceSync();
+  if (signedIn) {
+    return (
+      <div className="genz-dashboard">
+        <header className="genz-masthead">
+          <p className="genz-kicker">Progress report</p>
+          <h1>See how far <em>you’ve come.</em></h1>
+        </header>
+        <ProgressAnalytics exportReport />
+      </div>
+    );
+  }
+  return <GenZProgressPreview />;
+}
+
+function GenZProgressPreview() {
   const { profile } = useGenZWorkspace();
   const [range, setRange] = useState(7);
-  const { events, points } = useRewards();
+  const { events, points, focusSessions } = useRewards();
   const timetable = useWorkspace('timetable', planSchema, emptyPlan).value;
   const games = useWorkspace('games', gamesSchema, {}).value;
   const browsing = useWorkspace('browsing', browsingSchema, {
@@ -96,7 +118,23 @@ export function GenZProgress() {
     tracked.set(date, row);
   }
   const taskDays = [...tracked.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const usage = new Map(data.map(({ date, minutes }) => [date, minutes]));
+  const byDate = new Map(taskDays.map(({ date, learning }) => [date, learning]));
+  const comparison = [...new Set([...usage.keys(), ...byDate.keys()])].sort().map((date) => ({
+    date,
+    minutes: usage.get(date) ?? null,
+    learning: byDate.get(date) ?? null,
+  }));
   const learningMinutes = taskDays.reduce((sum, row) => sum + row.learning, 0);
+  const rescheduled = Object.entries(timetable.reschedules ?? {})
+    .filter(([day]) => day >= first && day <= localDayKey(today))
+    .reduce((total, [, count]) => total + count, 0);
+  const plannedToday = schedule.rows
+    .filter(({ kind }) => kind === 'learning')
+    .reduce((total, { start, end }) => total + ((1440 + minutes(end) - minutes(start)) % 1440), 0);
+  const focusMinutes = Object.values(focusSessions)
+    .filter((session) => session.day >= first)
+    .reduce((sum, session) => sum + session.minutes, 0);
   const sessions = Object.values(events).filter((kind) => kind === 'focus').length;
   const career = careerPaths.find(({ id }) => id === profile.path);
   const milestones =
@@ -122,15 +160,16 @@ export function GenZProgress() {
         <article className="genz-card">
           <h2>Timetable</h2>
           <p>
-            <strong>{completed}</strong> completed · {skipped} skipped · {pending} pending today
+            <strong>{completed}</strong> completed · {skipped} skipped · {pending} pending today ·{' '}
+            {rescheduled} rescheduled in this period
           </p>
           <Link to="/dashboard/timetable">Open timetable</Link>
         </article>
         <article className="genz-card">
           <h2>Focus</h2>
           <p>
-            <strong>{sessions}</strong> completed sessions, all time.{' '}
-            {Math.round(learningMinutes / 6) / 10} learning hours in this period.
+            <strong>{sessions}</strong> completed sessions, all time. {focusMinutes} focus minutes
+            and {Math.round(learningMinutes / 6) / 10} learning hours in this period.
           </p>
           <Link to="/dashboard/focus">Start a focus session</Link>
         </article>
@@ -154,6 +193,38 @@ export function GenZProgress() {
         </article>
       </div>
       <p>{taskDays.length} active days with completed activities in this period.</p>
+      <ReportCard
+        report={{
+          period: first + ' to ' + localDayKey(today),
+          name: profile.previewName,
+          summary: completed
+            ? 'Keep building on the activities you completed.'
+            : 'Your growth journey starts with one small activity.',
+          rows: [
+            ['Completed timetable activities', String(completed)],
+            ['Completed learning time', learningMinutes + ' min'],
+            ['Learning planned today', plannedToday + ' min'],
+            ['Rescheduled planned blocks', String(rescheduled)],
+            ['Career milestones', String(milestones)],
+            ['Focus sessions · all time', String(sessions)],
+            ['Game rounds · all time', String(count)],
+            ['Total XP', String(points)],
+          ],
+        }}
+        browsingMinutes={
+          data.length ? data.reduce((sum, item) => sum + item.minutes, 0) : undefined
+        }
+      />
+      <MetricChart
+        title="Learning and recreational screen time"
+        description="Learning comes from completed timetable blocks. Browsing values are manual estimates. Blank days have no entry."
+        data={comparison}
+        sample={false}
+        series={[
+          { key: 'learning', label: 'Completed learning (min)' },
+          { key: 'minutes', label: 'Estimated browsing (min)', color: 'var(--secondary-accent)' },
+        ]}
+      />
       <MetricChart
         title="Daily consistency"
         description="Number of timetable activities you marked complete."
@@ -203,7 +274,7 @@ export function GenZProgress() {
           ) : (
             <p>Complete a first learning, game or focus milestone to earn XP.</p>
           )}
-          <Link to="/dashboard/assistant?topic=progress">Ask Mira about progress</Link>
+          <Link to="/dashboard/assistant?topic=progress">Ask Mochi about progress</Link>
         </section>
       </div>
     </div>

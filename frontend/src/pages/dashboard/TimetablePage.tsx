@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { careerPaths } from '@/features/career/paths';
 import { useGenZ, useGenZWorkspace } from '@/features/genz/useGenZWorkspace';
-import { CalendarDays, Check, Plus, RefreshCw, Trash2 } from 'lucide-react';
-import { accountError } from '@/features/auth/account-api';
+import { CalendarDays, Check, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { accountError, useAccountAccess } from '@/features/auth/account-api';
 import { useWorkspace } from '@/features/auth/workspace';
 import {
   emptyPlan,
@@ -12,6 +12,7 @@ import {
   localDayKey,
   orderActivities,
   planSchema,
+  rescheduleLog,
   settingsSchema,
   validateWeek,
   weekdays,
@@ -19,21 +20,38 @@ import {
   type Plan,
   type Settings,
 } from '@/features/workspace/timetable';
+import {
+  toPlan,
+  useApproveBackendTimetable,
+  useBackendTimetable,
+  useGenerateBackendTimetable,
+  useRegenerateBackendTimetable,
+  useUpdateActivityStatus,
+  type BackendTimetableResponse,
+} from '@/features/workspace/timetable-api';
 import { useProfile } from '@/store/onboarding-preview.store';
 
 export function TimetablePage() {
+  const { account } = useAccountAccess();
+  const signedIn = Boolean(account.data);
   const store = useWorkspace('timetable', planSchema, emptyPlan);
+  const backend = useBackendTimetable();
+  const generateBackend = useGenerateBackendTimetable();
+  const regenerateBackend = useRegenerateBackendTimetable();
+  const approveBackend = useApproveBackendTimetable();
+  const statusMutation = useUpdateActivityStatus();
   const profile = useProfile((state) => state.profile);
   const genZ = useGenZ();
   const { journey } = useGenZWorkspace();
   const [params] = useSearchParams();
-  const hasApproved = store.present;
+  const savedPlan = signedIn && backend.data?.approved ? toPlan(backend.data) : store.value;
+  const hasApproved = signedIn ? Boolean(backend.data?.approved || store.present) : store.present;
   const selected = careerPaths.find(({ id }) => id === profile.path);
   const suggestSettings = genZ && journey.step >= 5 ? journey.settings : undefined;
   const selectedLearning = selected ? 'Practice ' + selected.title : undefined;
   const [proposal] = useState(() => {
     if (!genZ || params.get('proposal') !== '1') return undefined;
-    const base = hasApproved ? store.value.settings : (suggestSettings ?? emptyPlan.settings);
+    const base = hasApproved ? savedPlan.settings : (suggestSettings ?? emptyPlan.settings);
     try {
       return generatePlan({ ...base, learningLabel: selectedLearning ?? base.learningLabel });
     } catch {
@@ -42,8 +60,13 @@ export function TimetablePage() {
   });
   const [settingsEdits, setSettings] = useState<Settings | undefined>(proposal?.plan.settings);
   const [draft, setDraft] = useState<Plan | undefined>(proposal?.plan);
-  const clock = getScheduleStatus(store.value);
-  const [day, setDay] = useState(genZ ? clock.day : 0);
+  const [backendDraft, setBackendDraft] = useState<BackendTimetableResponse | undefined>();
+  const [useGemini, setUseGemini] = useState(false);
+  const clock = getScheduleStatus(savedPlan);
+  const [day, setDay] = useState(() => {
+    const choice = params.get('day');
+    return genZ && choice && /^[0-6]$/.test(choice) ? Number(choice) : genZ ? clock.day : 0;
+  });
   const [weekView, setWeekView] = useState(false);
   const [error, setError] = useState('');
   const [notes, setNotes] = useState<string[]>(proposal?.omitted ?? []);
@@ -51,26 +74,57 @@ export function TimetablePage() {
   const settings =
     settingsEdits ??
     (hasApproved
-      ? store.value.settings
-      : (suggestSettings ?? {
-          ...emptyPlan.settings,
-          learning: profile.duration,
-          recreation: profile.reduction,
-          preferred: /morning/i.test(profile.hours)
-            ? ('morning' as const)
-            : /evening/i.test(profile.hours)
-              ? ('evening' as const)
-              : ('afternoon' as const),
-        }));
-  const current = draft ?? (hasApproved ? store.value : null);
+      ? savedPlan.settings
+      : (backend.data?.settings
+          ? toPlan(backend.data).settings
+          : (suggestSettings ?? {
+              ...emptyPlan.settings,
+              learning: profile.duration,
+              recreation: profile.reduction,
+              preferred: /morning/i.test(profile.hours)
+                ? ('morning' as const)
+                : /evening/i.test(profile.hours)
+                  ? ('evening' as const)
+                  : ('afternoon' as const),
+            })));
+  const current = draft ?? (hasApproved ? savedPlan : null);
   const rows = current?.week[day] ?? [];
+  const busy =
+    store.pending ||
+    generateBackend.isPending ||
+    regenerateBackend.isPending ||
+    approveBackend.isPending ||
+    statusMutation.isPending;
+  const activeGolden = backendDraft?.goldenRecommendation ?? backend.data?.goldenRecommendation;
   const activityDate = new Date();
   activityDate.setDate(activityDate.getDate() + day - ((activityDate.getDay() + 6) % 7));
   const activityKey = (row: Activity) =>
     [localDayKey(activityDate), row.start, row.end, row.kind].join('|');
-  const updateActivity = async (row: Activity, mark: 'completed' | 'skipped' | null) => {
+  const updateActivity = async (
+    row: Activity,
+    rowIndex: number,
+    mark: 'completed' | 'skipped' | null,
+  ) => {
+    const dayKey = localDayKey(activityDate);
+    if (signedIn && backend.data?.approved) {
+      const backendRow = backend.data.week[day]?.[rowIndex];
+      const targetId = backendRow?.activityId || backendRow?.slotKey || `d${day}-i${rowIndex}`;
+      try {
+        await statusMutation.mutateAsync({
+          activityId: targetId,
+          status: mark ?? 'scheduled',
+          date: dayKey,
+        });
+        setError('');
+        setNotice(mark ? 'Activity marked ' + mark + '.' : 'Completion cleared.');
+        return;
+      } catch (e) {
+        setError(accountError(e));
+        return;
+      }
+    }
     const key = activityKey(row);
-    const log = { ...store.value.activityLog };
+    const log = { ...savedPlan.activityLog };
     if (mark) log[key] = mark;
     else delete log[key];
     const retained = Object.fromEntries(
@@ -79,7 +133,7 @@ export function TimetablePage() {
         .slice(0, 300),
     );
     try {
-      await store.save({ ...store.value, activityLog: retained });
+      await store.save({ ...savedPlan, activityLog: retained });
       setNotice(mark ? 'Activity marked ' + mark + '.' : 'Completion cleared.');
     } catch {
       /* Keep existing completion and show the save error. */
@@ -106,11 +160,46 @@ export function TimetablePage() {
     });
     setNotice('');
   };
-  const generate = () => {
+  const generate = async () => {
     setNotice('');
     const parsed = settingsSchema.safeParse(settings);
     if (!parsed.success) {
       setError('Check each commitment, its times, and the selected days.');
+      return;
+    }
+    if (signedIn) {
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const backendSettings = { ...parsed.data, timeZone };
+      try {
+        const response = hasApproved
+          ? await regenerateBackend.mutateAsync({
+              settings: backendSettings,
+              preferred: parsed.data.preferred,
+              learning: parsed.data.learning,
+              recreation: parsed.data.recreation,
+              preserveCompleted: true,
+              useGemini,
+            })
+          : await generateBackend.mutateAsync({
+              settings: backendSettings,
+              preferred: parsed.data.preferred,
+              preserveCompleted: true,
+              useGemini,
+            });
+        setBackendDraft(response);
+        setDraft(toPlan(response));
+        setNotes(
+          response.warnings.map(
+            (w) =>
+              `${weekdays[w.day]} · ${w.category}: ${w.scheduled} of ${w.requested} min fit` +
+              (w.reason ? ` (${w.reason})` : ''),
+          ),
+        );
+        setError('');
+        if (response.explanation) setNotice(response.explanation);
+      } catch (e) {
+        setError(accountError(e));
+      }
       return;
     }
     try {
@@ -118,6 +207,7 @@ export function TimetablePage() {
         ...parsed.data,
         learningLabel: genZ ? (selectedLearning ?? parsed.data.learningLabel) : undefined,
       });
+      setBackendDraft(undefined);
       setDraft(generated.plan);
       setNotes(generated.omitted);
       setError('');
@@ -132,16 +222,40 @@ export function TimetablePage() {
       setError(problem);
       return;
     }
+    const ordered = {
+      ...draft,
+      week: draft.week.map((items) =>
+        orderActivities(items, draft.settings.wake, draft.settings.sleep),
+      ),
+      activityLog: savedPlan.activityLog,
+      reschedules: rescheduleLog(savedPlan, draft),
+    };
+    if (signedIn) {
+      try {
+        await approveBackend.mutateAsync({
+          confirmed: true,
+          settings: {
+            ...ordered.settings,
+            timeZone: ordered.settings.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+          },
+          week: ordered.week,
+          activityLog: ordered.activityLog,
+          reschedules: ordered.reschedules,
+          trackReschedule: hasApproved,
+        });
+        setDraft(undefined);
+        setBackendDraft(undefined);
+        setError('');
+        setNotice('Weekly timetable approved.');
+      } catch (e) {
+        setError(accountError(e));
+      }
+      return;
+    }
     try {
-      const ordered = {
-        ...draft,
-        week: draft.week.map((items) =>
-          orderActivities(items, draft.settings.wake, draft.settings.sleep),
-        ),
-        activityLog: store.value.activityLog,
-      };
       await store.save(ordered);
       setDraft(undefined);
+      setBackendDraft(undefined);
       setError('');
       setNotice('Weekly timetable approved.');
     } catch {
@@ -302,16 +416,34 @@ export function TimetablePage() {
           >
             <Plus size={17} aria-hidden="true" /> Add commitment
           </button>
-          <button className="btn-primary" type="button" onClick={generate}>
+          <button className="btn-primary" type="button" disabled={busy} onClick={() => void generate()}>
             <RefreshCw size={16} aria-hidden="true" />{' '}
             {current ? 'Regenerate draft' : 'Generate timetable'}
           </button>
+          {signedIn && (
+            <label>
+              <input
+                type="checkbox"
+                checked={useGemini}
+                onChange={(e) => setUseGemini(e.target.checked)}
+              />{' '}
+              Use Gemini scheduling insight
+            </label>
+          )}
           {genZ && (
             <Link to="/dashboard/assistant?topic=adjust%20my%20timetable">
-              Ask Mira to adjust the plan
+              Ask Mochi to adjust the plan
             </Link>
           )}
         </div>
+        {signedIn && backend.isError && !hasApproved && (
+          <div role="alert" className="auth-error">
+            {accountError(backend.error)}{' '}
+            <button type="button" className="btn-secondary" onClick={() => void backend.refetch()}>
+              Retry
+            </button>
+          </div>
+        )}
         {(error || store.error) && (
           <p role="alert" className="auth-error">
             {error || accountError(store.error)}
@@ -319,13 +451,33 @@ export function TimetablePage() {
         )}
         {notice && <p role="status">{notice}</p>}
       </section>
+      {activeGolden && (
+        <section className="panel stack" aria-label="Golden Study Block recommendation">
+          <h3>
+            <Sparkles size={17} aria-hidden="true" /> Golden Study Block · {activeGolden.conceptTitle}
+          </h3>
+          <p>
+            {activeGolden.reason}{' '}
+            ({activeGolden.recommendedMinutes} min · {activeGolden.preferredPeriod})
+          </p>
+          {activeGolden.resources[0] && (
+            <p>
+              Recommended resource:{' '}
+              <a href={activeGolden.resources[0].url} target="_blank" rel="noreferrer">
+                {activeGolden.resources[0].title}
+              </a>{' '}
+              ({activeGolden.resources[0].provider})
+            </p>
+          )}
+        </section>
+      )}
       {current && (
         <section className="panel stack">
           <h2>{draft ? 'Review draft' : 'Approved timetable'}</h2>
           {draft && hasApproved && (
             <p>Your approved timetable stays in use until you approve this draft.</p>
           )}
-          {genZ && (
+          {signedIn && (
             <div className="workspace-actions">
               <button
                 type="button"
@@ -369,6 +521,8 @@ export function TimetablePage() {
                     {items.map((row) => (
                       <li key={row.start}>
                         <time>{row.start}</time> {row.label}
+                        {row.learningConcept && <> · {row.learningConcept.title}</>}
+                        {row.resource && <> · <a href={row.resource.url}>{row.resource.title}</a></>}
                       </li>
                     ))}
                   </ul>
@@ -409,13 +563,13 @@ export function TimetablePage() {
                       <th scope="col">End</th>
                       <th scope="col">Activity</th>
                       {draft && <th scope="col">Edit</th>}
-                      {genZ && !draft && <th scope="col">Activity status</th>}
+                      {(genZ || signedIn) && !draft && <th scope="col">Activity status</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((row, index) => {
                       const editable = !!draft && (!genZ || row.kind !== 'commitment');
-                      const mark = store.value.activityLog?.[activityKey(row)];
+                      const mark = savedPlan.activityLog?.[activityKey(row)];
                       return (
                         <tr key={index}>
                           <td>
@@ -453,6 +607,8 @@ export function TimetablePage() {
                             ) : (
                               <>
                                 {row.label}
+                                {row.learningConcept && <> · {row.learningConcept.title}</>}
+                                {row.resource && <> · <a href={row.resource.url}>{row.resource.title}</a></>}
                                 {genZ && (
                                   <span className="genz-kind" data-kind={row.kind}>
                                     {row.kind}
@@ -477,15 +633,16 @@ export function TimetablePage() {
                               )}
                             </td>
                           )}
-                          {genZ && !draft && (
+                          {(genZ || signedIn) && !draft && (
                             <td>
                               <select
                                 aria-label={'Status of ' + row.label}
                                 value={mark ?? ''}
-                                disabled={store.pending}
+                                disabled={busy}
                                 onChange={(e) =>
                                   void updateActivity(
                                     row,
+                                    index,
                                     e.target.value === 'completed'
                                       ? 'completed'
                                       : e.target.value === 'skipped'
@@ -539,17 +696,18 @@ export function TimetablePage() {
               <button
                 className="btn-primary"
                 type="button"
-                disabled={store.pending}
+                disabled={busy}
                 onClick={() => void approve()}
               >
                 <Check size={17} aria-hidden="true" />{' '}
-                {store.pending ? 'Saving…' : 'Approve timetable'}
+                {busy ? 'Saving…' : 'Approve timetable'}
               </button>
               <button
                 className="btn-secondary"
                 type="button"
                 onClick={() => {
                   setDraft(undefined);
+                  setBackendDraft(undefined);
                   setNotes([]);
                   setError('');
                 }}
@@ -561,7 +719,7 @@ export function TimetablePage() {
             <button
               className="btn-secondary self-start"
               type="button"
-              onClick={() => setDraft(store.value)}
+              onClick={() => setDraft(savedPlan)}
             >
               Edit approved plan
             </button>

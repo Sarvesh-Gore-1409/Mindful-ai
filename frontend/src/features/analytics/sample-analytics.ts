@@ -78,4 +78,5 @@ export const sampleAnalytics = [
   },
 ];
 export type SampleDay = (typeof sampleAnalytics)[number];
-export type Metric = Exclude<keyof SampleDay, 'date'>;
+export type Metric = Exclude<keyof SampleDay, 'date'> | 'educational' | 'productive' | 'social-media'
+  | 'entertainment' | 'communication' | 'other';

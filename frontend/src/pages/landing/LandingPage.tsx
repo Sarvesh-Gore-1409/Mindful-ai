@@ -75,7 +75,7 @@ function LandingNav() {
         </div>
         <div className="landing-nav-actions">
           <Link to="/login">Login</Link>
-          <Link className="landing-btn" to="/onboarding/experience">
+          <Link className="landing-btn" to="/register">
             Get Started <ArrowRight size={16} />
           </Link>
         </div>
@@ -94,8 +94,7 @@ function LandingNav() {
               </a>
             ))}
             <Link to="/login">Login</Link>
-            <Link to="/onboarding/experience">Get Started</Link>
-            <Link to="/register">Register</Link>
+            <Link to="/register">Get Started</Link>
           </div>
         </details>
       </nav>
@@ -137,7 +136,7 @@ export function LandingPage() {
                 meaningful learning, career discovery and a daily routine designed around you.
               </p>
               <div className="landing-actions">
-                <Link className="landing-btn" to="/onboarding/experience">
+                <Link className="landing-btn" to="/register">
                   Start Your Journey <ArrowRight size={18} />
                 </Link>
                 <a className="landing-btn secondary" href="#how">
@@ -414,7 +413,7 @@ export function LandingPage() {
                   Build healthier habits, discover your potential and make every day a little more
                   meaningful.
                 </p>
-                <Link className="landing-btn" to="/onboarding/experience">
+                <Link className="landing-btn" to="/register">
                   Begin My Journey <ArrowRight size={18} />
                 </Link>
               </div>
@@ -440,8 +439,7 @@ export function LandingPage() {
               ))}
               <a href="#privacy">Privacy Policy</a>
               <a href="#demo-terms">Terms and Conditions</a>
-              <Link to="/register">Register</Link>
-            </nav>
+              </nav>
             <p id="demo-terms">
               <strong>Demo terms.</strong> This preview uses example data and educational
               suggestions for exploration. Account access depends on the connected backend. The demo is available independently.

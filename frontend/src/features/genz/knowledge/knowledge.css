@@ -1,0 +1,146 @@
+.knowledge-board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.22rem;
+  width: min(100%, 33rem);
+}
+.knowledge-board span {
+  background: #f8eddf;
+  border-radius: 0.38rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  aspect-ratio: 1;
+  font-size: clamp(0.62rem, 1.2vw, 0.86rem);
+  color: #533c31;
+  min-width: 0;
+}
+.knowledge-board span:nth-child(even) {
+  background: #f9dfd2;
+}
+.knowledge-board span[data-special='ladder'] {
+  background: #dce8d5;
+}
+.knowledge-board span[data-special='snake'] {
+  background: #e8e1f3;
+}
+.knowledge-board span[data-active='true'] {
+  background: #943f29;
+  color: #fff;
+  font-weight: 800;
+  outline: 2px solid #943f29;
+  outline-offset: 2px;
+}
+.knowledge-board i {
+  font-style: normal;
+  height: 0.8em;
+}
+.knowledge-die {
+  font-size: 2.8rem;
+  line-height: 1;
+  color: #943f29;
+  display: inline-block;
+  animation: knowledge-roll 0.36s ease-out;
+}
+.knowledge-sky,
+.knowledge-flight {
+  border-radius: 1.3rem;
+  background: linear-gradient(#f9ddca, #fff6e9);
+  padding: 1rem;
+  border: 1px solid #ead9ca;
+  min-width: 0;
+}
+.knowledge-clouds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.9rem;
+  padding: 0.9rem 0.2rem;
+}
+.knowledge-cloud {
+  position: relative;
+  border: 1px solid #e0c8b6;
+  border-radius: 44% 47% 36% 38%;
+  min-height: 5.5rem;
+  padding: 0.64rem;
+  background: #fffdfa;
+  color: #543326;
+  font-weight: 780;
+}
+.knowledge-cloud[data-picked='true'] {
+  background: #dce8d5;
+  border-color: #648262;
+}
+.knowledge-hop,
+.knowledge-miss {
+  position: absolute;
+  left: 45%;
+  top: -1.2rem;
+  color: #943f29;
+  animation: knowledge-jump 0.4s ease-out;
+}
+.knowledge-miss {
+  animation: knowledge-roll 0.36s ease-out;
+}
+.knowledge-flight {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  width: min(100%, 42rem);
+  height: 15rem;
+}
+.knowledge-bird {
+  position: absolute;
+  left: 15%;
+  width: 1.9rem;
+  height: 1.9rem;
+  color: #943f29;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.knowledge-decor-cloud {
+  position: absolute;
+  top: 17%;
+  left: 27%;
+  color: #fffdfa;
+  width: 4rem;
+  height: 4rem;
+}
+.knowledge-obstacle {
+  position: absolute;
+  top: 0;
+  width: 8.2%;
+  background: #a9c295;
+  border: 2px solid #789467;
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+.knowledge-obstacle-bottom {
+  top: auto;
+  bottom: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+@keyframes knowledge-roll {
+  from {
+    transform: rotate(-24deg) scale(0.82);
+  }
+  to {
+    transform: rotate(0) scale(1);
+  }
+}
+@keyframes knowledge-jump {
+  from {
+    transform: translate(-1rem, 1.4rem);
+  }
+  55% {
+    transform: translateY(-0.9rem);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-hop,
+  .knowledge-miss,
+  .knowledge-die {
+    animation: none;
+  }
+}

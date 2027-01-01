@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { BackendConnectionStatus } from '@/features/system/components/BackendConnectionStatus';
 import { accountError } from '@/features/auth/account-api';
 import { useGenZWorkspace } from './useGenZWorkspace';
+import { MochiAvatarSettings } from './mochi/MochiChat';
 
 export function GenZSettings() {
   const workspace = useGenZWorkspace();
@@ -32,11 +33,12 @@ export function GenZSettings() {
         </p>
         <div className="workspace-actions">
           <Link to="/dashboard/profile">Edit my profile</Link>
-          <Link to="/dashboard/assistant">Companion setup and appearance</Link>
+          <Link to="/dashboard/assistant?setup=1">Companion setup and appearance</Link>
           <Link to="/dashboard/privacy">Review privacy preferences</Link>
         </div>
         {workspace.error && <p role="alert">{accountError(workspace.error)}</p>}
       </section>
+      <MochiAvatarSettings />
       <BackendConnectionStatus />
     </div>
   );

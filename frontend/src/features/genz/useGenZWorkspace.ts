@@ -4,6 +4,10 @@ import { useProfile, type Profile } from '@/store/onboarding-preview.store';
 import { initialJourney, journeySchema, type Journey } from './journey';
 
 const useDemoJourney = create<{ journey: Journey }>(() => ({ journey: initialJourney }));
+export function resetDemoJourney() {
+  useDemoJourney.setState({ journey: initialJourney });
+}
+
 export function useGenZ() {
   return useProfile((state) => state.profile.previewExperience === 'Gen Z');
 }

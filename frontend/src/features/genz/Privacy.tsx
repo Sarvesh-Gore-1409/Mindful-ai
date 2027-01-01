@@ -12,12 +12,15 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { accountError } from '@/features/auth/account-api';
+import { useWorkspaceSync } from '@/features/auth/workspace-sync';
+import { AccountPrivacy } from '@/features/consent/AccountPrivacy';
 import { useWorkspace } from '@/features/auth/workspace';
 import { baseBrowsing, browsingSchema } from '@/features/workspace/browsing';
 import { initialJourney, type Journey } from './journey';
 import { useGenZWorkspace } from './useGenZWorkspace';
 
 export function GenZPrivacy() {
+  const { account } = useWorkspaceSync();
   const workspace = useGenZWorkspace();
   const browsing = useWorkspace('browsing', browsingSchema, {
     ...baseBrowsing,
@@ -46,6 +49,7 @@ export function GenZPrivacy() {
           appearance: workspace.journey.appearance,
           chat: workspace.journey.chat,
           careerNotes: workspace.journey.careerNotes,
+          concepts: workspace.journey.concepts,
         });
       else await browsing.save({ ...browsing.value, estimates: {}, apps: [] });
       setNotice(
@@ -63,12 +67,13 @@ export function GenZPrivacy() {
           Privacy and <em>consent.</em>
         </h1>
       </header>
+      {account ? <AccountPrivacy key={account.email} owner={account.email} /> : (
       <section className="panel stack">
         <h2>Browser monitoring preferences</h2>
         <p>
-          The browser extension is unavailable. You can save preferences here for a future
-          consent-based connection.
+          These preferences preview the controls available when you sign in.
         </p>
+        <Link to="/extension/link">Manage browser extension connections</Link>
         <label className="choice">
           <input
             type="checkbox"
@@ -126,12 +131,9 @@ export function GenZPrivacy() {
           </button>
         </form>
       </section>
+      )}
       <section className="panel stack">
-        <h2>Conversation and browsing data</h2>
-        <p>
-          Your account stores structured setup answers and up to 16 recent messages. You can clear
-          chat from Mira’s conversation. Voice is optional and uses supported on-device tools.
-        </p>
+        <h2>Saved setup and manual estimates</h2>
         <div className="workspace-actions">
           <DeleteData
             label="Delete saved setup answers"
@@ -144,7 +146,7 @@ export function GenZPrivacy() {
             onDelete={() => void clear('estimates')}
           />
         </div>
-        <Link to="/dashboard/assistant">Review my setup answers</Link>
+        <Link to="/dashboard/assistant?setup=1">Review my setup answers</Link>
       </section>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}

@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -35,7 +36,9 @@ import tools.jackson.databind.JsonNode;
 public class AccountController {
 
     private static final Set<String> EXPERIENCES = Set.of("genZ", "millennial", "genX", "freely");
-    private static final Set<String> SECTIONS = Set.of("profile", "timetable", "games", "progress", "browsing");
+    private static final Set<String> SECTIONS = Set.of("profile", "timetable", "games", "progress", "browsing",
+        "companion", "dailyUsage", "mochi", "routine");
+    private static final Set<String> PRIVATE_SECTIONS = Set.of("profile", "browsing", "companion", "dailyUsage", "mochi");
     private final ObjectProvider<AccountStore> stores;
     private final SecurityContextRepository contexts;
     private final CsrfTokenRepository csrfTokens;
@@ -85,10 +88,17 @@ public class AccountController {
             HttpServletResponse response) {
         AccountStore store = stores.getIfAvailable();
         if (store == null) return unavailable();
-        Account account = store.find(normalize(input.email())).orElse(null);
+        if ((input.email() == null && (input.name() == null || input.name().isBlank()
+                || input.experience() == null || !EXPERIENCES.contains(input.experience())))
+                || (input.email() != null && (input.email().isBlank() || input.name() != null))) {
+            return failure(HttpStatus.BAD_REQUEST, "INVALID_LOGIN", "Enter a name and experience or an email address.");
+        }
+        Account account = (input.email() != null
+            ? store.find(normalize(input.email()))
+            : store.findUniqueName(input.name().strip(), input.experience())).orElse(null);
         boolean verified = passwordBytes(input.password()) <= 72
             && passwords.matches(input.password(), account == null ? dummyHash : account.passwordHash());
-        if (!verified || account == null) return failure(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Email or password was incorrect.");
+        if (!verified || account == null) return failure(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Account details were incorrect.");
         establish(account, request, response);
         return ResponseEntity.ok(ApiResponse.success("Signed in", view(account)));
     }
@@ -110,16 +120,34 @@ public class AccountController {
         if (!SECTIONS.contains(section) || !change.value().isObject() || change.value().toString().length() > 64_000) {
             return failure(HttpStatus.BAD_REQUEST, "INVALID_WORKSPACE", "Choose a supported workspace section with a valid size.");
         }
+        if (!AdaptiveWorkspaceRules.accepts(section, change.value())) {
+            return failure(HttpStatus.BAD_REQUEST, "INVALID_WORKSPACE", "Check your conversation or daily usage entry.");
+        }
         if (change.accountEmail() != null && !principal.getName().equals(change.accountEmail())) {
             return failure(HttpStatus.FORBIDDEN, "WORKSPACE_SESSION_MISMATCH", "The active account changed. Sign in again before saving.");
         }
         Account account = store.find(principal.getName()).orElse(null);
         if (account == null) return failure(HttpStatus.UNAUTHORIZED, "SIGN_IN_REQUIRED", "Sign in to continue.");
-        if (account.experience().equals("genZ") && !GenZWorkspaceRules.accepts(section, change.value(), account.workspace())) {
+        if (Set.of("mochi", "routine").contains(section) && !account.experience().equals("genZ")) {
+            return failure(HttpStatus.FORBIDDEN, "EXPERIENCE_REQUIRED", "Mochi planning is available in the Gen Z workspace.");
+        }
+        if ((section.equals("games") && !GenZWorkspaceRules.games(change.value()))
+                || (account.experience().equals("genZ") && !GenZWorkspaceRules.accepts(section, change.value(), account.workspace()))) {
             return failure(HttpStatus.BAD_REQUEST, "INVALID_WORKSPACE", "Check your timetable, game record or profile before saving.");
         }
-        store.save(account.email(), section, change.value());
-        return ResponseEntity.ok(ApiResponse.success("Workspace saved", new Saved(section)));
+        try {
+            if (PRIVATE_SECTIONS.contains(section)) {
+                store.savePrivateWorkspace(account.email(), section, change.value(), change.privacyVersion());
+            } else {
+                store.save(account.email(), section, change.value());
+            }
+            return ResponseEntity.ok(ApiResponse.success("Workspace saved", new Saved(section)));
+        } catch (OptimisticLockingFailureException conflict) {
+            return failure(HttpStatus.CONFLICT, "WORKSPACE_CHANGED", "Mochi history changed in another tab. Review the updated chat and retry.");
+        } catch (org.springframework.web.server.ResponseStatusException invalidReward) {
+            return ResponseEntity.status(invalidReward.getStatusCode())
+                .body(ApiResponse.failure("WORKSPACE_SAVE_REJECTED", invalidReward.getReason(), null));
+        }
     }
 
     @PostMapping("/logout")
@@ -133,9 +161,11 @@ public class AccountController {
         request.changeSessionId();
         csrfTokens.saveToken(null, request, response);
         var context = SecurityContextHolder.createEmptyContext();
-        var authentication = UsernamePasswordAuthenticationToken.authenticated(
-            account.email(), null, AuthorityUtils.createAuthorityList("ROLE_USER"));
-        authentication.setDetails(account.authVersion());
+        var authorities = account.role() == AccountStore.Role.ADMIN
+            ? AuthorityUtils.createAuthorityList("ROLE_USER", "ROLE_ADMIN")
+            : AuthorityUtils.createAuthorityList("ROLE_USER");
+        var authentication = UsernamePasswordAuthenticationToken.authenticated(account.email(), null, authorities);
+        authentication.setDetails(new AccountStore.Session(account.id(), account.authVersion(), account.role()));
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         contexts.saveContext(context, request, response);
@@ -150,7 +180,8 @@ public class AccountController {
     }
 
     private static AccountView view(Account account) {
-        return new AccountView(account.name(), account.email(), account.experience(), account.workspace());
+        return new AccountView(account.name(), account.email(), account.experience(), account.workspace(),
+            account.role(), account.shareWithAi(), account.privacyVersion());
     }
 
     private static ResponseEntity<?> unavailable() {
@@ -163,7 +194,8 @@ public class AccountController {
 
     public record Availability(boolean available) {}
     public record Csrf(String header, String token) {}
-    public record AccountView(String name, String email, String experience, JsonNode workspace) {}
+    public record AccountView(String name, String email, String experience, JsonNode workspace,
+                              AccountStore.Role role, boolean shareWithAi, long privacyVersion) {}
     public record Saved(String section) {}
     public record Registration(
         @NotBlank @Size(max = 80) String name,
@@ -175,8 +207,10 @@ public class AccountController {
     ) {
         @Override public String toString() { return "Registration[redacted]"; }
     }
-    public record Login(@NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(max = 72) String password) {
+    public record Login(@Email @Size(max = 254) String email, @Size(max = 80) String name,
+            @Size(max = 20) String experience, @NotBlank @Size(max = 72) String password) {
         @Override public String toString() { return "Login[redacted]"; }
     }
-    public record WorkspaceChange(@NotNull JsonNode value, @Size(max = 254) String accountEmail) {}
+    public record WorkspaceChange(@NotNull JsonNode value, @Size(max = 254) String accountEmail,
+                                  @jakarta.validation.constraints.PositiveOrZero Long privacyVersion) {}
 }

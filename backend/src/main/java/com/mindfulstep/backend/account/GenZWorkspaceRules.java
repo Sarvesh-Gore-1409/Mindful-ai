@@ -11,22 +11,27 @@ import tools.jackson.databind.JsonNode;
 final class GenZWorkspaceRules {
 
     private static final Pattern TIME = Pattern.compile("(?:[01]\\d|2[0-3]):[0-5]\\d");
+    private static final Set<String> CATEGORIES = Set.of(
+        "academic", "coaching", "travel", "study", "golden", "recreation", "game", "personal", "meal", "rest"
+    );
     private static final Set<String> ACTIVITIES = Set.of("commitment", "routine", "learning", "recreation", "break");
-    private static final Map<String, String> GAMES = Map.ofEntries(
+    static final Map<String, String> GAMES = Map.ofEntries(
         Map.entry("logic-master", "Logic Master"), Map.entry("memory-match", "Memory Match"),
         Map.entry("code-quest", "Code Quest"), Map.entry("brain-puzzle", "Brain Puzzle"),
         Map.entry("career-quiz", "Career Quiz"), Map.entry("flashcards", "Knowledge Flashcards"),
         Map.entry("decision-master", "Decision Master"), Map.entry("focus-challenge", "Focus Challenge"),
         Map.entry("sudoku", "Sudoku"), Map.entry("word-puzzles", "Word Puzzles"),
         Map.entry("quick-maths", "Quick Maths"), Map.entry("pattern-recognition", "Pattern Recognition"),
-        Map.entry("reaction-time", "Reaction Time")
+        Map.entry("reaction-time", "Reaction Time"), Map.entry("snake-ladders", "Snakes & Ladders"),
+        Map.entry("knowledge-flyer", "Knowledge Flyer"), Map.entry("cloud-jump", "Cloud Jump Trivia"),
+        Map.entry("skill-runner", "3D Skill Runner"), Map.entry("doomscroll-dragon", "Battle the Doomscroll Dragon")
     );
     private static final Set<String> CHAT_ROLES = Set.of("You", "Mira");
     private static final Set<String> CHAT_ACTIONS = Set.of("timetable", "career", "roadmap", "browsing", "progress", "games", "focus");
     private static final Set<String> ANSWERS = Set.of(
         "interests", "skills", "situation", "career", "sleep", "commitments", "learning", "estimate", "target"
     );
-    private static final Set<String> CAREERS = Set.of("", "software", "games", "design", "data", "projects", "marketing", "cyber");
+    private static final Set<String> CAREERS = Set.of("", "software", "games", "design", "data", "projects", "marketing", "cyber", "animation");
     private static final Pattern MARK = Pattern.compile("\\d{4}-\\d{2}-\\d{2}\\|(?:[01]\\d|2[0-3]):[0-5]\\d\\|(?:[01]\\d|2[0-3]):[0-5]\\d\\|(commitment|routine|learning|recreation|break)");
 
     private GenZWorkspaceRules() {}
@@ -37,6 +42,8 @@ final class GenZWorkspaceRules {
             case "timetable" -> timetable(value);
             case "games" -> games(value);
             case "progress" -> progress(value, previous.path("games"));
+            case "mochi" -> MochiWorkspaceRules.accepts(value);
+            case "routine" -> RoutineWorkspaceRules.accepts(value);
             default -> true;
         };
     }
@@ -86,7 +93,13 @@ final class GenZWorkspaceRules {
                 int end = offset(minute(row.path("end")), wake, sleep);
                 String kind = row.path("kind").asString("");
                 if (!text(row.path("label"), 90) || start < wake || end > endOfDay || start >= end
-                        || !ACTIVITIES.contains(kind)) return false;
+                        || !ACTIVITIES.contains(kind)
+                        || (row.has("category") && !CATEGORIES.contains(row.path("category").asString("")))) return false;
+                if (row.has("learningConcept")) {
+                    JsonNode concept = row.path("learningConcept");
+                    if (!"learning".equals(kind) || !concept.path("id").asString("").matches("[a-z0-9-]{1,64}")
+                            || !text(concept.path("title"), 90)) return false;
+                }
                 activities.add(new Block(start, end, row.path("label").asString(), kind));
             }
             activities.sort(Comparator.comparingInt(Block::start));
@@ -100,6 +113,13 @@ final class GenZWorkspaceRules {
                 var required = new Block(offset(minute(fixed.path("start")), wake, sleep),
                     offset(minute(fixed.path("end")), wake, sleep), fixed.path("label").asString(), "commitment");
                 if (!activities.contains(required)) return false;
+            }
+        }
+        JsonNode moves = value.path("reschedules");
+        if (!moves.isMissingNode()) {
+            if (!moves.isObject() || moves.size() > 90) return false;
+            for (var entry : moves.properties()) {
+                if (!AdaptiveWorkspaceRules.date(entry.getKey()) || !number(entry.getValue(), 1, 10_000)) return false;
             }
         }
         JsonNode marks = value.path("activityLog");
@@ -120,6 +140,10 @@ final class GenZWorkspaceRules {
                 || !number(value.path("recreation"), 0, 240)
                 || !number(value.path("commute"), 0, 180)
                 || !Set.of("morning", "afternoon", "evening").contains(value.path("preferred").asString(""))) return false;
+        if ((value.has("goal") && !text(value.path("goal"), 80))
+                || (value.has("timeZone") && !text(value.path("timeZone"), 80))
+                || (value.has("learningCourse") && !value.path("learningCourse").asString("").matches("cs50|python|mlcc|wai|godot|keyframes|mdn|cisa"))
+                || (value.has("learningVideo") && !value.path("learningVideo").asString("").matches("[A-Za-z0-9_-]{11}"))) return false;
         JsonNode commitments = value.path("commitments");
         if (!commitments.isArray() || commitments.size() > 14) return false;
         for (JsonNode row : commitments) {
@@ -131,11 +155,12 @@ final class GenZWorkspaceRules {
         return true;
     }
 
-    private static boolean games(JsonNode value) {
+    static boolean games(JsonNode value) {
         for (var entry : value.properties()) {
             JsonNode result = entry.getValue();
             if (!GAMES.containsValue(entry.getKey()) || !number(result.path("played"), 1, 100_000)
-                    || !number(result.path("best"), 0, 100)) return false;
+                    || !number(result.path("best"), 0, 100)
+                    || (result.has("lastRound") && !MochiWorkspaceRules.gameRound(result.path("lastRound")))) return false;
         }
         return true;
     }

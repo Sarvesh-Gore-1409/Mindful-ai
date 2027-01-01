@@ -1,0 +1,212 @@
+.auth-entry,
+.auth-signup {
+  width: min(100%, 68rem);
+  margin-inline: auto;
+}
+.auth-entry {
+  max-width: 58rem;
+  gap: 1.6rem;
+}
+.auth-signup {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2.3rem);
+}
+.auth-entry-heading {
+  display: grid;
+  gap: 0.65rem;
+  text-align: center;
+}
+.auth-entry-heading h1 {
+  font-size: clamp(2.45rem, 5.9vw, 4.6rem);
+  text-wrap: balance;
+}
+.auth-cohort-picker {
+  min-width: 0;
+}
+.auth-cohorts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.auth-cohort {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--landing-shadow);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    transform 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.auth-cohort:hover {
+  transform: translateY(-3px);
+  border-color: var(--action);
+}
+.auth-cohort:has(:focus-visible) {
+  outline: 2px solid var(--ink-action);
+  outline-offset: 3px;
+}
+.auth-cohort:has(:checked) {
+  border-color: var(--ink-action);
+  box-shadow: inset 0 0 0 1px var(--ink-action);
+  background: var(--oat);
+}
+.auth-cohort-control {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: pointer;
+}
+.auth-cohort-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.9rem;
+  background: var(--blush);
+  color: var(--ink-action);
+}
+.auth-cohort-spark {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.3rem;
+  opacity: 0;
+}
+.auth-cohort:is(:hover, :has(:focus-visible)) .auth-cohort-spark {
+  animation: auth-spark 190ms ease-out both;
+}
+@keyframes auth-spark {
+  to {
+    opacity: 1;
+    transform: translate(3px, -3px) rotate(12deg);
+  }
+}
+.auth-cohort-detail {
+  color: var(--secondary-ink);
+  font-size: 0.82rem;
+  text-wrap: pretty;
+}
+.auth-field-label,
+.auth-modal-options {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.auth-modal-options {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.auth-submit {
+  position: relative;
+  overflow: hidden;
+}
+.auth-submit::after {
+  content: '';
+  position: absolute;
+  width: 30%;
+  aspect-ratio: 1;
+  inset: 50% auto auto 50%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--paper), transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transition:
+    transform 170ms ease-out,
+    opacity 170ms ease-out;
+  pointer-events: none;
+}
+.auth-submit:active::after {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(4.5);
+}
+.auth-modal-overlay,
+.auth-modal {
+  position: fixed;
+  z-index: 50;
+}
+.auth-modal-overlay {
+  inset: 0;
+  background: color-mix(in srgb, var(--ink), transparent 45%);
+  animation: auth-modal-in 150ms ease-out;
+}
+.auth-shell .auth-modal {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: min(31rem, 100% - 1.75rem);
+  max-height: calc(100dvh - 1.75rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 24px;
+  animation: auth-modal-in 180ms ease-out;
+}
+@keyframes auth-modal-in {
+  from {
+    opacity: 0;
+  }
+}
+.auth-modal-close {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  color: var(--ink-action);
+}
+.auth-modal-close:hover {
+  background: var(--blush);
+}
+.auth-modal-mascot {
+  display: grid;
+  justify-items: center;
+  padding-inline: 1.2rem;
+}
+.auth-speech-bubble {
+  background: var(--oat);
+  border: 1px solid var(--edge);
+  border-radius: 0.85rem;
+  padding: 0.6rem 0.8rem;
+  text-align: center;
+  font-size: 0.8rem;
+  text-wrap: pretty;
+}
+.auth-modal .buddy-robot {
+  font-size: 0.48rem;
+}
+@media (max-width: 740px) {
+  .auth-cohorts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 370px) {
+  .auth-cohort {
+    padding: 0.8rem;
+    border-radius: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-cohort,
+  .auth-modal,
+  .auth-modal-overlay,
+  .auth-cohort-spark,
+  .auth-submit::after {
+    animation: none;
+    transition: none;
+  }
+  .auth-cohort:hover {
+    transform: none;
+  }
+}

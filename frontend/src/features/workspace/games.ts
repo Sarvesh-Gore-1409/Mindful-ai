@@ -14,6 +14,11 @@ export const gameNames = [
   'Quick Maths',
   'Pattern Recognition',
   'Reaction Time',
+  'Snakes & Ladders',
+  'Knowledge Flyer',
+  'Cloud Jump Trivia',
+  '3D Skill Runner',
+  'Battle the Doomscroll Dragon',
 ] as const;
 export const gameRoutes = [
   'logic-master',
@@ -29,12 +34,30 @@ export const gameRoutes = [
   'quick-maths',
   'pattern-recognition',
   'reaction-time',
+  'snake-ladders',
+  'knowledge-flyer',
+  'cloud-jump',
+  'skill-runner',
+  'doomscroll-dragon',
 ] as const;
 export const gameLink = (name: Game) => '/dashboard/games/' + gameRoutes[gameNames.indexOf(name)];
 export type Game = (typeof gameNames)[number];
 const results = z.object({
   played: z.number().int().nonnegative(),
   best: z.number().int().min(0).max(100),
+  lastRound: z
+    .object({
+      at: z.iso.datetime(),
+      day: z.iso.date(),
+      score: z.number().int().min(0).max(100),
+      correct: z.number().int().min(0).max(100_000),
+      answered: z.number().int().min(0).max(100_000),
+      concepts: z.array(z.string().min(1).max(80)).max(20),
+      missed: z.array(z.string().min(1).max(80)).max(20).optional(),
+      xp: z.union([z.literal(0), z.literal(20)]),
+    })
+    .refine((round) => round.correct <= round.answered)
+    .optional(),
   days: z
     .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
     .max(60)
@@ -56,10 +79,28 @@ export const gameDescriptions: Record<Game, string> = {
   'Quick Maths': 'Warm up with three short sums.',
   'Pattern Recognition': 'Find the missing piece in each sequence.',
   'Reaction Time': 'Wait for the cue and test your reflexes.',
+  'Snakes & Ladders':
+    'Roll across a 100-square board. Answer questions to climb ladders and avoid slides.',
+  'Knowledge Flyer': 'Fly through gates and pause at knowledge checkpoints.',
+  'Cloud Jump Trivia': 'Jump from cloud to cloud by answering questions at your own pace.',
+  '3D Skill Runner': 'Choose lanes, avoid notification obstacles and race through knowledge gates.',
+  'Battle the Doomscroll Dragon':
+    'Answer concept questions to power up a turn-based fantasy battle.',
 };
 type Question = { prompt: string; options: string[]; correct: number; explain: string };
 export const questions: Record<
-  Exclude<Game, 'Memory Match' | 'Knowledge Flashcards' | 'Sudoku' | 'Reaction Time'>,
+  Exclude<
+    Game,
+    | 'Memory Match'
+    | 'Knowledge Flashcards'
+    | 'Sudoku'
+    | 'Reaction Time'
+    | 'Snakes & Ladders'
+    | 'Knowledge Flyer'
+    | 'Cloud Jump Trivia'
+    | '3D Skill Runner'
+    | 'Battle the Doomscroll Dragon'
+  >,
   Question[]
 > = {
   'Word Puzzles': [

@@ -45,22 +45,33 @@ class JdbcAccountStore implements AccountStore {
     @Override
     public Optional<Account> find(String email) {
         return jdbc.query("""
-                SELECT email, preferred_name, password_hash, experience, workspace, auth_version
-                FROM user_account WHERE email = ?
+                SELECT a.id, a.email, a.preferred_name, a.password_hash, a.experience, a.workspace,
+                    a.auth_version, a.account_role, c.share_with_ai, a.workspace_privacy_version
+                FROM user_account a LEFT JOIN user_consent c ON a.id = c.user_id
+                WHERE a.email = ? AND a.is_active = 1
                 """, accountRow(), email).stream().findFirst();
     }
 
     @Override
     public long authVersion(String email) {
-        return jdbc.query("SELECT auth_version FROM user_account WHERE email = ?",
+        return jdbc.query("SELECT auth_version FROM user_account WHERE email = ? AND is_active = 1",
             (row, index) -> row.getLong("auth_version"), email).stream().findFirst().orElse(-1L);
+    }
+
+    @Override
+    public Optional<Session> session(String email) {
+        return jdbc.query("SELECT id, auth_version, account_role FROM user_account WHERE email = ? AND is_active = 1",
+            (row, index) -> new Session(row.getLong(1), row.getLong(2), Role.valueOf(row.getString(3))), email)
+            .stream().findFirst();
     }
 
     @Override
     public Optional<Account> findUniqueName(String name, String experience) {
         var candidates = jdbc.query("""
-                SELECT email, preferred_name, password_hash, experience, workspace, auth_version
-                FROM user_account WHERE experience = ? AND preferred_name = ?
+                SELECT a.id, a.email, a.preferred_name, a.password_hash, a.experience, a.workspace,
+                    a.auth_version, a.account_role, c.share_with_ai, a.workspace_privacy_version
+                FROM user_account a LEFT JOIN user_consent c ON a.id = c.user_id
+                WHERE a.experience = ? AND a.preferred_name = ? AND a.is_active = 1
                 LIMIT 2
                 """, accountRow(), experience, name);
         return candidates.size() == 1 ? Optional.of(candidates.get(0)) : Optional.empty();
@@ -71,7 +82,9 @@ class JdbcAccountStore implements AccountStore {
             String workspace = row.getString("workspace");
             return new Account(row.getString("email"), row.getString("preferred_name"),
                 row.getString("password_hash"), row.getString("experience"),
-                workspace == null ? json.createObjectNode() : json.readTree(workspace), row.getLong("auth_version"));
+                workspace == null ? json.createObjectNode() : json.readTree(workspace), row.getLong("auth_version"),
+                Role.valueOf(row.getString("account_role")), row.getBoolean("share_with_ai"),
+                row.getLong("workspace_privacy_version"), row.getLong("id"));
         };
     }
 
@@ -89,12 +102,31 @@ class JdbcAccountStore implements AccountStore {
                 normalizer.ensureBaseProfileAndConsent(meta.id(), meta.experience(), meta.termsAcceptedAt());
             }
         }
-        return new Account(email, name, hash, experience, json.createObjectNode(), 0);
+        return find(email).orElseThrow();
+    }
+
+    @Override
+    @Transactional
+    public void savePrivateWorkspace(String email, String section, JsonNode value, Long privacyVersion) {
+        long current = jdbc.query("""
+            SELECT workspace_privacy_version FROM user_account WHERE email = ? AND is_active = 1 FOR UPDATE
+            """, (row, index) -> row.getLong(1), email).stream().findFirst()
+            .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.UNAUTHORIZED, "Sign in to continue."));
+        if ((privacyVersion == null && current != 0) || (privacyVersion != null && privacyVersion != current)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "Privacy data changed. Reload the dashboard before saving.");
+        }
+        save(email, section, value);
     }
 
     @Override
     @Transactional
     public void save(String email, String section, JsonNode value) {
+        if (section.equals("games")) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "Save scores through a verified game round.");
+        }
         if (section.equals("mochi")) {
             int updated = jdbc.update("""
                 UPDATE user_account

@@ -58,7 +58,7 @@ def test_info_endpoint_exposes_metadata_without_leaking_credentials() -> None:
         "status": "AVAILABLE",
         "geminiConfigured": True,
         "geminiEnabled": False,
-        "geminiModel": "gemini-2.5-flash",
+        "geminiModel": "gemini-3.5-flash-lite",
     }
     assert "dummy-placeholder-secret-value" not in response.text
     assert TEST_KEY not in response.text

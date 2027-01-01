@@ -1,0 +1,259 @@
+{
+  "basic": {
+    "word-puzzles": [
+      {"concept": "Word Puzzles", "prompt": "Unscramble HPAEC to name a fruit.", "options": ["Peach", "Cheap", "Each"], "correct": 0, "explanation": "The clue is a stone fruit with a soft skin."},
+      {"concept": "Word Puzzles", "prompt": "Which word is spelled the same forwards and backwards?", "options": ["Mint", "Level", "Peach"], "correct": 1, "explanation": "LEVEL reads identically in both directions."},
+      {"concept": "Word Puzzles", "prompt": "Find the word that shares a root with “replay”.", "options": ["Repeat", "Layer", "Playful"], "correct": 2, "explanation": "Replay and playful both use “play”."}
+    ],
+    "quick-maths": [
+      {"concept": "Quick Maths", "prompt": "What is 18 + 27?", "options": ["35", "45", "55"], "correct": 1, "explanation": "18 + 20 + 7 equals 45."},
+      {"concept": "Quick Maths", "prompt": "What is 7 × 8?", "options": ["54", "64", "56"], "correct": 2, "explanation": "Seven groups of eight add up to 56."},
+      {"concept": "Quick Maths", "prompt": "What is one quarter of 80?", "options": ["20", "16", "25"], "correct": 0, "explanation": "80 divided by 4 equals 20."}
+    ],
+    "pattern-recognition": [
+      {"concept": "Pattern Recognition", "prompt": "2, 4, 8, 16… What comes next?", "options": ["24", "32", "36"], "correct": 1, "explanation": "Each number doubles."},
+      {"concept": "Pattern Recognition", "prompt": "Circle, triangle, square, circle… What comes next?", "options": ["Triangle", "Circle", "Square"], "correct": 0, "explanation": "The same three shapes repeat."},
+      {"concept": "Pattern Recognition", "prompt": "A, C, F, J… What comes next?", "options": ["L", "M", "O"], "correct": 2, "explanation": "Move 2, 3, 4, then 5 positions along the alphabet."}
+    ],
+    "logic-master": [
+      {"concept": "Logic Master", "prompt": "All roses are flowers. A tulip is a flower. Does it follow that a tulip is a rose?", "options": ["Yes", "No", "Only in summer"], "correct": 1, "explanation": "The statement only tells you that roses belong to the larger group of flowers."},
+      {"concept": "Logic Master", "prompt": "Mira arrived before Jo. Jo arrived before Sam. Who arrived last?", "options": ["Mira", "Sam", "Jo"], "correct": 1, "explanation": "Sam arrived after both Mira and Jo."},
+      {"concept": "Logic Master", "prompt": "A ticket is needed to enter. Alex entered. What follows?", "options": ["Alex bought the ticket", "Alex had a ticket", "Alex arrived first"], "correct": 1, "explanation": "You know Alex had a ticket, but you do not know how they obtained it."}
+    ],
+    "code-quest": [
+      {"concept": "Code Quest", "prompt": "What does console.log([2, 4, 6].length) print?", "options": ["6", "3", "2"], "correct": 1, "explanation": "The length is the number of items in the array."},
+      {"concept": "Code Quest", "prompt": "Which expression checks whether points is at least 10?", "options": ["points === 10", "points < 10", "points >= 10"], "correct": 2, "explanation": "The greater-than-or-equal operator includes both 10 and larger values."},
+      {"concept": "Code Quest", "prompt": "What does Python print for len(\"peach\")?", "options": ["4", "5", "peach"], "correct": 1, "explanation": "The string has five characters."}
+    ],
+    "brain-puzzle": [
+      {"concept": "Brain Puzzle", "prompt": "A 4×4 Sudoku row contains 1, 4, _, 2. Which number must fill the blank?", "options": ["4", "3", "1"], "correct": 1, "explanation": "Each row uses the numbers 1 through 4 once."},
+      {"concept": "Brain Puzzle", "prompt": "Find the next number in 1, 4, 9, 16, __.", "options": ["23", "32", "25"], "correct": 2, "explanation": "The sequence uses consecutive squares: 1², 2², 3², 4², and 5²."},
+      {"concept": "Brain Puzzle", "prompt": "Find the number that completes 6 + __ = 3 × 5.", "options": ["12", "9", "15"], "correct": 1, "explanation": "Three times five is 15, and 15 minus 6 is 9."}
+    ],
+    "career-quiz": [
+      {"concept": "Career Quiz", "prompt": "Which activity is typical of a user experience researcher?", "options": ["Managing a database backup", "Interviewing people about a prototype", "Reconciling invoices"], "correct": 1, "explanation": "Researchers observe and interview people to understand where a product is hard to use."},
+      {"concept": "Career Quiz", "prompt": "What is an example of a data analyst’s work?", "options": ["Comparing monthly trends in a report", "Ordering new laptops", "Recording a voiceover"], "correct": 0, "explanation": "Analysts interpret patterns and communicate what the data supports."},
+      {"concept": "Career Quiz", "prompt": "Which small project would help you explore software development?", "options": ["Memorizing company logos", "Building a calculator and testing its inputs", "Skimming job titles"], "correct": 1, "explanation": "Building a small working feature gives you experience with writing, testing and debugging code."}
+    ],
+    "decision-master": [
+      {"concept": "Decision Master", "prompt": "Your colleague is waiting for one detail from you, and you have ten minutes before a long meeting. What should you try first?", "options": ["Rewrite the whole project plan", "Wait until the meeting ends", "Share the needed detail or say when you can confirm it"], "correct": 2, "explanation": "A short update can unblock the colleague or give them a reliable expectation."},
+      {"concept": "Decision Master", "prompt": "Two deadlines conflict and you cannot finish both. What is a constructive next step?", "options": ["Agree on priorities and communicate the trade-off", "Keep quiet and work on the easier task", "Promise to finish both immediately"], "correct": 0, "explanation": "Discussing priorities allows people to change scope or timing based on the impact."},
+      {"concept": "Decision Master", "prompt": "Someone suggests a change that seems unhelpful. Which response best opens a discussion?", "options": ["Ignore it", "Ask what problem they hope to solve", "Reject it before hearing the context"], "correct": 1, "explanation": "Understanding the problem can reveal better options and clarify what the suggestion is trying to achieve."}
+    ],
+    "focus-challenge": [
+      {"concept": "Focus Challenge", "prompt": "Which option matches the order exactly: Moon · Leaf · Sun · Leaf?", "options": ["Moon · Sun · Leaf · Leaf", "Moon · Leaf · Leaf · Sun", "Moon · Leaf · Sun · Leaf"], "correct": 2, "explanation": "Both leaves and their positions matter."},
+      {"concept": "Focus Challenge", "prompt": "In “peach, pear, plum, peach, pear”, which fruit appears once?", "options": ["Plum", "Pear", "Peach"], "correct": 0, "explanation": "Peach and pear each appear twice."},
+      {"concept": "Focus Challenge", "prompt": "Find the only code with two consecutive 7s.", "options": ["7272", "2772", "2727"], "correct": 1, "explanation": "2772 has 7 in both middle positions."}
+    ]
+  },
+  "banks": {
+    "General knowledge||false": [
+      {"concept": "Active recall", "prompt": "Which approach practices active recall?", "options": ["Reread the same page", "Explain the idea from memory", "Highlight every sentence"], "correct": 1, "explanation": "Retrieving an idea without looking shows what you can recall independently."},
+      {"concept": "Learning habits", "prompt": "What makes a next step actionable?", "options": ["A specific task you can finish", "An indefinite ambition", "A promise to be perfect"], "correct": 0, "explanation": "A specific task makes it easy to start and recognize progress."},
+      {"concept": "Information literacy", "prompt": "What is a primary source?", "options": ["A summary of several articles", "An original record or work", "An opinion about a review"], "correct": 1, "explanation": "Primary sources offer firsthand evidence or the original material."},
+      {"concept": "Reflection", "prompt": "What should you record after a practice session?", "options": ["Only your final score", "Every word you read", "One thing learned and one question"], "correct": 2, "explanation": "A short reflection gives you material for the next practice session."}
+    ],
+    "General knowledge||true": [
+      {"concept": "Information literacy", "prompt": "What is a primary source?", "options": ["A summary of several articles", "An original record or work", "An opinion about a review"], "correct": 1, "explanation": "Primary sources offer firsthand evidence or the original material."},
+      {"concept": "Reflection", "prompt": "What should you record after a practice session?", "options": ["Only your final score", "Every word you read", "One thing learned and one question"], "correct": 2, "explanation": "A short reflection gives you material for the next practice session."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Active recall", "prompt": "Which approach practices active recall?", "options": ["Reread the same page", "Explain the idea from memory", "Highlight every sentence"], "correct": 1, "explanation": "Retrieving an idea without looking shows what you can recall independently."},
+      {"concept": "Learning habits", "prompt": "What makes a next step actionable?", "options": ["A specific task you can finish", "An indefinite ambition", "A promise to be perfect"], "correct": 0, "explanation": "A specific task makes it easy to start and recognize progress."}
+    ],
+    "Mathematics||false": [
+      {"concept": "Ratios", "prompt": "What is 25% of 64?", "options": ["16", "8", "48"], "correct": 0, "explanation": "A quarter of 64 is 64 ÷ 4 = 16."},
+      {"concept": "Order of operations", "prompt": "Calculate 3 + 4 × 2.", "options": ["14", "11", "9"], "correct": 1, "explanation": "Multiply first, then add."},
+      {"concept": "Coordinates", "prompt": "In (3, 5), what is the x-coordinate?", "options": ["5", "3", "8"], "correct": 1, "explanation": "The first value gives horizontal position."},
+      {"concept": "Averages", "prompt": "What is the mean of 3, 5 and 10?", "options": ["5", "6", "9"], "correct": 1, "explanation": "The sum is 18. Divide by the three values."}
+    ],
+    "Mathematics||true": [
+      {"concept": "Coordinates", "prompt": "In (3, 5), what is the x-coordinate?", "options": ["5", "3", "8"], "correct": 1, "explanation": "The first value gives horizontal position."},
+      {"concept": "Averages", "prompt": "What is the mean of 3, 5 and 10?", "options": ["5", "6", "9"], "correct": 1, "explanation": "The sum is 18. Divide by the three values."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Ratios", "prompt": "What is 25% of 64?", "options": ["16", "8", "48"], "correct": 0, "explanation": "A quarter of 64 is 64 ÷ 4 = 16."},
+      {"concept": "Order of operations", "prompt": "Calculate 3 + 4 × 2.", "options": ["14", "11", "9"], "correct": 1, "explanation": "Multiply first, then add."}
+    ],
+    "Logical reasoning||false": [
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Ordering", "prompt": "A is before B. B is before C. Which is first?", "options": ["A", "B", "C"], "correct": 0, "explanation": "A is earlier than B, and B precedes C."},
+      {"concept": "Complements", "prompt": "There are 12 cards and 5 are red. How many are not red?", "options": ["5", "6", "7"], "correct": 2, "explanation": "Subtract 5 from the total of 12."}
+    ],
+    "Logical reasoning||true": [
+      {"concept": "Ordering", "prompt": "A is before B. B is before C. Which is first?", "options": ["A", "B", "C"], "correct": 0, "explanation": "A is earlier than B, and B precedes C."},
+      {"concept": "Complements", "prompt": "There are 12 cards and 5 are red. How many are not red?", "options": ["5", "6", "7"], "correct": 2, "explanation": "Subtract 5 from the total of 12."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."}
+    ],
+    "Science||false": [
+      {"concept": "Gravity", "prompt": "What causes a freely released object to fall near Earth?", "options": ["Gravity", "Friction", "Magnetism"], "correct": 0, "explanation": "Earth’s gravity accelerates it toward the ground."},
+      {"concept": "Energy", "prompt": "Which energy is associated with motion?", "options": ["Chemical", "Kinetic", "Sound only"], "correct": 1, "explanation": "Kinetic energy depends on mass and speed."},
+      {"concept": "Experiment design", "prompt": "Why change one factor at a time?", "options": ["To hide results", "To test its effect", "To remove the need for observations"], "correct": 1, "explanation": "Holding other factors steady makes the effect easier to isolate."},
+      {"concept": "Light", "prompt": "Why can you see a non-glowing object?", "options": ["It creates its own sunlight", "It stays at a constant temperature", "It reflects light toward your eyes"], "correct": 2, "explanation": "Reflected light reaches your eyes and lets you see the object."}
+    ],
+    "Science||true": [
+      {"concept": "Experiment design", "prompt": "Why change one factor at a time?", "options": ["To hide results", "To test its effect", "To remove the need for observations"], "correct": 1, "explanation": "Holding other factors steady makes the effect easier to isolate."},
+      {"concept": "Light", "prompt": "Why can you see a non-glowing object?", "options": ["It creates its own sunlight", "It stays at a constant temperature", "It reflects light toward your eyes"], "correct": 2, "explanation": "Reflected light reaches your eyes and lets you see the object."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Gravity", "prompt": "What causes a freely released object to fall near Earth?", "options": ["Gravity", "Friction", "Magnetism"], "correct": 0, "explanation": "Earth’s gravity accelerates it toward the ground."},
+      {"concept": "Energy", "prompt": "Which energy is associated with motion?", "options": ["Chemical", "Kinetic", "Sound only"], "correct": 1, "explanation": "Kinetic energy depends on mass and speed."}
+    ],
+    "Programming||false": [
+      {"concept": "Variables", "prompt": "What is a variable useful for?", "options": ["Giving a value a name", "Replacing all functions", "Preventing output"], "correct": 0, "explanation": "A variable lets a program refer to a stored value."},
+      {"concept": "Loops", "prompt": "Which tool repeats a step while a condition holds?", "options": ["A comment", "A loop", "A constant"], "correct": 1, "explanation": "A loop evaluates whether to repeat its body."},
+      {"concept": "Inheritance", "prompt": "Which OOP concept lets a subclass inherit behavior?", "options": ["Encapsulation", "Inheritance", "Abstraction", "Polymorphism"], "correct": 1, "explanation": "Inheritance lets a subclass reuse or extend behavior defined by a superclass."},
+      {"concept": "Databases", "prompt": "Which SQL keyword retrieves rows?", "options": ["DELETE", "INSERT", "SELECT"], "correct": 2, "explanation": "SELECT returns rows that match the query."}
+    ],
+    "Programming||true": [
+      {"concept": "Inheritance", "prompt": "Which OOP concept lets a subclass inherit behavior?", "options": ["Encapsulation", "Inheritance", "Abstraction", "Polymorphism"], "correct": 1, "explanation": "Inheritance lets a subclass reuse or extend behavior defined by a superclass."},
+      {"concept": "Databases", "prompt": "Which SQL keyword retrieves rows?", "options": ["DELETE", "INSERT", "SELECT"], "correct": 2, "explanation": "SELECT returns rows that match the query."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Variables", "prompt": "What is a variable useful for?", "options": ["Giving a value a name", "Replacing all functions", "Preventing output"], "correct": 0, "explanation": "A variable lets a program refer to a stored value."},
+      {"concept": "Loops", "prompt": "Which tool repeats a step while a condition holds?", "options": ["A comment", "A loop", "A constant"], "correct": 1, "explanation": "A loop evaluates whether to repeat its body."}
+    ],
+    "Career concepts||false": [
+      {"concept": "Active recall", "prompt": "Which approach practices active recall?", "options": ["Reread the same page", "Explain the idea from memory", "Highlight every sentence"], "correct": 1, "explanation": "Retrieving an idea without looking shows what you can recall independently."},
+      {"concept": "Learning habits", "prompt": "What makes a next step actionable?", "options": ["A specific task you can finish", "An indefinite ambition", "A promise to be perfect"], "correct": 0, "explanation": "A specific task makes it easy to start and recognize progress."},
+      {"concept": "Information literacy", "prompt": "What is a primary source?", "options": ["A summary of several articles", "An original record or work", "An opinion about a review"], "correct": 1, "explanation": "Primary sources offer firsthand evidence or the original material."},
+      {"concept": "Reflection", "prompt": "What should you record after a practice session?", "options": ["Only your final score", "Every word you read", "One thing learned and one question"], "correct": 2, "explanation": "A short reflection gives you material for the next practice session."}
+    ],
+    "Career concepts||true": [
+      {"concept": "Information literacy", "prompt": "What is a primary source?", "options": ["A summary of several articles", "An original record or work", "An opinion about a review"], "correct": 1, "explanation": "Primary sources offer firsthand evidence or the original material."},
+      {"concept": "Reflection", "prompt": "What should you record after a practice session?", "options": ["Only your final score", "Every word you read", "One thing learned and one question"], "correct": 2, "explanation": "A short reflection gives you material for the next practice session."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Active recall", "prompt": "Which approach practices active recall?", "options": ["Reread the same page", "Explain the idea from memory", "Highlight every sentence"], "correct": 1, "explanation": "Retrieving an idea without looking shows what you can recall independently."},
+      {"concept": "Learning habits", "prompt": "What makes a next step actionable?", "options": ["A specific task you can finish", "An indefinite ambition", "A promise to be perfect"], "correct": 0, "explanation": "A specific task makes it easy to start and recognize progress."}
+    ],
+    "Career concepts|animation|false": [
+      {"concept": "Keyframes", "prompt": "What does a keyframe record?", "options": ["A scene setting at a specific frame", "The final video file", "Every move of the mouse"], "correct": 0, "explanation": "A keyframe records a value such as position at a chosen frame."},
+      {"concept": "Timing and spacing", "prompt": "What usually makes an object appear to move faster?", "options": ["Equal poses on every frame", "More distance between consecutive positions", "Turning off the timeline"], "correct": 1, "explanation": "More distance per frame increases apparent speed."},
+      {"concept": "Posing", "prompt": "Why test a pose as a silhouette?", "options": ["To change the scene scale", "To replace textures", "To see whether the action reads clearly"], "correct": 2, "explanation": "A clear silhouette helps viewers read the pose without relying on details."},
+      {"concept": "Animation review", "prompt": "What can you check by replaying a short test?", "options": ["Timing and readability", "The brand of the computer", "Whether the file has a shorter name"], "correct": 0, "explanation": "Reviewing a test helps you adjust timing and clarity before polishing."}
+    ],
+    "Career concepts|animation|true": [
+      {"concept": "Posing", "prompt": "Why test a pose as a silhouette?", "options": ["To change the scene scale", "To replace textures", "To see whether the action reads clearly"], "correct": 2, "explanation": "A clear silhouette helps viewers read the pose without relying on details."},
+      {"concept": "Animation review", "prompt": "What can you check by replaying a short test?", "options": ["Timing and readability", "The brand of the computer", "Whether the file has a shorter name"], "correct": 0, "explanation": "Reviewing a test helps you adjust timing and clarity before polishing."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Keyframes", "prompt": "What does a keyframe record?", "options": ["A scene setting at a specific frame", "The final video file", "Every move of the mouse"], "correct": 0, "explanation": "A keyframe records a value such as position at a chosen frame."},
+      {"concept": "Timing and spacing", "prompt": "What usually makes an object appear to move faster?", "options": ["Equal poses on every frame", "More distance between consecutive positions", "Turning off the timeline"], "correct": 1, "explanation": "More distance per frame increases apparent speed."}
+    ],
+    "Career concepts|software|false": [
+      {"concept": "Variables", "prompt": "What is a variable useful for?", "options": ["Giving a value a name", "Replacing all functions", "Preventing output"], "correct": 0, "explanation": "A variable lets a program refer to a stored value."},
+      {"concept": "Loops", "prompt": "Which tool repeats a step while a condition holds?", "options": ["A comment", "A loop", "A constant"], "correct": 1, "explanation": "A loop evaluates whether to repeat its body."},
+      {"concept": "Inheritance", "prompt": "Which OOP concept lets a subclass inherit behavior?", "options": ["Encapsulation", "Inheritance", "Abstraction", "Polymorphism"], "correct": 1, "explanation": "Inheritance lets a subclass reuse or extend behavior defined by a superclass."},
+      {"concept": "Databases", "prompt": "Which SQL keyword retrieves rows?", "options": ["DELETE", "INSERT", "SELECT"], "correct": 2, "explanation": "SELECT returns rows that match the query."}
+    ],
+    "Career concepts|software|true": [
+      {"concept": "Inheritance", "prompt": "Which OOP concept lets a subclass inherit behavior?", "options": ["Encapsulation", "Inheritance", "Abstraction", "Polymorphism"], "correct": 1, "explanation": "Inheritance lets a subclass reuse or extend behavior defined by a superclass."},
+      {"concept": "Databases", "prompt": "Which SQL keyword retrieves rows?", "options": ["DELETE", "INSERT", "SELECT"], "correct": 2, "explanation": "SELECT returns rows that match the query."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Variables", "prompt": "What is a variable useful for?", "options": ["Giving a value a name", "Replacing all functions", "Preventing output"], "correct": 0, "explanation": "A variable lets a program refer to a stored value."},
+      {"concept": "Loops", "prompt": "Which tool repeats a step while a condition holds?", "options": ["A comment", "A loop", "A constant"], "correct": 1, "explanation": "A loop evaluates whether to repeat its body."}
+    ],
+    "Career concepts|games|false": [
+      {"concept": "Game loops", "prompt": "What happens in a game loop?", "options": ["State updates and rendering repeat", "The game restarts after every input", "A level is exported"], "correct": 0, "explanation": "A loop updates the simulation and displays the current state."},
+      {"concept": "Collision detection", "prompt": "What does collision detection determine?", "options": ["The screen brightness", "Whether objects overlap", "The length of the soundtrack"], "correct": 1, "explanation": "Collision checks detect when objects touch or overlap."},
+      {"concept": "Physics", "prompt": "Which action moves a falling player upwards in a typical game?", "options": ["Reduce display size", "Remove all controls", "Apply a jump impulse"], "correct": 2, "explanation": "An impulse changes the player’s velocity immediately."},
+      {"concept": "Playtesting", "prompt": "Why observe a new player?", "options": ["To spot where the rules are confusing", "To skip level design", "To decide the game title"], "correct": 0, "explanation": "A new player reveals friction that the designer may miss."}
+    ],
+    "Career concepts|games|true": [
+      {"concept": "Physics", "prompt": "Which action moves a falling player upwards in a typical game?", "options": ["Reduce display size", "Remove all controls", "Apply a jump impulse"], "correct": 2, "explanation": "An impulse changes the player’s velocity immediately."},
+      {"concept": "Playtesting", "prompt": "Why observe a new player?", "options": ["To spot where the rules are confusing", "To skip level design", "To decide the game title"], "correct": 0, "explanation": "A new player reveals friction that the designer may miss."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Game loops", "prompt": "What happens in a game loop?", "options": ["State updates and rendering repeat", "The game restarts after every input", "A level is exported"], "correct": 0, "explanation": "A loop updates the simulation and displays the current state."},
+      {"concept": "Collision detection", "prompt": "What does collision detection determine?", "options": ["The screen brightness", "Whether objects overlap", "The length of the soundtrack"], "correct": 1, "explanation": "Collision checks detect when objects touch or overlap."}
+    ],
+    "Career concepts|design|false": [
+      {"concept": "Visual hierarchy", "prompt": "Which change helps an important heading stand out?", "options": ["Give every element the same weight", "Use scale and spacing intentionally", "Add extra navigation"], "correct": 1, "explanation": "Differences in size, color and space guide the eye."},
+      {"concept": "Accessibility", "prompt": "What should a control have besides color?", "options": ["A text or shape cue", "An invisible label", "A second background"], "correct": 0, "explanation": "An additional cue helps users who cannot distinguish the colors."},
+      {"concept": "Typography", "prompt": "Which typically improves paragraph readability?", "options": ["Very long lines", "A readable line length", "Random line spacing"], "correct": 1, "explanation": "Moderate line length makes the next line easier to find."},
+      {"concept": "Prototyping", "prompt": "Why test a basic prototype?", "options": ["To avoid user feedback", "To confirm a final color palette", "To find confusing interactions early"], "correct": 2, "explanation": "An early test identifies problems before detailed implementation."}
+    ],
+    "Career concepts|design|true": [
+      {"concept": "Typography", "prompt": "Which typically improves paragraph readability?", "options": ["Very long lines", "A readable line length", "Random line spacing"], "correct": 1, "explanation": "Moderate line length makes the next line easier to find."},
+      {"concept": "Prototyping", "prompt": "Why test a basic prototype?", "options": ["To avoid user feedback", "To confirm a final color palette", "To find confusing interactions early"], "correct": 2, "explanation": "An early test identifies problems before detailed implementation."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Visual hierarchy", "prompt": "Which change helps an important heading stand out?", "options": ["Give every element the same weight", "Use scale and spacing intentionally", "Add extra navigation"], "correct": 1, "explanation": "Differences in size, color and space guide the eye."},
+      {"concept": "Accessibility", "prompt": "What should a control have besides color?", "options": ["A text or shape cue", "An invisible label", "A second background"], "correct": 0, "explanation": "An additional cue helps users who cannot distinguish the colors."}
+    ],
+    "Career concepts|cyber|false": [
+      {"concept": "Authentication", "prompt": "Which adds a second verification step?", "options": ["Two-factor authentication", "A longer screen timeout", "A different display name"], "correct": 0, "explanation": "A second factor adds a separate check beyond a password."},
+      {"concept": "Privacy", "prompt": "Which data should an app ask for first?", "options": ["Every detail possible", "Only what is needed", "All browser activity"], "correct": 1, "explanation": "Data minimization collects only information needed for the task."},
+      {"concept": "Digital wellbeing", "prompt": "How can you protect a planned focus block?", "options": ["Open more tabs", "Disable important accessibility controls", "Silence optional interruptions"], "correct": 2, "explanation": "Reducing notifications creates fewer interruptions while leaving useful controls available."},
+      {"concept": "Trustworthy links", "prompt": "What should you verify in a sign-in link?", "options": ["The hostname", "The font", "Only the logo"], "correct": 0, "explanation": "The hostname identifies where the credentials would be sent."}
+    ],
+    "Career concepts|cyber|true": [
+      {"concept": "Digital wellbeing", "prompt": "How can you protect a planned focus block?", "options": ["Open more tabs", "Disable important accessibility controls", "Silence optional interruptions"], "correct": 2, "explanation": "Reducing notifications creates fewer interruptions while leaving useful controls available."},
+      {"concept": "Trustworthy links", "prompt": "What should you verify in a sign-in link?", "options": ["The hostname", "The font", "Only the logo"], "correct": 0, "explanation": "The hostname identifies where the credentials would be sent."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Authentication", "prompt": "Which adds a second verification step?", "options": ["Two-factor authentication", "A longer screen timeout", "A different display name"], "correct": 0, "explanation": "A second factor adds a separate check beyond a password."},
+      {"concept": "Privacy", "prompt": "Which data should an app ask for first?", "options": ["Every detail possible", "Only what is needed", "All browser activity"], "correct": 1, "explanation": "Data minimization collects only information needed for the task."}
+    ],
+    "Career concepts|data|false": [
+      {"concept": "Ratios", "prompt": "What is 25% of 64?", "options": ["16", "8", "48"], "correct": 0, "explanation": "A quarter of 64 is 64 ÷ 4 = 16."},
+      {"concept": "Order of operations", "prompt": "Calculate 3 + 4 × 2.", "options": ["14", "11", "9"], "correct": 1, "explanation": "Multiply first, then add."},
+      {"concept": "Coordinates", "prompt": "In (3, 5), what is the x-coordinate?", "options": ["5", "3", "8"], "correct": 1, "explanation": "The first value gives horizontal position."},
+      {"concept": "Databases", "prompt": "Which SQL keyword retrieves rows?", "options": ["DELETE", "INSERT", "SELECT"], "correct": 2, "explanation": "SELECT returns rows that match the query."}
+    ],
+    "Career concepts|data|true": [
+      {"concept": "Coordinates", "prompt": "In (3, 5), what is the x-coordinate?", "options": ["5", "3", "8"], "correct": 1, "explanation": "The first value gives horizontal position."},
+      {"concept": "Databases", "prompt": "Which SQL keyword retrieves rows?", "options": ["DELETE", "INSERT", "SELECT"], "correct": 2, "explanation": "SELECT returns rows that match the query."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Ratios", "prompt": "What is 25% of 64?", "options": ["16", "8", "48"], "correct": 0, "explanation": "A quarter of 64 is 64 ÷ 4 = 16."},
+      {"concept": "Order of operations", "prompt": "Calculate 3 + 4 × 2.", "options": ["14", "11", "9"], "correct": 1, "explanation": "Multiply first, then add."}
+    ],
+    "Career concepts|marketing|false": [
+      {"concept": "Visual hierarchy", "prompt": "Which change helps an important heading stand out?", "options": ["Give every element the same weight", "Use scale and spacing intentionally", "Add extra navigation"], "correct": 1, "explanation": "Differences in size, color and space guide the eye."},
+      {"concept": "Accessibility", "prompt": "What should a control have besides color?", "options": ["A text or shape cue", "An invisible label", "A second background"], "correct": 0, "explanation": "An additional cue helps users who cannot distinguish the colors."},
+      {"concept": "Typography", "prompt": "Which typically improves paragraph readability?", "options": ["Very long lines", "A readable line length", "Random line spacing"], "correct": 1, "explanation": "Moderate line length makes the next line easier to find."},
+      {"concept": "Prototyping", "prompt": "Why test a basic prototype?", "options": ["To avoid user feedback", "To confirm a final color palette", "To find confusing interactions early"], "correct": 2, "explanation": "An early test identifies problems before detailed implementation."}
+    ],
+    "Career concepts|marketing|true": [
+      {"concept": "Typography", "prompt": "Which typically improves paragraph readability?", "options": ["Very long lines", "A readable line length", "Random line spacing"], "correct": 1, "explanation": "Moderate line length makes the next line easier to find."},
+      {"concept": "Prototyping", "prompt": "Why test a basic prototype?", "options": ["To avoid user feedback", "To confirm a final color palette", "To find confusing interactions early"], "correct": 2, "explanation": "An early test identifies problems before detailed implementation."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Visual hierarchy", "prompt": "Which change helps an important heading stand out?", "options": ["Give every element the same weight", "Use scale and spacing intentionally", "Add extra navigation"], "correct": 1, "explanation": "Differences in size, color and space guide the eye."},
+      {"concept": "Accessibility", "prompt": "What should a control have besides color?", "options": ["A text or shape cue", "An invisible label", "A second background"], "correct": 0, "explanation": "An additional cue helps users who cannot distinguish the colors."}
+    ],
+    "Career concepts|projects|false": [
+      {"concept": "Active recall", "prompt": "Which approach practices active recall?", "options": ["Reread the same page", "Explain the idea from memory", "Highlight every sentence"], "correct": 1, "explanation": "Retrieving an idea without looking shows what you can recall independently."},
+      {"concept": "Learning habits", "prompt": "What makes a next step actionable?", "options": ["A specific task you can finish", "An indefinite ambition", "A promise to be perfect"], "correct": 0, "explanation": "A specific task makes it easy to start and recognize progress."},
+      {"concept": "Information literacy", "prompt": "What is a primary source?", "options": ["A summary of several articles", "An original record or work", "An opinion about a review"], "correct": 1, "explanation": "Primary sources offer firsthand evidence or the original material."},
+      {"concept": "Reflection", "prompt": "What should you record after a practice session?", "options": ["Only your final score", "Every word you read", "One thing learned and one question"], "correct": 2, "explanation": "A short reflection gives you material for the next practice session."}
+    ],
+    "Career concepts|projects|true": [
+      {"concept": "Information literacy", "prompt": "What is a primary source?", "options": ["A summary of several articles", "An original record or work", "An opinion about a review"], "correct": 1, "explanation": "Primary sources offer firsthand evidence or the original material."},
+      {"concept": "Reflection", "prompt": "What should you record after a practice session?", "options": ["Only your final score", "Every word you read", "One thing learned and one question"], "correct": 2, "explanation": "A short reflection gives you material for the next practice session."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Active recall", "prompt": "Which approach practices active recall?", "options": ["Reread the same page", "Explain the idea from memory", "Highlight every sentence"], "correct": 1, "explanation": "Retrieving an idea without looking shows what you can recall independently."},
+      {"concept": "Learning habits", "prompt": "What makes a next step actionable?", "options": ["A specific task you can finish", "An indefinite ambition", "A promise to be perfect"], "correct": 0, "explanation": "A specific task makes it easy to start and recognize progress."}
+    ],
+    "Digital literacy||false": [
+      {"concept": "Authentication", "prompt": "Which adds a second verification step?", "options": ["Two-factor authentication", "A longer screen timeout", "A different display name"], "correct": 0, "explanation": "A second factor adds a separate check beyond a password."},
+      {"concept": "Privacy", "prompt": "Which data should an app ask for first?", "options": ["Every detail possible", "Only what is needed", "All browser activity"], "correct": 1, "explanation": "Data minimization collects only information needed for the task."},
+      {"concept": "Digital wellbeing", "prompt": "How can you protect a planned focus block?", "options": ["Open more tabs", "Disable important accessibility controls", "Silence optional interruptions"], "correct": 2, "explanation": "Reducing notifications creates fewer interruptions while leaving useful controls available."},
+      {"concept": "Trustworthy links", "prompt": "What should you verify in a sign-in link?", "options": ["The hostname", "The font", "Only the logo"], "correct": 0, "explanation": "The hostname identifies where the credentials would be sent."}
+    ],
+    "Digital literacy||true": [
+      {"concept": "Digital wellbeing", "prompt": "How can you protect a planned focus block?", "options": ["Open more tabs", "Disable important accessibility controls", "Silence optional interruptions"], "correct": 2, "explanation": "Reducing notifications creates fewer interruptions while leaving useful controls available."},
+      {"concept": "Trustworthy links", "prompt": "What should you verify in a sign-in link?", "options": ["The hostname", "The font", "Only the logo"], "correct": 0, "explanation": "The hostname identifies where the credentials would be sent."},
+      {"concept": "Sequences", "prompt": "What follows 2, 4, 8, 16?", "options": ["24", "32", "30"], "correct": 1, "explanation": "Each term doubles the previous one."},
+      {"concept": "Deduction", "prompt": "All blue circles are shapes. Which must be true?", "options": ["Every shape is blue", "A blue circle is a shape", "Every shape is a circle"], "correct": 1, "explanation": "The statement applies only to blue circles."},
+      {"concept": "Authentication", "prompt": "Which adds a second verification step?", "options": ["Two-factor authentication", "A longer screen timeout", "A different display name"], "correct": 0, "explanation": "A second factor adds a separate check beyond a password."},
+      {"concept": "Privacy", "prompt": "Which data should an app ask for first?", "options": ["Every detail possible", "Only what is needed", "All browser activity"], "correct": 1, "explanation": "Data minimization collects only information needed for the task."}
+    ]
+  }
+}

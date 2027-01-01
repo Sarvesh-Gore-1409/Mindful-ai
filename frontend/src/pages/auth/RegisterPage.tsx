@@ -1,5 +1,6 @@
-import { AccountProgress } from '@/features/auth/components/AccountProgress';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Mail, Rocket, UserRound } from 'lucide-react';
+import { CohortCards } from '@/features/auth/components/CohortCards';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,37 +14,17 @@ import {
   useCreateAccount,
 } from '@/features/auth/account-api';
 import { registrationSchema } from '@/features/auth/account-validation';
-import { resetDashboardPreview, useDemoAccess } from '@/features/auth/dashboard-access';
+import {
+  openDashboardDemo,
+  resetDashboardPreview,
+  useDemoAccess,
+} from '@/features/auth/dashboard-access';
 import {
   experienceOptions,
   experienceRoutes,
   type Experience,
 } from '@/features/onboarding/experience-data';
-import { useProfile } from '@/store/onboarding-preview.store';
 import { useJourney } from '@/features/onboarding/journey.store';
-
-const details = {
-  genZ: [
-    'Your Future Begins Today.',
-    'Discover your interests, build meaningful skills and create a routine that helps you achieve your goals.',
-    'Create My Account',
-  ],
-  millennial: [
-    'Make Room for Your Next Chapter.',
-    'Build a balanced routine, explore professional opportunities and make time for meaningful personal growth.',
-    'Begin My Journey',
-  ],
-  genX: [
-    'It’s Never Too Late to Keep Growing.',
-    'Explore new interests, develop meaningful skills and create a healthier relationship with technology.',
-    'Start My Journey',
-  ],
-  freely: [
-    'Create a Journey That’s Uniquely Yours.',
-    'Discover what matters to you and build an experience around your own interests and goals.',
-    'Create My Personalized Account',
-  ],
-} as const;
 
 const demoSchema = z.object({
   nickname: z
@@ -62,50 +43,68 @@ export function GenZAuthPage() {
 export function RegisterPage({ fixedExperience }: { fixedExperience?: Experience }) {
   const { experience: slug } = useParams();
   const access = useAccountAccess();
+  const navigate = useNavigate();
   const selected = useJourney((state) => state.experience);
-  const experience =
-    fixedExperience ??
-    (slug ? experienceRoutes.find(([, route]) => route === slug)?.[0] : (selected ?? 'freely'));
-  if (!experience) return <Navigate to="/onboarding/experience" replace />;
-  if (access.account.data) return <Navigate to={accountLanding(access.account.data)} replace />;
-  const [title, detail, action] = details[experience];
-  const option = experienceOptions[experience];
+  const routeExperience =
+    fixedExperience ?? experienceRoutes.find(([, route]) => route === slug)?.[0];
+  const [selection, setSelection] = useState<Experience>();
+  const experience = selection ?? routeExperience ?? selected ?? undefined;
+  if (slug && !routeExperience) return <Navigate to="/register" replace />;
+  if (access.account.data) return <Navigate to={accountLanding} replace />;
+  const option = experienceOptions[experience ?? 'freely'];
 
   return (
-    <div className="auth-split auth-register">
-      <section className="auth-card auth-form-pane">
-        <p className="auth-tag">
-          <Sparkles size={15} aria-hidden="true" />{' '}
-          {access.availability.data ? 'Create an account' : 'Account preview'}
-        </p>
-        <h1>{title}</h1>
-        <AccountProgress current={1} />
-        <p>{detail}</p>
-        <p className="auth-note">
-          <strong>Your Experience:</strong> {option.title} ·{' '}
-          <Link to="/onboarding/experience">Change experience</Link>
-        </p>
-        {access.availability.isPending ? (
-          <p role="status">Checking account availability…</p>
-        ) : access.availability.data ? (
-          <AccountForm experience={experience} action={action} />
-        ) : (
-          <DemoForm experience={experience} />
-        )}
-        <p className="auth-center">
-          Already have an account? <Link to="/login">Sign In</Link>
-        </p>
-      </section>
-      <AnimatedWelcome
-        title={<em>{option.subtitle}</em>}
-        description={option.welcome}
-        illustration={option.picture}
-      />
+    <div className="auth-signup">
+      <header className="auth-entry-heading">
+        <h1>
+          Create your <em>MindfulStep account.</em>
+        </h1>
+        <p>Choose the experience that fits how you want to learn and grow.</p>
+      </header>
+      <fieldset className="auth-cohort-picker">
+        <legend className="sr-only">Choose your experience</legend>
+        <CohortCards selected={experience} onSelect={setSelection} />
+      </fieldset>
+      <div className="auth-split auth-register">
+        <section className="auth-card auth-form-pane">
+          <h2>Your account details</h2>
+          {access.availability.isPending ? (
+            <p role="status">Checking account availability…</p>
+          ) : access.availability.data ? (
+            <AccountForm experience={experience} />
+          ) : (
+            <DemoForm experience={experience} />
+          )}
+          {experience === 'freely' && access.availability.data && (
+            <button
+              className="landing-btn secondary auth-full-btn"
+              type="button"
+              onClick={() => {
+                openDashboardDemo('freely', 'Guest');
+                navigate('/dashboard?demo=1');
+              }}
+            >
+              Explore as a guest
+            </button>
+          )}
+          <p className="auth-center">
+            Already have an account?{' '}
+            <Link to="/login">
+              Sign In here <span aria-hidden="true">🔑</span>
+            </Link>
+          </p>
+        </section>
+        <AnimatedWelcome
+          title={<em>{option.subtitle}</em>}
+          description={option.welcome}
+          illustration={option.picture}
+        />
+      </div>
     </div>
   );
 }
 
-function AccountForm({ experience, action }: { experience: Experience; action: string }) {
+function AccountForm({ experience }: { experience?: Experience }) {
   const navigate = useNavigate();
   const create = useCreateAccount();
   const {
@@ -131,6 +130,7 @@ function AccountForm({ experience, action }: { experience: Experience; action: s
       className="auth-form"
       noValidate
       onSubmit={handleSubmit(async (values) => {
+        if (!experience) return;
         try {
           const account = await create.mutateAsync({
             name: values.nickname,
@@ -146,17 +146,20 @@ function AccountForm({ experience, action }: { experience: Experience; action: s
           useDemoAccess.getState().disable();
           useJourney.getState().selectExperience(account.experience);
           useJourney.getState().createProfile(account.name);
-          navigate(accountLanding(account), { replace: true });
+          navigate(accountLanding, { replace: true });
         } catch {
           /* Display the normalized response in the form. */
         }
       })}
     >
       <label className="auth-field">
-        Preferred name
+        <span className="auth-field-label">
+          <UserRound size={15} aria-hidden="true" /> Full name
+        </span>
         <input
+          placeholder="e.g., Yuvraj"
           {...register('nickname')}
-          autoComplete="nickname"
+          autoComplete="name"
           aria-invalid={!!errors.nickname}
           aria-describedby={errors.nickname ? 'register-name-error' : undefined}
         />
@@ -167,8 +170,11 @@ function AccountForm({ experience, action }: { experience: Experience; action: s
         </p>
       )}
       <label className="auth-field">
-        Email address
+        <span className="auth-field-label">
+          <Mail size={15} aria-hidden="true" /> Email / Gmail address
+        </span>
         <input
+          placeholder="e.g., yuvraj@gmail.com"
           {...register('email')}
           type="email"
           autoComplete="username"
@@ -246,15 +252,22 @@ function AccountForm({ experience, action }: { experience: Experience; action: s
           {accountError(create.error)}
         </p>
       )}
-      <button className="landing-btn auth-full-btn" type="submit" disabled={create.isPending}>
-        {create.isPending ? 'Creating your account…' : action}
-        <ArrowRight size={17} aria-hidden="true" />
+      {!experience && (
+        <p className="auth-requirements">Choose an experience above to launch your dashboard.</p>
+      )}
+      <button
+        className="landing-btn auth-full-btn auth-submit"
+        type="submit"
+        disabled={!experience || create.isPending}
+      >
+        {create.isPending ? 'Creating your account…' : 'Create My Account & Launch'}
+        <Rocket size={17} aria-hidden="true" />
       </button>
     </form>
   );
 }
 
-function DemoForm({ experience }: { experience: Experience }) {
+function DemoForm({ experience }: { experience?: Experience }) {
   const navigate = useNavigate();
   const {
     register,
@@ -268,15 +281,9 @@ function DemoForm({ experience }: { experience: Experience }) {
     <form
       className="auth-form"
       onSubmit={handleSubmit(({ nickname }) => {
-        useDemoAccess.getState().enable();
-        useJourney.getState().selectExperience(experience);
-        useJourney.getState().createProfile(nickname);
-        if (experience === 'genZ') {
-          useProfile.getState().update({ previewName: nickname, previewExperience: 'Gen Z' });
-          navigate('/dashboard?demo=1');
-        } else {
-          navigate('/onboarding/welcome');
-        }
+        if (!experience) return;
+        openDashboardDemo(experience, nickname);
+        navigate('/dashboard?demo=1');
       })}
     >
       <p className="auth-note">Demo registration. Use a nickname to personalize this tab.</p>
@@ -321,7 +328,11 @@ function DemoForm({ experience }: { experience: Experience }) {
           {errors.agreed.message}
         </p>
       )}
-      <button className="landing-btn auth-full-btn" type="submit">
+      <button
+        className="landing-btn auth-full-btn auth-submit"
+        type="submit"
+        disabled={!experience}
+      >
         Create My Demo Profile <ArrowRight size={17} aria-hidden="true" />
       </button>
     </form>

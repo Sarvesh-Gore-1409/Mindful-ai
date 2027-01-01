@@ -54,7 +54,7 @@ export const getSystemReadiness = (signal?: AbortSignal) =>
 export const getSystemInfo = (signal?: AbortSignal) => check('/system/info', info, signal);
 
 const aiFailureStatuses = [502, 503, 504];
-const aiDiagnosticTimeout = Math.max(env.apiTimeout, 15_000);
+const aiDiagnosticTimeout = Math.max(env.apiTimeout, 20_000);
 
 export const getAiStatus = (signal?: AbortSignal) =>
   check<output<typeof aiStatus>['data']>(

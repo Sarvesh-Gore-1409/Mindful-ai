@@ -16,6 +16,7 @@ const pose = {
   celebrating: { y: [0, -7, 0], scale: [1, 1.04, 1] },
   error: { y: 0, rotate: 0 },
   resting: { y: 0, rotate: 0 },
+  playing: { y: [0, -4, 0], rotate: [0, -2, 0] },
 };
 export function Avatar({
   state,
@@ -30,14 +31,14 @@ export function Avatar({
   const reduce = useReducedMotion();
   const image =
     appearance === 'campus' ? import.meta.env.BASE_URL + 'landing-student.webp' : mentorImage;
-  if (!appearance) {
+  if (appearance === 'robot') {
     return (
       <div className="genz-avatar" data-state={state}>
         <div className="buddy-avatar-stage">
           <Robot state={state} />
         </div>
         <span className="genz-avatar-label">
-          <Sparkles size={15} aria-hidden="true" /> Mira · {avatarLabels[state]}
+          <Sparkles size={15} aria-hidden="true" /> Mochi · {avatarLabels[state]}
         </span>
       </div>
     );
@@ -46,7 +47,7 @@ export function Avatar({
     <div className="genz-avatar" ref={art} data-state={state}>
       <div className="genz-avatar-art">
         {failedSource === image ? (
-          <div className="genz-avatar-fallback" role="img" aria-label="Mira portrait unavailable">
+          <div className="genz-avatar-fallback" role="img" aria-label="Mentor portrait unavailable">
             M
           </div>
         ) : (
@@ -69,7 +70,7 @@ export function Avatar({
         )}
       </div>
       <span className="genz-avatar-label">
-        <Sparkles size={15} aria-hidden="true" /> Mira · {avatarLabels[state]}
+        <Sparkles size={15} aria-hidden="true" /> Mochi · {avatarLabels[state]}
       </span>
     </div>
   );

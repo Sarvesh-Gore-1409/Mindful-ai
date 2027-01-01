@@ -81,7 +81,11 @@ describe('Step 7 preview', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(screen.getByRole('button', { name: 'Open my dashboard' }));
     expect(
-      await screen.findByRole('heading', { name: 'Make room for focused work.' }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Make room for focused work.' },
+        { timeout: 4200 },
+      ),
     ).toBeInTheDocument();
     expect(screen.getAllByText('Illustrative self-report')).toHaveLength(2);
     expect(useProfile.getState().profile).toMatchObject({

@@ -99,10 +99,17 @@ public class WorkspaceNormalizationService {
 
     @Transactional
     public void migrateFullWorkspace(long userId, String experience, Instant termsAcceptedAt, JsonNode workspace) {
+        boolean firstConsent = consents.findByUserId(userId).isEmpty();
         ensureBaseProfileAndConsent(userId, experience, termsAcceptedAt);
         if (workspace == null || !workspace.isObject()) return;
 
         syncProfile(userId, experience, workspace.path("profile"), termsAcceptedAt);
+        if (firstConsent) {
+            var profile = workspace.path("profile");
+            var legacyPrivacy = profile.path("privacy");
+            if (!legacyPrivacy.isObject()) legacyPrivacy = profile.path("genZJourney").path("privacy");
+            syncPrivacy(userId, legacyPrivacy, termsAcceptedAt);
+        }
         syncRoutine(userId, experience, workspace.path("routine"));
         syncTimetable(userId, experience, workspace.path("timetable"));
         syncBrowsing(userId, workspace.path("browsing"));
@@ -129,10 +136,9 @@ public class WorkspaceNormalizationService {
                 syncGames(userId, value);
                 reconcileAchievements(userId);
             }
-            case "progress" -> {
-                syncProgress(userId, value);
-                reconcileAchievements(userId);
-            }
+            // Old clients can retain presentation state here. Timed and reward records
+            // come from dedicated writes that validate their source.
+            case "progress" -> { }
             case "mochi" -> syncMochi(userId, value);
             case "companion" -> syncCompanion(userId, value);
             default -> log.debug("Skipping normalization for unrecognized section: {}", section);
@@ -172,7 +178,6 @@ public class WorkspaceNormalizationService {
 
             syncCareerFromProfile(userId, profile.path("path").asString(""), journey);
             syncConcepts(userId, journey.path("concepts"));
-            syncPrivacy(userId, journey.path("privacy"), termsAcceptedAt);
             syncOnboardingChat(userId, journey.path("chat"));
         } else {
             syncCareerFromProfile(userId, profile.path("path").asString(""), null);
@@ -226,8 +231,16 @@ public class WorkspaceNormalizationService {
             created.setTermsAcceptedAt(termsAcceptedAt != null ? termsAcceptedAt : Instant.now());
             return created;
         });
-        entity.setConsentGranted(privacy.path("consent").asBoolean(false));
-        entity.setTrackingPaused(privacy.path("paused").asBoolean(true));
+        boolean wasActive = entity.isConsentGranted() && !entity.isTrackingPaused();
+        boolean granted = privacy.path("consent").asBoolean(false);
+        boolean paused = privacy.path("paused").asBoolean(true);
+        entity.setConsentGranted(granted);
+        entity.setTrackingPaused(paused);
+        if (granted && !paused && (!wasActive || entity.getActivityAllowedSince() == null)) {
+            entity.setActivityAllowedSince(Instant.now());
+        } else if (!granted || paused) {
+            entity.setActivityAllowedSince(null);
+        }
         if (privacy.has("excluded")) {
             entity.setExcludedDomainsText(joinStrings(privacy.path("excluded")));
         }
@@ -327,6 +340,8 @@ public class WorkspaceNormalizationService {
         JsonNode week = timetable.path("week");
         if (week.isArray()) {
             timetableActivities.deleteByUserIdAndEntryKeyStartingWith(userId, "slot:");
+            // Flush removals before recreating slots whose keys may be reused.
+            timetableActivities.flush();
             for (int day = 0; day < week.size() && day < 7; day++) {
                 JsonNode rows = week.path(day);
                 if (!rows.isArray()) continue;
@@ -346,6 +361,17 @@ public class WorkspaceNormalizationService {
                     activity.setLabel(label);
                     activity.setKind(kind);
                     activity.setCategory(truncateNullable(row.path("category").asString(null), 20));
+                    JsonNode concept = row.path("learningConcept");
+                    if (concept.isObject()) {
+                        activity.setConceptId(truncateNullable(concept.path("id").asString(null), 64));
+                        activity.setConceptTitle(truncateNullable(concept.path("title").asString(null), 120));
+                    }
+                    JsonNode resource = row.path("resource");
+                    if (resource.isObject()) {
+                        activity.setResourceTitle(truncateNullable(resource.path("title").asString(null), 160));
+                        activity.setResourceUrl(truncateNullable(resource.path("url").asString(null), 300));
+                        activity.setResourceProvider(truncateNullable(resource.path("provider").asString(null), 80));
+                    }
                     activity.setCompletionStatus("scheduled");
                     timetableActivities.save(activity);
                 }
@@ -396,28 +422,42 @@ public class WorkspaceNormalizationService {
 
         JsonNode estimates = browsing.path("estimates");
         if (estimates.isObject()) {
-            for (var entry : estimates.properties()) {
-                LocalDate date = parseDate(entry.getKey());
-                if (date == null || !entry.getValue().isIntegralNumber()) continue;
-                var summary = dailyUsages.findByUserIdAndSummaryDate(userId, date).orElseGet(() -> {
-                    var created = new DailyUsageSummaryEntity();
-                    created.setUserId(userId);
-                    created.setSummaryDate(date);
-                    return created;
-                });
-                summary.setEstimatedMinutes(entry.getValue().asInt(0));
-                dailyUsages.save(summary);
+            if (estimates.isEmpty()) {
+                for (var summary : dailyUsages.findAllByUserId(userId)) {
+                    summary.setEstimatedMinutes(0);
+                    if (summary.getPhoneMinutes() == 0 && summary.getSocialMinutes() == 0 && summary.getLearningMinutes() == 0) {
+                        dailyUsages.delete(summary);
+                    } else {
+                        dailyUsages.save(summary);
+                    }
+                }
+            } else {
+                for (var entry : estimates.properties()) {
+                    LocalDate date = parseDate(entry.getKey());
+                    if (date == null || !entry.getValue().isIntegralNumber()) continue;
+                    var summary = dailyUsages.findByUserIdAndSummaryDate(userId, date).orElseGet(() -> {
+                        var created = new DailyUsageSummaryEntity();
+                        created.setUserId(userId);
+                        created.setSummaryDate(date);
+                        return created;
+                    });
+                    summary.setEstimatedMinutes(entry.getValue().asInt(0));
+                    dailyUsages.save(summary);
+                }
             }
         }
 
         JsonNode apps = browsing.path("apps");
         if (apps.isArray()) {
+            List<String> retainedIds = new ArrayList<>();
             for (JsonNode app : apps) {
                 String entryId = truncateNullable(app.path("id").asString(null), 64);
                 LocalDate date = parseDate(app.path("date").asString(""));
                 if (entryId == null || date == null || !app.path("minutes").isIntegralNumber()) continue;
+                retainedIds.add(entryId);
                 var entity = browserActivities.findByUserIdAndEntryUuid(userId, entryId)
                     .orElseGet(BrowserActivityEntity::new);
+                if (entity.getId() != null && !"manual".equals(entity.getSource())) continue;
                 entity.setUserId(userId);
                 entity.setEntryUuid(entryId);
                 entity.setDomainOrApp(truncate(app.path("name").asString("App"), 120));
@@ -427,6 +467,11 @@ public class WorkspaceNormalizationService {
                 entity.setSource("manual");
                 browserActivities.save(entity);
             }
+            for (var existing : browserActivities.findAllByUserId(userId)) {
+                if ("manual".equals(existing.getSource()) && !retainedIds.contains(existing.getEntryUuid())) {
+                    browserActivities.delete(existing);
+                }
+            }
         }
     }
 
@@ -434,6 +479,19 @@ public class WorkspaceNormalizationService {
         if (dailyUsage.isMissingNode() || !dailyUsage.isObject()) return;
         JsonNode days = dailyUsage.path("days");
         if (!days.isObject()) return;
+        if (days.isEmpty()) {
+            for (var summary : dailyUsages.findAllByUserId(userId)) {
+                summary.setPhoneMinutes(0);
+                summary.setSocialMinutes(0);
+                summary.setLearningMinutes(0);
+                if (summary.getEstimatedMinutes() == 0) {
+                    dailyUsages.delete(summary);
+                } else {
+                    dailyUsages.save(summary);
+                }
+            }
+            return;
+        }
         for (var entry : days.properties()) {
             LocalDate date = parseDate(entry.getKey());
             JsonNode day = entry.getValue();
@@ -489,8 +547,8 @@ public class WorkspaceNormalizationService {
                 JsonNode val = entry.getValue();
                 LocalDate day = parseDate(val.path("day").asString(""));
                 if (day == null || !val.path("minutes").isIntegralNumber()) continue;
-                var session = focusSessions.findByUserIdAndSessionKey(userId, sessionKey)
-                    .orElseGet(FocusSessionEntity::new);
+                if (focusSessions.findByUserIdAndSessionKey(userId, sessionKey).isPresent()) continue;
+                var session = new FocusSessionEntity();
                 session.setUserId(userId);
                 session.setSessionKey(sessionKey);
                 session.setSessionDate(day);
@@ -506,6 +564,23 @@ public class WorkspaceNormalizationService {
                 String eventKey = truncate(entry.getKey(), 100);
                 String eventType = truncate(entry.getValue().asString(""), 30);
                 if (eventKey.isEmpty() || eventType.isEmpty()) continue;
+
+                if ("milestone".equals(eventType) && eventKey.startsWith("milestone:")) {
+                    String milestoneKey = truncate(eventKey.substring("milestone:".length()), 60);
+                    if (!milestoneKey.isEmpty()) {
+                        var milestone = milestones.findByUserIdAndMilestoneKey(userId, milestoneKey)
+                            .orElseGet(LearningMilestoneEntity::new);
+                        milestone.setUserId(userId);
+                        milestone.setMilestoneKey(milestoneKey);
+                        if (milestone.getId() == null) {
+                            milestone.setSourceType("roadmap");
+                        }
+                        milestone.setStage("completed");
+                        milestone.setSaved(true);
+                        milestones.save(milestone);
+                    }
+                }
+
                 if (xpTransactions.findByUserIdAndEventKey(userId, eventKey).isPresent()) continue;
 
                 var tx = new XpTransactionEntity();
@@ -515,6 +590,8 @@ public class WorkspaceNormalizationService {
                 tx.setXpAmount(XP_REWARDS.getOrDefault(eventType, 0));
                 if (sessions.has(eventKey)) {
                     tx.setAwardedDate(parseDate(sessions.path(eventKey).path("day").asString("")));
+                } else if (progress.path("milestoneDays").has(eventKey)) {
+                    tx.setAwardedDate(parseDate(progress.path("milestoneDays").path(eventKey).asString("")));
                 }
                 xpTransactions.save(tx);
             }
@@ -527,11 +604,13 @@ public class WorkspaceNormalizationService {
         long revision = mochi.path("revision").asLong(0);
         JsonNode threads = mochi.path("threads");
         if (!threads.isArray()) return;
+        var retainedThreads = new java.util.HashSet<String>();
 
         for (JsonNode thread : threads) {
             String threadUuid = truncateNullable(thread.path("id").asString(null), 64);
             String title = truncateNullable(thread.path("title").asString(null), 100);
             if (threadUuid == null || title == null) continue;
+            retainedThreads.add(threadUuid);
 
             var conv = conversations.findByUserIdAndThreadUuid(userId, threadUuid)
                 .orElseGet(ChatConversationEntity::new);
@@ -545,10 +624,12 @@ public class WorkspaceNormalizationService {
 
             JsonNode msgs = thread.path("messages");
             if (!msgs.isArray()) continue;
+            var retainedMessages = new java.util.HashSet<String>();
             for (JsonNode msgNode : msgs) {
                 String msgUuid = truncateNullable(msgNode.path("id").asString(null), 64);
                 String content = truncateNullable(msgNode.path("text").asString(null), 500);
                 if (msgUuid == null || content == null) continue;
+                retainedMessages.add(msgUuid);
                 var msg = chatMessages.findByConversationIdAndMessageUuid(conv.getId(), msgUuid)
                     .orElseGet(ChatMessageEntity::new);
                 msg.setConversationId(conv.getId());
@@ -563,15 +644,28 @@ public class WorkspaceNormalizationService {
                 msg.setSentAt(at != null ? at : Instant.now());
                 chatMessages.save(msg);
             }
+            var obsolete = chatMessages.findAllByUserIdAndConversationIdOrderBySentAtAsc(userId, conv.getId())
+                .stream().filter(message -> !retainedMessages.contains(message.getMessageUuid())).toList();
+            if (!obsolete.isEmpty()) chatMessages.deleteAll(obsolete);
         }
+        var removedThreads = conversations.findAllByUserId(userId).stream()
+            .filter(conversation -> "mochi".equals(conversation.getChannel()))
+            .filter(conversation -> !retainedThreads.contains(conversation.getThreadUuid())).toList();
+        if (!removedThreads.isEmpty()) conversations.deleteAll(removedThreads);
     }
 
     private void syncCompanion(long userId, JsonNode companion) {
         if (companion.isMissingNode() || !companion.isObject()) return;
         JsonNode messages = companion.path("messages");
-        if (!messages.isArray() || messages.isEmpty()) return;
+        if (!messages.isArray()) return;
 
         String threadUuid = "companion-" + userId;
+        if (messages.isEmpty()) {
+            conversations.findByUserIdAndThreadUuid(userId, threadUuid).ifPresent(conv ->
+                chatMessages.deleteAll(chatMessages.findAllByUserIdAndConversationIdOrderBySentAtAsc(userId, conv.getId()))
+            );
+            return;
+        }
         var conv = conversations.findByUserIdAndThreadUuid(userId, threadUuid).orElseGet(() -> {
             var created = new ChatConversationEntity();
             created.setUserId(userId);
@@ -608,15 +702,6 @@ public class WorkspaceNormalizationService {
         long gameEventCount = txs.stream().filter(t -> "game".equals(t.getEventType())).count();
         long milestoneCount = txs.stream().filter(t -> "milestone".equals(t.getEventType())).count();
         long offlineCount = txs.stream().filter(t -> "offline".equals(t.getEventType())).count();
-        if (gameEventCount == 0) {
-            gameEventCount = gameResults.findAllByUserId(userId).stream()
-                .filter(g -> g.getPlayedCount() > 0).count();
-        }
-        if (milestoneCount == 0) {
-            milestoneCount = milestones.findAllByUserId(userId).stream()
-                .filter(m -> "completed".equals(m.getStage())).count();
-        }
-
         if (focusCount >= 1) unlock(userId, "first_focus", "First Focus");
         if (focusCount >= 3) unlock(userId, "focus_champion", "Focus Champion");
         if (totalXp > 0) unlock(userId, "mindful_beginner", "Mindful Beginner");

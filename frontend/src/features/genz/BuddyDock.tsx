@@ -7,13 +7,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Robot } from './Robot';
+import { MochiAvatar } from './mochi/Characters';
+import './mochi/mochi.css';
 
-const Chat = lazy(() => import('./Companion').then((module) => ({ default: module.Companion })));
+const Chat = lazy(() =>
+  import('./mochi/MochiChat').then((module) => ({ default: module.MochiChat })),
+);
 
 export function BuddyDock() {
-  const location = useLocation();
-  return <Dock key={location.pathname} />;
+  const { pathname } = useLocation();
+  if (['/dashboard', '/dashboard/assistant', '/dashboard/chatbot'].includes(pathname)) return null;
+  return <Dock key={pathname} />;
 }
 
 function Dock() {
@@ -21,18 +25,18 @@ function Dock() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button type="button" className="buddy-dock" aria-label="Chat with Mira">
-          <span className="buddy-dock-art">
-            <Robot />
+        <button type="button" className="buddy-dock" aria-label="Chat with Mochi">
+          <span className="mochi-surface mochi-dock-art">
+            <MochiAvatar pose="resting" />
           </span>
-          <span>Chat with Mira</span>
+          <span>Chat with Mochi</span>
         </button>
       </DialogTrigger>
-      <DialogContent className="buddy-dialog">
-        <DialogTitle className="sr-only">Chat with Mira</DialogTitle>
+      <DialogContent className="mochi-dock-dialog">
+        <DialogTitle className="sr-only">Chat with Mochi</DialogTitle>
         <DialogDescription className="sr-only">Your MindfulStep companion</DialogDescription>
         <Suspense fallback={<p role="status">Opening chat…</p>}>
-          <Chat floating />
+          <Chat layout="floating" />
         </Suspense>
       </DialogContent>
     </Dialog>

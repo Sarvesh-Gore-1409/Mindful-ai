@@ -45,11 +45,37 @@ public class TimetableActivityEntity {
     @Column(name = "completion_status", nullable = false, length = 20)
     private String completionStatus = "scheduled";
 
+    @Column(name = "concept_id", length = 64)
+    private String conceptId;
+
+    @Column(name = "concept_title", length = 120)
+    private String conceptTitle;
+
+    @Column(name = "resource_title", length = 160)
+    private String resourceTitle;
+
+    @Column(name = "resource_url", length = 300)
+    private String resourceUrl;
+
+    @Column(name = "resource_provider", length = 80)
+    private String resourceProvider;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    public String getConceptId() { return conceptId; }
+    public void setConceptId(String conceptId) { this.conceptId = conceptId; }
+    public String getConceptTitle() { return conceptTitle; }
+    public void setConceptTitle(String conceptTitle) { this.conceptTitle = conceptTitle; }
+    public String getResourceTitle() { return resourceTitle; }
+    public void setResourceTitle(String resourceTitle) { this.resourceTitle = resourceTitle; }
+    public String getResourceUrl() { return resourceUrl; }
+    public void setResourceUrl(String resourceUrl) { this.resourceUrl = resourceUrl; }
+    public String getResourceProvider() { return resourceProvider; }
+    public void setResourceProvider(String resourceProvider) { this.resourceProvider = resourceProvider; }
 
     @PrePersist
     void onCreate() {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const loginSchema = z.object({
+const credentialsSchema = z.object({
   email: z.email('Enter a valid email address.').max(254),
   password: z
     .string()
@@ -9,6 +9,18 @@ export const loginSchema = z.object({
       (value) => new TextEncoder().encode(value).length <= 72,
       'Enter a password of 72 UTF-8 bytes or fewer.',
     ),
+});
+
+export const nameLoginSchema = credentialsSchema.pick({ password: true }).extend({
+  identifier: z
+    .string()
+    .trim()
+    .min(1, 'Enter your full name.')
+    .max(80, 'Use 80 characters or fewer.'),
+});
+
+export const emailLoginSchema = nameLoginSchema.extend({
+  identifier: z.string().trim().pipe(z.email('Enter a valid email address.').max(254)),
 });
 
 const newPasswordSchema = z
@@ -33,7 +45,7 @@ export const resetPasswordSchema = z
     message: 'Passwords must match.',
   });
 
-export const registrationSchema = loginSchema
+export const registrationSchema = credentialsSchema
   .extend({
     nickname: z
       .string()

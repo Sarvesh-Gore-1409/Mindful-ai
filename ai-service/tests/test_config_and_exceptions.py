@@ -19,7 +19,13 @@ def test_settings_defaults_and_port_configuration() -> None:
     assert settings.port == 8000
     assert settings.gemini_enabled is False
     assert settings.gemini_configured is False
+    assert settings.gemini_timeout_seconds == 12.0
     assert settings.cors_origin_list == ["http://localhost:8080"]
+
+
+def test_gemini_deadline_must_meet_the_provider_minimum() -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, gemini_timeout_seconds=8.0)
 
 
 def test_settings_rejects_invalid_port_backend_url_or_embedded_credentials() -> None:

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useBuddyAudio, buddyChime } from '@/features/genz/audio';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useBuddyAudio, buddyChime, useQuietMode } from '@/features/genz/audio';
 import { Mic, Volume2, VolumeX } from 'lucide-react';
 
 type LocalRecognition = EventTarget & {
@@ -21,21 +21,44 @@ type RecognitionResult = Event & { results: ArrayLike<ArrayLike<{ transcript: st
 const recognitionApi = () =>
   (window as Window & { SpeechRecognition?: LocalRecognitionConstructor }).SpeechRecognition;
 
+export type VoiceHandle = {
+  speak: (message: string) => void;
+  stop: () => void;
+  dictate: () => void;
+};
+
 export function VoiceControls({
   text,
   onDictate,
   onState,
   allowDictation = true,
   buddy = false,
+  controls,
+  onFeedback,
 }: {
   text: string;
   onDictate: (value: string) => void;
   onState?: (state: 'speaking' | 'listening' | undefined) => void;
   allowDictation?: boolean;
   buddy?: boolean;
+  controls?: Ref<VoiceHandle>;
+  onFeedback?: (message: string) => void;
 }) {
   const prefs = useBuddyAudio();
+  const quiet = useQuietMode();
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    if (!buddy || !window.speechSynthesis) return;
+    const synthesis = window.speechSynthesis;
+    const sync = () => setVoices(synthesis.getVoices().filter((voice) => voice.localService));
+    sync();
+    synthesis.addEventListener?.('voiceschanged', sync);
+    return () => synthesis.removeEventListener?.('voiceschanged', sync);
+  }, [buddy]);
   const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (message) onFeedback?.(message);
+  }, [message, onFeedback]);
   const [listening, setListening] = useState(false);
   const [muted, setMuted] = useState(false);
   const recognition = useRef<LocalRecognition | null>(null);
@@ -50,18 +73,31 @@ export function VoiceControls({
     };
   }, []);
 
+  useEffect(() => {
+    if (buddy && quiet && utterance.current) window.speechSynthesis?.cancel();
+  }, [buddy, quiet]);
+
   const stopSpeaking = () => {
     if (utterance.current) window.speechSynthesis?.cancel();
     utterance.current = null;
     onState?.(undefined);
   };
-  const speak = () => {
+  const speak = (message = text) => {
+    if (buddy && quiet) {
+      setMessage('Quiet mode is active. The message is available in text.');
+      return;
+    }
+    if (muted || !message || (buddy && (!prefs.voice || prefs.volume === 0))) {
+      setMessage('Turn on voice playback to hear this message.');
+      return;
+    }
     const synth = window.speechSynthesis;
     const language = buddy ? prefs.language : 'en-US';
-    const voices = synth?.getVoices().filter((candidate) => candidate.localService) ?? [];
+    const available = synth?.getVoices().filter((candidate) => candidate.localService) ?? [];
     const voice =
-      voices.find((candidate) => candidate.lang === language) ??
-      voices.find((candidate) => candidate.lang.startsWith(language.slice(0, 2)));
+      (buddy ? available.find((candidate) => candidate.voiceURI === prefs.voiceURI) : undefined) ??
+      available.find((candidate) => candidate.lang === language) ??
+      available.find((candidate) => candidate.lang.startsWith(language.slice(0, 2)));
     if (!synth || !voice) {
       setMessage(
         'A local voice for this language is unavailable. The full message is shown in text.',
@@ -69,12 +105,12 @@ export function VoiceControls({
       return;
     }
     stopSpeaking();
-    const line = new SpeechSynthesisUtterance(text);
+    const line = new SpeechSynthesisUtterance(message);
     line.voice = voice;
     line.lang = voice.lang;
     if (buddy) {
       line.volume = prefs.volume;
-      line.rate = 0.96;
+      line.rate = prefs.rate;
       line.pitch = 1.12;
     }
     line.onstart = () => onState?.('speaking');
@@ -91,6 +127,10 @@ export function VoiceControls({
   };
 
   const dictate = async () => {
+    if (!allowDictation || (buddy && !prefs.microphone)) {
+      setMessage('Enable the microphone in voice settings to dictate.');
+      return;
+    }
     if (recognition.current) {
       recognition.current.stop();
       return;
@@ -144,14 +184,20 @@ export function VoiceControls({
     }
   };
 
+  useImperativeHandle(controls, () => ({
+    speak,
+    stop: stopSpeaking,
+    dictate: () => void dictate(),
+  }));
+
   return (
     <div className="stack">
       <div className="workspace-actions">
         <button
           type="button"
           className="landing-chip"
-          onClick={speak}
-          disabled={muted || !text || (buddy && (!prefs.voice || prefs.volume === 0))}
+          onClick={() => speak()}
+          disabled={muted || !text || (buddy && (quiet || !prefs.voice || prefs.volume === 0))}
         >
           <Volume2 size={16} aria-hidden="true" /> {buddy ? 'Play or replay voice' : 'Read aloud'}
         </button>
@@ -217,13 +263,51 @@ export function VoiceControls({
               onChange={(event) => {
                 stopSpeaking();
                 recognition.current?.abort();
-                useBuddyAudio.setState({ language: event.target.value as typeof prefs.language });
+                useBuddyAudio.setState({
+                  language: event.target.value as typeof prefs.language,
+                  voiceURI: '',
+                });
               }}
             >
               <option value="en-US">English</option>
               <option value="en-IN">Hinglish (Indian English)</option>
               <option value="hi-IN">Hindi</option>
             </select>
+          </label>
+          {voices.length > 0 && (
+            <label>
+              Voice
+              <select
+                aria-label="Voice"
+                value={prefs.voiceURI}
+                onChange={(e) => {
+                  stopSpeaking();
+                  useBuddyAudio.setState({ voiceURI: e.target.value });
+                }}
+              >
+                <option value="">Automatic</option>
+                {voices.map((voice) => (
+                  <option key={voice.voiceURI} value={voice.voiceURI}>
+                    {voice.name} ({voice.lang})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Speech rate{' '}
+            <input
+              aria-label="Speech rate"
+              type="range"
+              min="0.65"
+              max="1.45"
+              step="0.05"
+              value={prefs.rate}
+              onChange={(e) => {
+                stopSpeaking();
+                useBuddyAudio.setState({ rate: Number(e.target.value) });
+              }}
+            />
           </label>
           <label>
             Volume{' '}

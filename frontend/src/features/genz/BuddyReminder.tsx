@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
+import { useQuietMode } from './audio';
 import { useProfile } from '@/store/onboarding-preview.store';
 import { useWorkspace } from '@/features/auth/workspace';
 import {
@@ -13,7 +14,8 @@ import {
 
 export function BuddyReminder() {
   const enabled = useProfile((state) => state.profile.reminders);
-  if (!enabled) return null;
+  const quiet = useQuietMode();
+  if (!enabled || quiet) return null;
   return <Reminder />;
 }
 

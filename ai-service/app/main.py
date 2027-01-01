@@ -16,6 +16,7 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.schemas.common import ApiResponse
+from app.services.gemini_service import GeminiService
 from app.utils.request_id import (
     REQUEST_ID_HEADER,
     bind_request_id,
@@ -37,7 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     logger = configure_logging(active_settings.log_level)
 
     @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.info(
             "Starting %s v%s (%s) on %s:%s",
             active_settings.app_name,
@@ -46,8 +47,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             active_settings.host,
             active_settings.port,
         )
-        yield
-        logger.info("Shutting down %s", active_settings.app_name)
+        gemini = GeminiService(active_settings)
+        app.state.gemini = gemini
+        try:
+            yield
+        finally:
+            await gemini.close()
+            logger.info("Shutting down %s", active_settings.app_name)
 
     application = FastAPI(
         title="MindfulStep AI Service",

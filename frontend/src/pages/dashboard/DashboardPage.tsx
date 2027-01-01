@@ -26,6 +26,7 @@ import { useHydratedAccount } from '@/features/auth/dashboard-access';
 import { useWorkspace } from '@/features/auth/workspace';
 import { emptyPlan, planSchema } from '@/features/workspace/timetable';
 import { MentorPortrait, mentorImage } from '@/pages/landing/MentorPortrait';
+import { minuteLabel, useAnalytics } from '@/features/analytics/analytics-api';
 
 const headlines: Record<string, string> = {
   'Gen Z': "Let's Build Your Future.",
@@ -41,6 +42,7 @@ export function DashboardPage() {
   const breakRunning = useWellness((state) => state.breakStatus === 'Running');
   const student = profile.cohort === 'student';
   const signedIn = useHydratedAccount((state) => Boolean(state.email));
+  const analytics = useAnalytics('daily').data;
   const visible = (section: string) => !profile.hiddenModules?.includes(section);
   const timetable = useWorkspace('timetable', planSchema, emptyPlan).value;
   const today = timetable.week[(new Date().getDay() + 6) % 7] ?? [];
@@ -75,9 +77,9 @@ export function DashboardPage() {
       ];
   const metrics = signedIn
     ? [
-        ['Completed focus sessions', String(sessions), 'Your session history'],
-        ['Learning milestones', progress + ' of ' + path.topics.length, path.title],
-        ['Daily learning time', profile.duration + ' min', 'Your practice target'],
+        ['Completed focus sessions', analytics ? String(analytics.totals.focusSessions) : '—', 'Timed sessions today'],
+        ['Learning milestones', analytics?.roadmap.total ? analytics.roadmap.completed + ' of ' + analytics.roadmap.total : '—', 'Current career roadmap'],
+        ['Daily learning time', minuteLabel(analytics?.totals.learningMinutes ?? null), 'Completed timetable learning'],
       ]
     : sampleMetrics;
   const open = (reason: 'focus' | 'restricted' | 'preview', trigger: HTMLElement) =>

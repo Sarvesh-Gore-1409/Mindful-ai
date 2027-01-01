@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Leaf } from 'lucide-react';
 import { useProfile, activities } from '@/store/onboarding-preview.store';
 import { useFocus } from '@/store/focus-preview.store';
+import { useRewards } from '@/store/gamification-preview.store';
 import { useWellness } from '@/store/wellness-preview.store';
 import { formatTime } from '@/lib/preview-time';
 
@@ -270,6 +271,7 @@ export function OfflineMatcher({
 
 export function BreakStatus() {
   const { breakActivity, breakRemaining, breakStatus, endBreak } = useWellness();
+  const { owner, timerError } = useRewards();
   if (breakStatus === 'Ready') return null;
   return (
     <div className="inset stack">
@@ -287,7 +289,8 @@ export function BreakStatus() {
           </button>
         </>
       )}
-      {breakStatus === 'Completed' && <p>Break complete. You earned 15 demonstration points.</p>}
+      {breakStatus === 'Completed' && <p>{owner ? 'Break complete.' : 'Break complete. You earned 15 demonstration points.'}</p>}
+      {timerError && <p role="alert">{timerError}</p>}
     </div>
   );
 }

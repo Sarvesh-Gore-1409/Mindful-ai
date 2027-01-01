@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CircleCheck, CircleHelp, LoaderCircle, Menu } fr
 import { PeachBrand, PeachTheme } from '@/components/layout/PeachPublic';
 import { useBackendHealth } from '@/hooks/useBackendHealth';
 import '../auth.css';
+import '../cohort.css';
 
 const links = [
   ['Home', '#home'],
@@ -31,7 +32,7 @@ function AuthNavbar() {
           <Link to="/">
             <ArrowLeft size={14} aria-hidden="true" /> Back to Home
           </Link>
-          <Link to="/onboarding/experience" className="landing-btn">
+          <Link to="/register" className="landing-btn">
             Create Account <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
@@ -53,7 +54,7 @@ function AuthNavbar() {
               </Link>
             ))}
             <Link to="/">Back to Home</Link>
-            <Link to="/onboarding/experience">Create Account</Link>
+            <Link to="/register">Create Account</Link>
           </div>
         </details>
       </nav>

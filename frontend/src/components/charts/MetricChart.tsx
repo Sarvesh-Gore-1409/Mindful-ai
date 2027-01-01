@@ -26,7 +26,7 @@ export function MetricChart<K extends string>({
 }: {
   title: string;
   description: string;
-  data: ({ date: string } & Record<K, number>)[];
+  data: ({ date: string } & Partial<Record<K, number | null>>)[];
   series: Series<K>[];
   sample?: boolean;
   kind?: 'line' | 'bar' | 'donut';
@@ -35,7 +35,7 @@ export function MetricChart<K extends string>({
   const color = (entry: Series<K>) => entry.color ?? 'var(--primary)';
   const donut = series.map((entry) => ({
     name: entry.label,
-    value: data.reduce((sum, day) => sum + day[entry.key], 0),
+    value: data.reduce((sum, day) => sum + (day[entry.key] ?? 0), 0),
     fill: color(entry),
   }));
   const tooltip = {

@@ -38,7 +38,7 @@ class PasswordRecoveryStore {
 
     @Transactional
     public boolean issue(String email, byte[] hash) {
-        Long user = jdbc.query("SELECT id FROM user_account WHERE email = ? FOR UPDATE",
+        Long user = jdbc.query("SELECT id FROM user_account WHERE email = ? AND is_active = 1 FOR UPDATE",
             (row, index) -> row.getLong("id"), email).stream().findFirst().orElse(null);
         if (user == null) return false;
 
@@ -57,7 +57,7 @@ class PasswordRecoveryStore {
         if (user == null) return false;
 
         // Serialize issuance and redemption for this user, even for different outstanding tokens.
-        boolean accountExists = !jdbc.query("SELECT id FROM user_account WHERE id = ? FOR UPDATE",
+        boolean accountExists = !jdbc.query("SELECT id FROM user_account WHERE id = ? AND is_active = 1 FOR UPDATE",
             (row, index) -> row.getLong("id"), user).isEmpty();
         if (!accountExists) return false;
 

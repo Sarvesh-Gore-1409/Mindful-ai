@@ -1,9 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Compass, GitCompareArrows } from 'lucide-react';
-import { careerPaths, interests, type CareerPath } from '@/features/career/paths';
+import { Compass, GitCompareArrows } from 'lucide-react';
+import { interests } from '@/features/career/paths';
+import { CareerGuidancePanel } from '@/features/career/GuidancePanels';
+import {
+  genZCareerPaths as careerPaths,
+  careerResources as resources,
+  type GenZCareerPath as CareerPath,
+} from './careerPaths';
 import { accountError } from '@/features/auth/account-api';
 import { useRewards } from '@/store/gamification-preview.store';
+import { ConceptCard } from './ConceptCard';
 import { useGenZWorkspace } from './useGenZWorkspace';
 import { interestCategories, journeyCareers } from './journey';
 
@@ -23,22 +30,9 @@ const art: Partial<Record<CareerPath['id'], number>> = {
   projects: 0,
   marketing: 2,
   cyber: 3,
+  animation: 2,
 };
-const resources: Record<CareerPath['id'], [string, string]> = {
-  software: [
-    'MDN web development course',
-    'https://developer.mozilla.org/en-US/docs/Learn_web_development',
-  ],
-  games: [
-    'Godot getting started',
-    'https://docs.godotengine.org/en/stable/getting_started/introduction/index.html',
-  ],
-  design: ['W3C accessibility fundamentals', 'https://www.w3.org/WAI/fundamentals/'],
-  data: ['PostgreSQL SQL tutorial', 'https://www.postgresql.org/docs/current/tutorial-sql.html'],
-  projects: ['Scrum Guide', 'https://scrumguides.org/'],
-  marketing: ['Google Search Central documentation', 'https://developers.google.com/search/docs'],
-  cyber: ['CISA Secure Our World', 'https://www.cisa.gov/secure-our-world'],
-};
+
 export function GenZCareer() {
   const workspace = useGenZWorkspace();
   const [comparison, setComparison] = useState<CareerPath[]>([]);
@@ -82,6 +76,7 @@ export function GenZCareer() {
           ready.
         </p>
       </header>
+      <CareerGuidancePanel />
       <details className="panel stack">
         <summary>My interests, strengths and goals</summary>
         <form
@@ -259,7 +254,7 @@ export function GenZCareer() {
                 </button>
               </div>
               <Link to={'/dashboard/assistant?topic=' + encodeURIComponent(path.title)}>
-                Ask Mira about this career
+                Ask Mochi about this career
               </Link>
             </article>
           );
@@ -284,7 +279,8 @@ export function GenZCareer() {
 }
 
 export function GenZRoadmap() {
-  const { profile } = useGenZWorkspace();
+  const workspace = useGenZWorkspace();
+  const { profile, journey } = workspace;
   const selected = careerPaths.find(({ id }) => id === profile.path);
   const { events, award } = useRewards();
   if (!selected)
@@ -299,6 +295,7 @@ export function GenZRoadmap() {
         <Link className="btn-primary self-start" to="/dashboard/career">
           <Compass size={16} aria-hidden="true" /> Discover careers
         </Link>
+        <CareerGuidancePanel roadmap />
       </div>
     );
   const done = selected.topics.filter(
@@ -313,6 +310,7 @@ export function GenZRoadmap() {
         </h1>
         <p>{selected.skills.join(' · ')}</p>
       </header>
+      <CareerGuidancePanel roadmap />
       <div className="panel stack">
         <p>
           {done} of {selected.topics.length} milestones completed
@@ -328,32 +326,30 @@ export function GenZRoadmap() {
           <Link to="/dashboard/games">Practice with games</Link>
         </div>
       </div>
+      {workspace.error && <p role="alert">{accountError(workspace.error)}</p>}
       <ol className="timeline stack">
         {selected.topics.map((topic, index) => {
           const id = selected.id + '-' + index;
           const complete = Boolean(events['milestone:' + id]);
           return (
-            <li className="panel stack" key={id}>
-              <h2>
-                <BookOpen size={20} aria-hidden="true" /> {topic}
-              </h2>
-              <p>
-                {profile.duration * (index > 2 ? 2 : 1)} min ·{' '}
-                {complete ? 'Completed' : 'Ready to practice'}
-              </p>
-              <div className="workspace-actions">
-                <a href={resources[selected.id][1]}>{resources[selected.id][0]}</a>
-                <Link to={'/dashboard/assistant?topic=' + encodeURIComponent(topic)}>Ask Mira</Link>
-              </div>
-              <button
-                type="button"
-                disabled={complete}
-                className="btn-secondary self-start"
-                onClick={() => award('milestone', id)}
-              >
-                {complete ? 'Milestone complete' : 'Mark milestone complete'}
-              </button>
-            </li>
+            <ConceptCard
+              key={id}
+              topic={topic}
+              path={selected}
+              index={index}
+              resource={resources[selected.id]}
+              progress={journey.concepts?.[id]}
+              complete={complete || journey.concepts?.[id]?.stage === 'completed'}
+              pending={workspace.pending}
+              save={(state) => {
+                void workspace
+                  .save({ ...journey, concepts: { ...journey.concepts, [id]: state } })
+                  .then(() => {
+                    if (state.stage === 'completed') award('milestone', id);
+                  })
+                  .catch(() => undefined);
+              }}
+            />
           );
         })}
       </ol>

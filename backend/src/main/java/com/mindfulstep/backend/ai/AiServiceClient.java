@@ -8,6 +8,9 @@ import java.net.SocketTimeoutException;
 import java.net.http.HttpTimeoutException;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -33,6 +36,8 @@ public class AiServiceClient {
     private final RestClient rest;
     private final ObjectMapper json;
     private final AiServiceException.Failure configurationFailure;
+    private final MochiChatRateLimit careerLimit = new MochiChatRateLimit();
+    private final MochiChatRateLimit detoxLimit = new MochiChatRateLimit();
 
     AiServiceClient(RestClient rest, ObjectMapper json, AiServiceException.Failure configurationFailure) {
         this.rest = rest;
@@ -41,7 +46,7 @@ public class AiServiceClient {
     }
 
     public AiServiceResponse.Status status() {
-        return request(AiServiceRequest.HEALTH, data -> new AiServiceResponse.Status(
+        return request(AiServiceRequest.HEALTH, null, data -> new AiServiceResponse.Status(
             requiredText(data, "application", 100),
             expectedText(data, "service", "ai-service"),
             expectedText(data, "status", "UP"),
@@ -49,7 +54,7 @@ public class AiServiceClient {
     }
 
     public AiServiceResponse.Info info() {
-        return request(AiServiceRequest.INFO, data -> {
+        return request(AiServiceRequest.INFO, null, data -> {
             String environment = requiredText(data, "environment", 16);
             if (!ENVIRONMENTS.contains(environment)) throw new AiServiceException(INVALID_RESPONSE);
             return new AiServiceResponse.Info(requiredText(data, "serviceName", 100),
@@ -58,16 +63,103 @@ public class AiServiceClient {
         });
     }
 
-    private <T> T request(AiServiceRequest operation, Function<JsonNode, T> decode) {
+    public AiServiceResponse.Chat chat(MochiChatRequest payload) {
+        return request(AiServiceRequest.CHAT, payload, data -> {
+            var actions = data.path("actions");
+            if (!actions.isArray() || actions.size() > 4) throw new AiServiceException(INVALID_RESPONSE);
+            List<String> validated = new ArrayList<>();
+            for (JsonNode action : actions) {
+                String value = action.asString("");
+                if (!action.isString() || !MochiChatRequest.ACTIONS.contains(value)) {
+                    throw new AiServiceException(INVALID_RESPONSE);
+                }
+                if (!validated.contains(value)) validated.add(value);
+            }
+            String intent = requiredText(data, "intent", 20);
+            String pose = requiredText(data, "pose", 20);
+            if (!MochiChatRequest.INTENTS.contains(intent) || !MochiChatRequest.POSES.contains(pose)) {
+                throw new AiServiceException(INVALID_RESPONSE);
+            }
+            try {
+                JsonNode usage = data.path("usage");
+                var tokens = usage.isMissingNode() || usage.isNull() ? null : new AiServiceResponse.Usage(
+                    requiredCount(usage, "inputTokens"), requiredCount(usage, "outputTokens"), requiredCount(usage, "totalTokens"));
+                return new AiServiceResponse.Chat(UUID.fromString(requiredText(data, "id", 36)),
+                    requiredText(data, "text", 400), intent, List.copyOf(validated), pose,
+                    OffsetDateTime.parse(requiredText(data, "at", 64)).toInstant(), tokens);
+            } catch (DateTimeParseException | IllegalArgumentException ex) {
+                throw new AiServiceException(INVALID_RESPONSE);
+            }
+        });
+    }
+
+    public Optional<CareerAiRequest.Result> career(String owner, CareerAiRequest payload) {
+        if (configurationFailure != null || !careerLimit.allow(owner)) return Optional.empty();
+        try {
+            return Optional.of(request(AiServiceRequest.CAREER, payload, data -> {
+                String emphasis = requiredText(data, "emphasis", 20);
+                if (!Set.of("balanced", "short-sessions", "project-sessions").contains(emphasis)) {
+                    throw new AiServiceException(INVALID_RESPONSE);
+                }
+                var ids = data.path("careerIds");
+                int expected = "recommend".equals(payload.task()) ? 2 : 0;
+                if (!ids.isArray() || ids.size() != expected) throw new AiServiceException(INVALID_RESPONSE);
+                var allowed = payload.choices().stream().map(CareerAiRequest.Choice::id).toList();
+                var selected = new ArrayList<String>();
+                for (JsonNode id : ids) {
+                    String value = id.asString("");
+                    if (!id.isString() || !allowed.contains(value) || selected.contains(value)) {
+                        throw new AiServiceException(INVALID_RESPONSE);
+                    }
+                    selected.add(value);
+                }
+                return new CareerAiRequest.Result(List.copyOf(selected), emphasis);
+            }));
+        } catch (AiServiceException unavailable) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<TimetableAiRequest.Result> timetableSuggestion(String owner, TimetableAiRequest payload) {
+        if (configurationFailure != null || !careerLimit.allow(owner)) return Optional.empty();
+        try {
+            return Optional.of(request(AiServiceRequest.TIMETABLE, payload, data -> {
+                String preferred = requiredText(data, "preferred", 20);
+                if (!payload.candidatePeriods().contains(preferred)) {
+                    throw new AiServiceException(INVALID_RESPONSE);
+                }
+                String explanation = requiredText(data, "explanation", 240);
+                String focusNote = requiredText(data, "focusNote", 160);
+                return new TimetableAiRequest.Result(preferred, explanation, focusNote);
+            }));
+        } catch (AiServiceException unavailable) {
+            return Optional.empty();
+        }
+    }
+
+    public record DetoxContext(int baselineMinutes, int observedDays, int week, int targetMinutes,
+                               int learningCompletions, List<String> distractionHours) {}
+
+    public Optional<String> detoxSuggestion(long owner, DetoxContext context) {
+        if (configurationFailure != null || !detoxLimit.allow(Long.toString(owner))) return Optional.empty();
+        try {
+            return Optional.of(request(AiServiceRequest.DETOX, context, data -> requiredText(data, "suggestion", 240)));
+        } catch (AiServiceException unavailable) {
+            return Optional.empty();
+        }
+    }
+
+    private <T> T request(AiServiceRequest operation, Object payload, Function<JsonNode, T> decode) {
         if (configurationFailure != null) throw new AiServiceException(configurationFailure);
         String currentId = MDC.get(RequestCorrelationFilter.MDC_KEY);
         String requestId = currentId == null ? UUID.randomUUID().toString() : currentId;
         long started = System.nanoTime();
         String outcome = "OK";
         try {
-            return rest.get().uri(operation.path)
-                .header(RequestCorrelationFilter.HEADER, requestId)
-                .exchange((request, response) -> decode.apply(readData(response, requestId)));
+            RestClient.RequestHeadersSpec<?> call = payload == null ? rest.get().uri(operation.path)
+                : rest.post().uri(operation.path).contentType(MediaType.APPLICATION_JSON).body(payload);
+            return call.header(RequestCorrelationFilter.HEADER, requestId)
+                .exchange((request, response) -> decode.apply(readData(response, requestId, operation)));
         } catch (AiServiceException ex) {
             outcome = ex.failure.code;
             throw ex;
@@ -89,11 +181,16 @@ public class AiServiceClient {
         }
     }
 
-    private JsonNode readData(ClientHttpResponse response, String requestId) {
+    private JsonNode readData(ClientHttpResponse response, String requestId, AiServiceRequest operation) {
         byte[] body;
         try {
             int statusCode = response.getStatusCode().value();
             if (statusCode == 401 || statusCode == 403) throw new AiServiceException(AUTH_REJECTED);
+            if (operation == AiServiceRequest.CHAT || operation == AiServiceRequest.CAREER) {
+                if (statusCode == 429) throw new AiServiceException(QUOTA);
+                if (statusCode == 504) throw new AiServiceException(TIMEOUT);
+                if (statusCode == 502) throw new AiServiceException(INVALID_RESPONSE);
+            }
             if (statusCode >= 500) throw new AiServiceException(UNAVAILABLE);
             if (statusCode != 200) throw new AiServiceException(INVALID_RESPONSE);
             MediaType contentType = response.getHeaders().getContentType();
@@ -132,6 +229,14 @@ public class AiServiceClient {
             if (cause instanceof SocketTimeoutException || cause instanceof HttpTimeoutException) return TIMEOUT;
         }
         return UNAVAILABLE;
+    }
+
+    private static int requiredCount(JsonNode node, String field) {
+        JsonNode value = node.path(field);
+        if (!value.isIntegralNumber() || !value.canConvertToInt() || value.asInt() < 0) {
+            throw new AiServiceException(INVALID_RESPONSE);
+        }
+        return value.asInt();
     }
 
     private static String requiredText(JsonNode node, String field, int maxLength) {

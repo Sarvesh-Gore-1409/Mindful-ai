@@ -31,11 +31,13 @@ class Settings(BaseSettings):
     backend_base_url: str = "http://localhost:8080"
     cors_allowed_origins: str = "http://localhost:8080"
 
-    # Future Gemini integration placeholders (live calls remain disabled in this step)
+    # Gemini access is enabled explicitly when a server-side key is configured.
     gemini_enabled: bool = False
-    gemini_model: str = Field(default="gemini-2.5-flash", min_length=1, max_length=100)
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", min_length=1, max_length=100)
     gemini_api_key: SecretStr | None = None
-    gemini_timeout_seconds: float = Field(default=15.0, ge=1.0, le=120.0)
+    gemini_timeout_seconds: float = Field(default=12.0, ge=10.0, le=120.0)
+
+    gemini_max_output_tokens: int = Field(default=512, ge=128, le=2048)
 
     model_artifacts_dir: str = Field(default="./models", min_length=1)
 
@@ -73,7 +75,7 @@ class Settings(BaseSettings):
 
     @property
     def gemini_configured(self) -> bool:
-        """Return whether a non-empty Gemini API key placeholder has been supplied."""
+        """Return whether a non-empty Gemini API key has been supplied."""
         return bool(self.gemini_api_key and self.gemini_api_key.get_secret_value().strip())
 
     @property

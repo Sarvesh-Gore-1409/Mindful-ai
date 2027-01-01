@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -52,9 +52,14 @@ describe('demo account journey', () => {
     const user = userEvent.setup();
     renderRoute('/login');
     await headline(/Welcome back/i);
-    expect(await screen.findByText(/Account sign-in is unavailable/i)).toBeInTheDocument();
+    const option = screen.getByRole('button', { name: 'Gen Millennial Login' });
+    await user.click(option);
+    const demo = await screen.findByRole('dialog', { name: 'Gen Millennial Login' });
+    expect(await within(demo).findByText(/Account sign-in is unavailable/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Email address/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/^Password$/i)).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(option).toHaveFocus();
     expect(await screen.findByText('Spring Boot service online')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Forgot password?' }));
     await headline(/Forgot your password/i);
@@ -74,9 +79,11 @@ describe('demo account journey', () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Back to Login' }));
     await headline(/Welcome back/i);
-    await user.click(screen.getByRole('button', { name: 'Explore Demo' }));
-    await headline(/Make room for better study/i);
-    expect(useJourney.getState().nickname).toBe('');
+    await user.click(screen.getByRole('button', { name: 'Gen Millennial Login' }));
+    await user.type(await screen.findByLabelText('Demo nickname'), 'Morgan');
+    await user.click(screen.getByRole('button', { name: 'Open Demo Dashboard' }));
+    await headline(/Hi Morgan/i);
+    expect(useJourney.getState().nickname).toBe('Morgan');
   }, 12000);
 
   it('preserves all experience choices, validates registration, and prepares a dashboard from actual answers', async () => {
@@ -96,8 +103,8 @@ describe('demo account journey', () => {
       expect(useJourney.getState().experience).toBe(value);
     }
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await headline(/It’s Never Too Late to Keep Growing/i);
-    expect(screen.getByText('Your Experience:')).toBeInTheDocument();
+    await headline(/Create your MindfulStep account/i);
+    expect(screen.getByRole('radio', { name: 'Gen X / Mid-Career & Executive' })).toBeChecked();
     await screen.findByRole('button', { name: 'Create My Demo Profile' });
     await user.click(screen.getByRole('button', { name: 'Create My Demo Profile' }));
     expect(await screen.findByText('Enter a nickname for the demo.')).toBeInTheDocument();
@@ -109,6 +116,8 @@ describe('demo account journey', () => {
     await user.click(screen.getByRole('checkbox', { name: /18 or older/i }));
     await user.click(screen.getByRole('checkbox', { name: /accept the demo terms/i }));
     await user.click(screen.getByRole('button', { name: 'Create My Demo Profile' }));
+    await headline(/Hi Alex!/i);
+    await user.click(screen.getByRole('link', { name: 'Personalize my workspace' }));
     await headline(/Hi, Alex!/i);
     await user.click(screen.getByRole('link', { name: /Get Started/ }));
     await headline(/How are you doing today/i);
@@ -149,7 +158,7 @@ describe('demo account journey', () => {
     renderRoute('/onboarding/experience');
     await headline(/Every Generation/i);
     await user.click(screen.getByRole('button', { name: 'Skip generation selection' }));
-    await headline(/Create a Journey That’s Uniquely Yours/i);
-    expect(screen.getByText('Your Experience:')).toBeInTheDocument();
+    await headline(/Create your MindfulStep account/i);
+    expect(screen.getByRole('radio', { name: 'Explore Freely / Guest Learner' })).toBeChecked();
   }, 12000);
 });

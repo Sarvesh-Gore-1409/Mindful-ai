@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { FocusTimer } from '@/features/focus/FocusTimer';
 import { BreakStatus } from '@/features/offline-activities/OfflineMatcher';
 import { accountError } from '@/features/auth/account-api';
+import { useWorkspaceSync } from '@/features/auth/workspace-sync';
 import { useWorkspace } from '@/features/auth/workspace';
+import { AdaptiveDetoxPanel } from '@/features/detox/AdaptiveDetoxPanel';
 import { baseBrowsing, browsingSchema } from '@/features/workspace/browsing';
 import {
   emptyPlan,
@@ -82,6 +84,25 @@ const detoxStages = [
 ] as const;
 
 export function GenZDetox() {
+  const { account } = useWorkspaceSync();
+  return (
+    <div className="genz-dashboard">
+      <header className="genz-masthead">
+        <h1>
+          Set a gentler <em>digital pace.</em>
+        </h1>
+        <p>
+          {account
+            ? 'Review your browsing habits and approve a plan that fits your routine.'
+            : 'Choose your own target for each week and decide when to apply it.'}
+        </p>
+      </header>
+      {account ? <AdaptiveDetoxPanel account={account} /> : <GenZDetoxPreview />}
+    </div>
+  );
+}
+
+function GenZDetoxPreview() {
   const { journey, profile } = useGenZWorkspace();
   const store = useWorkspace('browsing', browsingSchema, {
     ...baseBrowsing,
@@ -113,111 +134,103 @@ export function GenZDetox() {
     }
   };
   return (
-    <div className="genz-dashboard">
-      <header className="genz-masthead">
-        <h1>
-          Set a gentler <em>digital pace.</em>
-        </h1>
-        <p>Choose your own target for each week and decide when to apply it.</p>
-      </header>
-      <section className="panel stack">
-        <h2>Three-week digital detox plan</h2>
-        <div className="workspace-actions">
-          {detoxStages.map(([name], index) => (
-            <button
-              key={name}
-              type="button"
-              className="landing-chip"
-              aria-pressed={week === index}
-              onClick={() => {
-                setWeek(index);
-                setEdited(undefined);
-              }}
-            >
-              Week {index + 1}
-            </button>
-          ))}
-        </div>
-        <h3>{item[0]}</h3>
-        <p>{item[1]}</p>
-        <p>
-          {estimate === undefined
-            ? 'Add today’s manual estimate to see progress.'
-            : estimate + ' minutes entered today · ' + active + ' minute week target'}
-        </p>
-        {estimate !== undefined && (
-          <progress
-            className="genz-progress"
-            aria-label="Manual minutes relative to selected target"
-            value={Math.min(estimate, active)}
-            max={active || 1}
+    <section className="panel stack">
+      <h2>Three-week digital detox plan</h2>
+      <div className="workspace-actions">
+        {detoxStages.map(([name], index) => (
+          <button
+            key={name}
+            type="button"
+            className="landing-chip"
+            aria-pressed={week === index}
+            onClick={() => {
+              setWeek(index);
+              setEdited(undefined);
+            }}
+          >
+            Week {index + 1}
+          </button>
+        ))}
+      </div>
+      <h3>{item[0]}</h3>
+      <p>{item[1]}</p>
+      <p>
+        {estimate === undefined
+          ? 'Add today’s manual estimate to see progress.'
+          : estimate + ' minutes entered today · ' + active + ' minute week target'}
+      </p>
+      {estimate !== undefined && (
+        <progress
+          className="genz-progress"
+          aria-label="Manual minutes relative to selected target"
+          value={Math.min(estimate, active)}
+          max={active || 1}
+        />
+      )}
+      <form
+        className="stack"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const target = edited ?? active;
+          const targets = [...plan.targets] as [number, number, number];
+          targets[week] = target;
+          void save({ ...plan, targets }, 'Saved and applied this week’s target.', target);
+        }}
+      >
+        <label className="field">
+          Recreational target for this week (min)
+          <input
+            type="number"
+            required
+            min={0}
+            max={240}
+            value={edited ?? active}
+            onChange={(event) => setEdited(event.target.valueAsNumber)}
           />
-        )}
-        <form
-          className="stack"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const target = edited ?? active;
-            const targets = [...plan.targets] as [number, number, number];
-            targets[week] = target;
-            void save({ ...plan, targets }, 'Saved and applied this week’s target.', target);
-          }}
+        </label>
+        <button className="btn-primary self-start" type="submit" disabled={store.pending}>
+          Save and apply this target
+        </button>
+      </form>
+      <div className="workspace-actions">
+        <button
+          className="btn-secondary"
+          type="button"
+          disabled={store.pending}
+          onClick={() =>
+            void save(
+              { ...plan, paused: !plan.paused },
+              plan.paused ? 'Plan active.' : 'Plan paused.',
+            )
+          }
         >
-          <label className="field">
-            Recreational target for this week (min)
-            <input
-              type="number"
-              required
-              min={0}
-              max={240}
-              value={edited ?? active}
-              onChange={(event) => setEdited(event.target.valueAsNumber)}
-            />
-          </label>
-          <button className="btn-primary self-start" type="submit" disabled={store.pending}>
-            Save and apply this target
-          </button>
-        </form>
-        <div className="workspace-actions">
-          <button
-            className="btn-secondary"
-            type="button"
-            disabled={store.pending}
-            onClick={() =>
-              void save(
-                { ...plan, paused: !plan.paused },
-                plan.paused ? 'Plan active.' : 'Plan paused.',
-              )
-            }
-          >
-            {plan.paused ? 'Resume plan' : 'Pause plan'}
-          </button>
-          <button
-            className="btn-secondary"
-            type="button"
-            disabled={store.pending}
-            onClick={() =>
-              void save(
-                {
-                  ...plan,
-                  completed: done
-                    ? plan.completed.filter((index) => index !== week)
-                    : [...plan.completed, week],
-                },
-                done ? 'Week completion cleared.' : 'Week marked complete.',
-              )
-            }
-          >
-            {done ? 'Undo week completion' : 'Mark week complete'}
-          </button>
-        </div>
-        {notice && <p role="status">{notice}</p>}
-        {store.error && <p role="alert">{accountError(store.error)}</p>}
-        <div className="workspace-actions">
-          <Link to="/dashboard/screen-time">Update my estimate</Link>
-          <Link to="/dashboard/offline">Find an offline break</Link>
-        </div>
-      </section>
-    </div>
+          {plan.paused ? 'Resume plan' : 'Pause plan'}
+        </button>
+        <button
+          className="btn-secondary"
+          type="button"
+          disabled={store.pending}
+          onClick={() =>
+            void save(
+              {
+                ...plan,
+                completed: done
+                  ? plan.completed.filter((index) => index !== week)
+                  : [...plan.completed, week],
+              },
+              done ? 'Week completion cleared.' : 'Week marked complete.',
+            )
+          }
+        >
+          {done ? 'Undo week completion' : 'Mark week complete'}
+        </button>
+      </div>
+      {notice && <p role="status">{notice}</p>}
+      {store.error && <p role="alert">{accountError(store.error)}</p>}
+      <div className="workspace-actions">
+        <Link to="/dashboard/screen-time">Update my estimate</Link>
+        <Link to="/dashboard/offline">Find an offline break</Link>
+      </div>
+    </section>
   );
 }
