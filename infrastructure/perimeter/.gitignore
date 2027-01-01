@@ -1,0 +1,9 @@
+/rendered/
+*.local.*
+*.map
+*.pem
+*.json
+config.yml
+*.conf
+*.token
+*.tfstate*

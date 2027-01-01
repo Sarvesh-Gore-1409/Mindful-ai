@@ -84,3 +84,12 @@ The checklist below supersedes earlier commit notes. Several features were appro
 - [x] Passed Spring Boot packaging and production-profile smoke checks, React typecheck, lint and build, extension build and Python dependency checks. All 230 automated tests passed (70 Spring, 32 MySQL, 79 React, 36 FastAPI, 13 extension).
 - [x] Fixed a privacy gap in the Spring Boot and FastAPI filters for pasted credentials and quoted browsing history. Regression tests use synthetic markers.
 - [x] Completed the integration report and received approval for the local application and integration commits.
+
+## Phase 19 — Network and perimeter security
+
+**Pending infrastructure verification.** The [staging configuration](../infrastructure/perimeter/README.md) assumes Cloudflare Tunnel and Access, Nginx, and Kubernetes with Cilium. No provider or billing changes were made.
+
+- [x] Added application limits for CSRF creation, password recovery and AI requests. Tested the production perimeter profile, secure cookies, and administrator access requiring both the gateway credential and Spring ADMIN role.
+- [x] Built React and the extension for a synthetic HTTPS origin. Passed 72 Spring tests, 16 isolated MySQL tests, 25 React tests, 22 FastAPI tests, 13 extension tests and 3 offline configuration checks.
+- [ ] Verify the WAF in staging before enforcing rules. Confirm plan eligibility, DDoS coverage, tunnel-only ingress, MFA and denial of direct origin requests.
+- [ ] Validate Nginx, cloudflared, DNS and egress policies on the actual cluster. Repeat browser login, extension synchronization, provider calls and mail delivery through the deployed perimeter.

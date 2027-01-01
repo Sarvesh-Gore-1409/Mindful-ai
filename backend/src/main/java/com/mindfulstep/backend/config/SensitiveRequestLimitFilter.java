@@ -67,9 +67,17 @@ final class SensitiveRequestLimitFilter extends OncePerRequestFilter {
             return switch (path) {
                 case "/api/v1/auth/login" -> new Rule("login", 20, Duration.ofMinutes(5), false);
                 case "/api/v1/auth/register" -> new Rule("register", 10, Duration.ofMinutes(15), false);
+                case "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password" ->
+                    new Rule("recovery", 40, Duration.ofMinutes(15), false);
+                case "/api/v1/ai/chat", "/api/v1/career/recommendations", "/api/v1/roadmap/generate",
+                     "/api/v1/detox/suggestion", "/api/v1/timetable/generate", "/api/v1/timetable/regenerate" ->
+                    new Rule("ai", 36, Duration.ofMinutes(1), true);
                 case "/api/v1/extension/exchange" -> new Rule("pair", 30, Duration.ofMinutes(5), false);
                 default -> null;
             };
+        }
+        if ("GET".equals(method) && path.equals("/api/v1/auth/csrf")) {
+            return new Rule("csrf", 120, Duration.ofMinutes(1), false);
         }
         if ("DELETE".equals(method) && path.equals("/api/v1/privacy/account")) {
             return new Rule("delete-account", 5, Duration.ofMinutes(15), true);

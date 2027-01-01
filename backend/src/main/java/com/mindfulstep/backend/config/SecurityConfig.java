@@ -69,7 +69,12 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> {
                 auth.requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health").permitAll();
-                auth.requestMatchers("/api/v1/admin/**").hasRole("ADMIN");
+                if (environment.matchesProfiles("perimeter")) {
+                    auth.requestMatchers("/api/v1/admin/**").access(
+                        AdminGateway.require(environment.getProperty("ADMIN_GATEWAY_SECRET")));
+                } else {
+                    auth.requestMatchers("/api/v1/admin/**").hasRole("ADMIN");
+                }
                 auth.requestMatchers("/api/v1/privacy", "/api/v1/privacy/**").hasRole("USER");
                 if (environment.matchesProfiles("dev & !prod")) {
                     auth.requestMatchers(HttpMethod.GET, "/api/v1/system/info", "/api/v1/system/readiness",
