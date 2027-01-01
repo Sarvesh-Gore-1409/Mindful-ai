@@ -62,6 +62,17 @@ class MochiChatControllerTest {
     }
 
     @Test
+    void filtersPastedPrivateFieldsBeforeCallingFastApi() {
+        for (String field : List.of("\"password\": \"marker\"", "DB_PASSWORD=marker", "SMTP_PASSWORD=marker",
+                "GEMINI_API_KEY=marker", "refresh_token=marker", "Authorization: Basic marker")) {
+            assertThat(MochiChatContext.safe("Explain password security\n" + field, 400))
+                .contains("Explain password security", "[credential removed]").doesNotContain("marker");
+        }
+        assertThat(MochiChatContext.safe("{\"browser_history\":[\"marker\"]}", 400))
+            .isEqualTo("[browsing history removed]");
+    }
+
+    @Test
     void loadsOnlyOwnedHistoryAndAllowsSafeProfileContext() throws Exception {
         var workspace = json.readTree("""
             {"profile":{"target":"Java developer","interests":["coding"],"genZJourney":{"concepts":{"one":{"stage":"completed"}}}},

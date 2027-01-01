@@ -60,12 +60,13 @@ CREDENTIAL = re.compile(
     r"\b(?:AIza[\w-]{30,}|AQ\.[\w-]{30,}|sk-[\w-]{12,}|gh[pousr]_[\w-]{12,}|"
     r"eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,})(?![\w-])"
     r"|\bbearer\s+[\w.+=/-]+"
-    r"|\b(?:password|passphrase|secret|api[ _-]?key|access[ _-]?token)\s*(?::|=|\bis\b)\s*[^\r\n]+",
+    r"|(?:\b|_)(?:password|passphrase|secret|api[ _-]?key|(?:access|refresh|session)[ _-]?token|authorization)"
+    r"""["']?\s*(?::|=|\bis\b)\s*[^\r\n]+""",
     re.I,
 )
 WEB_DETAIL = re.compile(r"https?://[^\s<>]+|www\.[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}", re.I)
 BROWSING_EXPORT = re.compile(
-    r"(?:browser|browsing|chrome|firefox)[ _-]?history\s*(?::|=)"
+    r"""(?:browser|browsing|chrome|firefox)[ _-]?history["']?\s*[:=]"""
     r"|\b(?:visit_time|last_visit_time|visitCount|transitionType)\b",
     re.I,
 )

@@ -48,24 +48,39 @@ Flyway V13 and three activity and detox integration tests passed against isolate
 
 ## Project wrap-up reminder
 
-Review live API verification, browser activity and consent checks, administrator setup, and pending commit approvals at the end of the overall project.
+The checklist below supersedes earlier commit notes. Several features were approved and committed together on `develop`.
 
 - [x] Enabled Gemini in the ignored `ai-service/.env` and verified live multi-turn Mochi chat, career guidance, roadmap recommendations, and detox suggestions with explicit AI-sharing consent. See [live verification and Google token usage](api/mochi-gemini.md#verification).
 - [x] Configured the Spring Boot YouTube Data API key and verified live search, video metadata, watch links, and practice-time filtering in Golden Study. See the [educational resources setup and verification](api/educational-resources.md#deployment-verification).
-- [ ] Review and approve the educational resources Git commit at project wrap-up.
+- [x] Educational resources were included in `eda7ff450a`.
 - [x] Verify Spring Boot batch sync, reports, and detox rules against isolated MySQL with `mvn -Pintegration -Dtest=BrowserActivityIntegrationTest test`.
 - [x] Verified live Chrome activity sync to MySQL, automatic dashboard refresh, and native detox notifications for approved limits and active study sessions.
-- [ ] Review and approve the browser extension Git commit at project wrap-up.
-- [ ] Review and approve `feat(detox): implement adaptive digital detox engine` at project wrap-up.
+- [x] Browser extension monitoring and reminders were committed in `03663aa44f`.
+- [x] The adaptive digital detox engine was included in `eda7ff450a`.
 - [x] Verified a live Gemini Step 13 progress summary in Mochi. Spring Boot shared aggregate progress only after the account and request both granted permission.
-- [ ] Review and approve `feat(analytics): implement real-time analytics, progress reports and essential gamification improvements` at project wrap-up.
+- [x] Analytics and progress reports were included in `eda7ff450a`.
 - [x] Verified server-side quiz grading, Sudoku and Memory Match results, round expiry, account and arcade lease isolation, and duplicate XP prevention. Reaction Time and flashcards remain practice-only for signed-in users. Older scores are preserved as historical results.
-- [ ] Review and approve `fix(gamification): strengthen reward validation and gaming safeguards` at project wrap-up.
+- [x] Reward validation and gaming safeguards were included in `eda7ff450a`.
 - [x] Verified consent withdrawal in live Chrome. The extension stopped tracking and discarded pending activity, Spring Boot rejected uploads, and tracking required fresh extension consent.
 - [x] Set up the first local administrator and verified sign-in, MySQL dashboard totals, and sign-out in Chrome. MySQL integration tests verified role isolation, account activation and deactivation, and audit entries. See the [first administrator setup](../backend/README.md#first-administrator).
-- [ ] Review and approve `feat(security): complete privacy controls and basic admin management` at project wrap-up.
+- [x] Privacy controls and administrator management were included in `eda7ff450a`.
 - [x] Reviewed pending changes and reachable Git history for credentials and private data. Backend, frontend, FastAPI, and extension checks passed.
 - [x] Completed the final integration review. Chrome verified registration, sign-in, sign-out, MySQL profile restoration, and access to the signed-in dashboard APIs in all four experience categories. Spring Boot authenticated to FastAPI, and all 32 isolated MySQL integration tests passed. The existing passing live Gemini, YouTube, extension, and administrator checks still apply. The current frontend run passed all 79 tests, including the previously failing Mochi timetable check.
 - [ ] Verify external Gmail password reset delivery and redeem a link received in the test inbox. Local SMTP capture and reset verification passed, and Gmail STARTTLS was reachable. The Gmail App Password and controlled test inbox still need to be configured locally.
-- [ ] Approve and create the final commits on `develop`.
+- [x] Created the approved configuration, application, extension and documentation commits on `develop` (`cd7f9a3c1c`, `eda7ff450a`, `03663aa44f`, `f5f9da77aa`).
 - [ ] Approve the GitHub push and verify that `origin/develop` matches local `develop`.
+
+## Phase 17 — Final integration and security testing
+
+**10/10 checks complete.** External Gmail verification and GitHub synchronization remain open. No deployment was attempted.
+
+- [x] Verified Spring Boot → FastAPI → Gemini with a synthetic account and a structured reply (386 Google tokens). Reused prior live multi-turn, career, roadmap, detox and progress results alongside current context tests.
+- [x] Checked consent, prompt role separation, allowed response actions, guided replies and simulated timeout, quota and malformed responses.
+- [x] Passed 13 extension tests and the Manifest V3 build. The unchanged extension retains its earlier live Chrome verification for sync, dashboard updates, native notifications, exclusions, idle time and consent withdrawal.
+- [x] Verified session revocation, role restrictions, password recovery rules, rate limits, CSRF, CORS and production cookie flags.
+- [x] Reviewed parameterized database queries, text rendering and Git secret scan results. Reused the four-category browser checks with literal markup and apostrophes.
+- [x] Passed all 32 isolated MySQL tests, including activity deduplication, roadmap, timetable, resources and analytics.
+- [x] Verified server-graded game results, XP deduplication, arcade limits, administrator isolation and audit logging.
+- [x] Passed Spring Boot packaging and production-profile smoke checks, React typecheck, lint and build, extension build and Python dependency checks. All 230 automated tests passed (70 Spring, 32 MySQL, 79 React, 36 FastAPI, 13 extension).
+- [x] Fixed a privacy gap in the Spring Boot and FastAPI filters for pasted credentials and quoted browsing history. Regression tests use synthetic markers.
+- [x] Completed the integration report and received approval for the local application and integration commits.

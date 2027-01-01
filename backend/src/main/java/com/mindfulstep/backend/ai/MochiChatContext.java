@@ -9,14 +9,15 @@ import tools.jackson.databind.JsonNode;
 
 final class MochiChatContext {
     private static final Pattern BROWSING_EXPORT = Pattern.compile(
-        "(?:browser|browsing|chrome|firefox)[ _-]?history\\s*(?::|=)|\\b(?:visit_time|last_visit_time|visitCount|transitionType)\\b",
+        "(?:browser|browsing|chrome|firefox)[ _-]?history[\"']?\\s*[:=]|\\b(?:visit_time|last_visit_time|visitCount|transitionType)\\b",
         Pattern.CASE_INSENSITIVE);
     private static final Pattern PRIVATE_KEY = Pattern.compile(
         "-----BEGIN [^-]*PRIVATE KEY-----[\\s\\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)", Pattern.CASE_INSENSITIVE);
     private static final Pattern CREDENTIAL = Pattern.compile(
         "\\b(?:AIza[\\w-]{30,}|AQ\\.[\\w-]{30,}|sk-[\\w-]{12,}|gh[pousr]_[\\w-]{12,}|eyJ[\\w-]{8,}\\.[\\w-]{8,}\\.[\\w-]{8,})(?![\\w-])"
         + "|\\bbearer\\s+[\\w.+=/-]+"
-        + "|\\b(?:password|passphrase|secret|api[ _-]?key|access[ _-]?token)\\s*(?::|=|\\bis\\b)\\s*[^\\r\\n]+",
+        + "|(?:\\b|_)(?:password|passphrase|secret|api[ _-]?key|(?:access|refresh|session)[ _-]?token|authorization)"
+        + "[\"']?\\s*(?::|=|\\bis\\b)\\s*[^\\r\\n]+",
         Pattern.CASE_INSENSITIVE);
     private static final Pattern WEB_DETAIL = Pattern.compile(
         "https?://[^\\s<>]+|www\\.[^\\s<>]+|[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}", Pattern.CASE_INSENSITIVE);

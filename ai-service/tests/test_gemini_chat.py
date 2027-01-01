@@ -11,7 +11,8 @@ from google.genai import errors
 
 from app.core.config import Settings
 from app.main import create_app
-from app.services.gemini_service import GeminiService, SYSTEM_PROMPT
+from app.schemas.chat import ChatRequest
+from app.services.gemini_service import GeminiService, SYSTEM_PROMPT, build_contents
 
 KEY = {"X-AI-Service-Key": "synthetic-server-key"}
 PAYLOAD = {
@@ -25,6 +26,20 @@ PAYLOAD = {
                 "browserActivity": {"activeMinutes": 55, "productiveMinutes": 30,
                                     "recreationalMinutes": 25, "educationalMinutes": 20}},
 }
+
+
+def test_filter_pasted_private_fields_from_all_provider_turns() -> None:
+    request = ChatRequest.model_validate({
+        "message": 'Explain Java\n{"password":"marker"}\nDB_PASSWORD=marker\nAuthorization: Basic marker',
+        "history": [{"role": "user", "text": '{"browser_history":["marker"]}'},
+                    {"role": "mochi", "text": 'GEMINI_API_KEY=marker'}],
+        "profile": {"experience": "genZ", "careerGoal": "refresh_token=marker",
+                    "interests": ["SMTP_PASSWORD=marker", "password security"]},
+    })
+    sent = " ".join(turn.parts[0].text for turn in build_contents(request))
+    assert "marker" not in sent
+    assert "Explain Java" in sent and "password security" in sent
+    assert "browsing history removed" in sent
 
 
 def test_auth_validation_and_missing_provider_key() -> None:
