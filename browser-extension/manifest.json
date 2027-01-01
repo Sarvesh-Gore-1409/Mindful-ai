@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "MindfulStep AI",
+  "description": "With your permission, measure active browsing time by website domain.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "120",
+  "incognito": "not_allowed",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "MindfulStep AI",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
+  },
+  "permissions": ["storage", "alarms", "idle"],
+  "optional_permissions": ["tabs", "notifications"],
+  "host_permissions": ["http://localhost/*"]
+}

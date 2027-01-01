@@ -107,3 +107,25 @@ mysqldump -u root -p `
 | **Existing account conflicts** | Run `SELECT User, Host FROM mysql.user;` and `SHOW GRANTS FOR ...;` before altering grants. |
 | **Insufficient privileges** | Ensure DDL/Flyway runs with `mindfulstep_migrator` and runtime DML runs with `mindfulstep_user`. |
 | **Character encoding mismatch** | Confirm `mindfulstep_db` uses `utf8mb4` and `utf8mb4_unicode_ci` via `database/verify.sql`. |
+
+---
+
+## 9. Spring Boot, HikariCP & Flyway Troubleshooting Guide
+
+| Issue | Resolution |
+| :--- | :--- |
+| **Communications link failure** | Confirm MySQL is running (`Test-NetConnection localhost -Port 3306`) and `DB_URL` points to `jdbc:mysql://localhost:3306/mindfulstep_db`. |
+| **Access denied for database user** | Verify `DB_USERNAME`/`DB_PASSWORD` and `DB_MIGRATION_USERNAME`/`DB_MIGRATION_PASSWORD` in PowerShell env vars; confirm `'user'@'localhost'` exists. |
+| **Unknown database** | Run `database/init.sql` as `root` to create `mindfulstep_db`. |
+| **MySQL service unavailable** | Start `MySQL80` in `services.msc` or `Start-Service MySQL80` in elevated PowerShell. |
+| **Port conflicts (`3306` / `8080`)** | Identify owning PID with `Get-NetTCPConnection -LocalPort 3306` or `8080`. |
+| **Missing database environment variables** | Spring Boot does not auto-load `.env` files; set `$env:DB_PASSWORD` and `$env:DB_MIGRATION_PASSWORD` in PowerShell or IDE run configs. |
+| **HikariCP connection timeout** | Confirm MySQL is reachable and pool size (`DB_POOL_MAX_SIZE=10`) is not exhausted by unclosed connections. |
+| **Flyway migration failure** | Inspect `flyway_schema_history` (`success=0`) and fix the underlying SQL/privilege issue before retrying. |
+| **Flyway checksum mismatch** | Never edit an already-applied `V*__*.sql` file; investigate why the file changed and create a new forward migration instead. |
+| **Flyway schema history issues** | Ensure `baseline-on-migrate=false` on empty DBs and `clean-disabled=true` remains enabled. |
+| **Hibernate schema validation errors** | Ensure Flyway migrations match JPA entity definitions (`ddl-auto=validate`). |
+| **Incorrect database credentials** | Test credentials directly with `mysql -u mindfulstep_user -p -h localhost -P 3306 -D mindfulstep_db < database/verify.sql`. |
+| **JDBC TLS configuration errors** | Configure valid server certificates in production; never disable SSL verification globally. |
+| **MySQL authentication plugin compatibility** | MySQL 8 `caching_sha2_password` is supported natively by `mysql-connector-j` `26.10.0`. |
+| **Testcontainers / Docker unavailable** | Docker is not required if using the isolated `mindfulstep_test_db` local test database with `-Pintegration`. |

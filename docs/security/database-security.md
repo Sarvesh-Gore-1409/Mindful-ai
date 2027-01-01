@@ -44,3 +44,8 @@ MindfulStep AI enforces strict separation across three MySQL accounts:
   * Unnecessary complete URLs containing private query parameters
   * Browser authentication cookies
 * **Gemini Data Minimization:** Never send raw browsing histories or personally identifiable information (PII) to the Gemini API by default.
+
+---
+
+## 5. Phase 2 Privilege Refinement (`flyway_schema_history`)
+Currently `mindfulstep_user` holds `SELECT, INSERT, UPDATE, DELETE` on `mindfulstep_db.*`. Once Phase 2 business tables are created via Flyway, restrict `mindfulstep_user` to explicit business tables (or revoke write access to `flyway_schema_history`) so the runtime account cannot alter migration history.

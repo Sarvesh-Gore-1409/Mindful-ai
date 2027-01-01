@@ -1,0 +1,215 @@
+.arena-allowance h2 svg,
+.arena-allowance h3 svg,
+.arena-allowance p svg,
+.arena-battle-note svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.arena-home,
+.runner-world,
+.arena-battle,
+.pet-stage {
+  --arena-lavender: #e8e1f3;
+  --arena-rose: var(--blush, #fce1d5);
+  --arena-orange: var(--action, #b65d3d);
+  --arena-plum: #705473;
+  --arena-text: var(--ink, #30251f);
+}
+.arena-home {
+  border-radius: 28px;
+  border: 1px solid var(--edge);
+  padding: clamp(1rem, 4vw, 2.4rem);
+  background:
+    radial-gradient(ellipse at 92% 15%, var(--arena-lavender), transparent 60%), var(--paper);
+}
+.arena-home h1 {
+  max-width: 18ch;
+}
+.arena-featured {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.arena-featured > a {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-height: 10rem;
+  background: linear-gradient(130deg, var(--paper), var(--oat));
+}
+.arena-featured svg {
+  color: var(--ink-action);
+}
+.runner-world {
+  position: relative;
+  min-height: 16rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1.5rem;
+  border: 1px solid var(--edge);
+  background: linear-gradient(#fff0da, var(--arena-rose) 54%, #dce8d5 55%, #e8f1df);
+  touch-action: pan-y;
+}
+.runner-track {
+  position: absolute;
+  inset: 34% 12% -45%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  transform-origin: center 25%;
+  transform: perspective(150px) rotateX(38deg);
+  border: 3px solid var(--arena-orange);
+  background: repeating-linear-gradient(
+    0deg,
+    var(--arena-rose) 0 19px,
+    var(--paper, #fffdfa) 20px 22px
+  );
+}
+.runner-track i + i {
+  border-inline-start: 2px dashed var(--arena-orange);
+}
+.runner-sun {
+  position: absolute;
+  inset: 13% 10% auto auto;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffcc8e;
+}
+.runner-portal {
+  position: absolute;
+  inset: 30% auto auto 49%;
+  color: var(--arena-plum);
+}
+.runner-player,
+.runner-obstacle {
+  position: absolute;
+  bottom: 10%;
+  left: var(--lane, 48%);
+  translate: -50% 0;
+  display: block;
+  width: 2.15rem;
+  height: 2.8rem;
+}
+.runner-player i {
+  position: absolute;
+  display: block;
+  border-radius: 35%;
+  background: var(--arena-orange);
+}
+.runner-player i:first-child {
+  inset: 0.3rem 0.3rem auto;
+  height: 1.45rem;
+  border-radius: 50%;
+  border: 0.2rem solid var(--paper, #fffdfa);
+  box-shadow: 0 0.15rem 0 var(--arena-text);
+}
+.runner-player i:nth-child(2) {
+  inset: 1.7rem 0.3rem auto;
+  height: 0.9rem;
+}
+.runner-player i:nth-child(3) {
+  inset: auto 0.1rem 0;
+  height: 0.42rem;
+  background: var(--arena-plum);
+}
+.runner-player[data-lane='0'],
+.runner-obstacle[data-lane='0'] {
+  --lane: 26%;
+}
+.runner-player[data-lane='2'],
+.runner-obstacle[data-lane='2'] {
+  --lane: 72%;
+}
+.runner-obstacle {
+  bottom: 34%;
+  left: var(--lane, 48%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  height: 2.15rem;
+  color: var(--arena-plum);
+  background: var(--arena-lavender);
+}
+.runner-world[data-run='true'] .runner-player {
+  animation: arena-run 0.45s ease-in-out infinite alternate;
+}
+.runner-world[data-run='true'] .runner-obstacle {
+  animation: arena-approach 3s linear both;
+}
+.runner-world[data-boost='true'] .runner-player {
+  animation-duration: 0.28s;
+}
+.arena-battle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-radius: 1.5rem;
+  border: 1px solid var(--edge);
+  background: linear-gradient(135deg, var(--paper), var(--arena-lavender));
+  padding: 1rem;
+}
+.arena-dragon {
+  width: min(13rem, 100%);
+  animation: arena-run 1.7s ease-in-out 2 alternate;
+}
+.arena-battle progress {
+  accent-color: var(--arena-orange);
+}
+.pet-stage {
+  min-height: 14rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 1.6rem;
+  background: radial-gradient(ellipse, var(--arena-rose), var(--paper));
+}
+.pet-stage[data-skin='sage'] {
+  --arena-rose: #dce8d5;
+}
+.pet-stage[data-skin='orchid'] {
+  --arena-rose: #e8e1f3;
+}
+.pet-stage svg {
+  height: 11rem;
+  width: 11rem;
+}
+.pet-stage[data-sleep='true'] svg {
+  animation: arena-breathe 3.8s ease-in-out infinite alternate;
+}
+@keyframes arena-run {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@keyframes arena-approach {
+  from {
+    transform: translateY(-3.1rem) scale(0.53);
+  }
+  to {
+    transform: translateY(4.35rem) scale(1);
+  }
+}
+@keyframes arena-breathe {
+  to {
+    transform: scale(0.97);
+  }
+}
+@media (max-width: 750px) {
+  .arena-featured {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .arena-featured {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .runner-world *,
+  .arena-dragon,
+  .pet-stage svg {
+    animation: none !important;
+  }
+}

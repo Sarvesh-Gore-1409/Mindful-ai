@@ -27,16 +27,16 @@ Students and knowledge workers frequently experience fragmented attention due to
 | 1 | Landing Page | Planned |
 | 2 | Authentication & User Onboarding | Planned |
 | 3 | User Dashboard | Planned |
-| 4 | Browser Activity Monitoring (Chrome MV3) | Planned |
+| 4 | Browser Activity Monitoring (Chrome MV3) | Implemented (Step 10 + Step 11 integration) |
 | 5 | Adaptive Digital Detox | Planned |
 | 6 | Gamification | Planned |
 | 7 | AI Career Guidance | Planned |
 | 8 | Personalized Learning Roadmaps | Planned |
 | 9 | AI Chatbot | Planned |
 | 10 | Focus Timer & Productivity Management | Planned |
-| 11 | Analytics & Reports | Planned |
+| 11 | Analytics & Reports | Implemented (measured browser reporting plus separate manual entries) |
 | 12 | Admin Dashboard | Planned |
-| 13 | Privacy & Consent Management | Planned |
+| 13 | Privacy & Consent Management | Implemented (extension consent, pause, exclusions and deletion) |
 
 ---
 
@@ -57,8 +57,8 @@ MindfulStep AI uses a **monorepo** containing four primary runtime components:
 
 1. **React Frontend (`frontend/`)** — Communicates exclusively with the Spring Boot backend via REST APIs.
 2. **Spring Boot Modular Monolith (`backend/`)** — Owns authentication, authorization, business logic, MySQL persistence, and orchestrates calls to the AI service.
-3. **Python FastAPI AI/ML Service (`ai-service/`)** — Handles Scikit-learn preprocessing/training/inference and server-side Gemini API calls.
-4. **Chrome Manifest V3 Extension (`browser-extension/`)** — Collects consent-gated, domain-level active-tab/idle telemetry and sends it to authorized backend endpoints.
+3. **Python FastAPI AI/ML Service (`ai-service/`)** — Provides authenticated health and metadata to Spring Boot and optional Gemini generation for Mochi. See the [Mochi setup](docs/api/mochi-gemini.md).
+4. **Chrome Manifest V3 Extension (`browser-extension/`)** — Links to a MindfulStep account, synchronizes consent-based domain activity with Spring Boot, and displays database-backed usage reports. See the [Chrome installation guide](browser-extension/README.md) and [activity API](docs/api/browser-extension.md).
 
 For full details and diagrams, see [System Architecture](docs/architecture/system-architecture.md) and [Architecture Decisions](docs/architecture/architecture-decisions.md).
 
@@ -68,10 +68,10 @@ For full details and diagrams, see [System Architecture](docs/architecture/syste
 
 ```text
 MindfulStep-AI/
-├── frontend/             # React + TypeScript + Vite + Tailwind + shadcn/ui (to be scaffolded)
+├── frontend/             # React + TypeScript + Vite + Tailwind + shadcn/ui prototype
 ├── backend/              # Java Spring Boot modular monolith (to be scaffolded)
-├── ai-service/           # Python FastAPI + Scikit-learn + Gemini service (to be scaffolded)
-├── browser-extension/    # Chrome Manifest V3 extension (to be scaffolded)
+├── ai-service/           # Python FastAPI service
+├── browser-extension/    # Chrome Manifest V3 extension
 ├── database/             # Administrative SQL scripts, seed data, and DB docs
 │   ├── migrations/
 │   └── seed/
@@ -102,6 +102,8 @@ MindfulStep-AI/
 | React Frontend (Vite) | `5173` |
 | Spring Boot Backend | `8080` |
 | Python FastAPI AI Service | `8000` |
+
+The local diagnostics call FastAPI through Spring Boot. Configure both servers with the same `AI_SERVICE_API_KEY` and keep it out of the React environment. See the [AI integration guide](docs/api/ai-service-integration.md).
 | MySQL Server | `3306` |
 
 ---
@@ -139,9 +141,42 @@ MindfulStep-AI/
 
 ---
 
+## Backend Overview (`backend/`)
+
+* **Framework:** Spring Boot `4.1.3` (Java 17 bytecode target, Maven Wrapper `3.10.2`)
+* **Port:** `8080`
+* **Profiles:** `dev` connects to MySQL and enables account registration and sign-in. `bootstrap` starts without MySQL and supports the demo.
+* **Health Endpoints:**
+  * `GET http://localhost:8080/api/v1/health`
+  * `GET http://localhost:8080/actuator/health`
+* **Startup command after configuring the MySQL environment variables:**
+  ```powershell
+  cd "D:\Mindful AI\MindfulStep-AI\backend"
+  .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+  ```
+  Use the `bootstrap` profile for demo mode. See the [backend setup](backend/README.md) for the required environment variables.
+* **Documentation:** [backend/README.md](backend/README.md) | [docs/architecture/backend-architecture.md](docs/architecture/backend-architecture.md)
+
+---
+
+## Frontend Overview (`frontend/`)
+
+* **Framework:** React `19.3.x`, TypeScript `5.9.x` (strict), Vite `8.4.x`
+* **Port:** `5173` (`npm run preview` on `4173`)
+* **Startup Command:**
+  ```powershell
+  cd "D:\Mindful AI\MindfulStep-AI\frontend"
+  npm.cmd run dev
+  ```
+  Open [http://localhost:5173](http://localhost:5173). For real accounts, run the backend with the `dev` profile. The frontend defaults to `http://localhost:8080/api/v1` in development.
+* **Documentation:** [frontend/README.md](frontend/README.md) | [docs/architecture/frontend-architecture.md](docs/architecture/frontend-architecture.md)
+
+---
+
 ## Current Development Status
 
-* **Phase 1, Step 1 (Environment Setup & Verification):** Audited and ready (deferred items prompted as needed).
-* **Phase 1, Step 2 (Monorepo Architecture & Git Initialization):** Structure, configs, and docs created; `git init` completed (`main` branch, pending Git identity & initial commit approval).
-* **Phase 1, Step 3 (MySQL Database Setup & Configuration):** Database scripts, `.env.example`, `.gitignore` updates, and DB docs created; pending interactive `root` execution of `init.sql`, `create-users.local.sql`, and `verify.sql`.
-* **Application Code / DB Schemas / AI Models:** Not yet implemented.
+* **Phase 1, Steps 1–5:** Completed. MySQL, Flyway `V1`, and the Spring Boot `dev` profile were verified in Step 5.
+* **Phase 1, Step 6:** The frontend foundation is committed as `aa91c0d`. Its TypeScript, lint, format, 22 tests, build, and local servers were verified.
+* **Phase 1, Step 7:** The interactive frontend prototype includes cohort-based onboarding, wellness tools, scripted interventions, rewards, career roadmaps, and sample analytics. See the [design system](docs/architecture/design-system.md) and [Step 7 verification](docs/testing/design-system-verification.md).
+* **Phase 1, Step 8:** Spring Boot exposes liveness and development readiness. React shows API connectivity in Dashboard Settings, with opt-in development diagnostics. See the [local startup and architecture guide](docs/architecture/frontend-backend-integration.md) and [verification checklist](docs/testing/integration-verification.md).
+* **Deferred:** Authentication, browser monitoring, and external AI.

@@ -1,0 +1,214 @@
+:root:has(.peach-workspace) {
+  --background: #fff9f0;
+  --card: #fffdfa;
+  --surface: #f8f0e5;
+  --inset: #fce1d5;
+  --foreground: #30251f;
+  --secondary-text: #69483d;
+  --muted-text: #69483d;
+  --primary: #943f29;
+  --primary-foreground: #ffffff;
+  --secondary-accent: #835333;
+  --border: #ead9ca;
+  --control-border: #967461;
+  --reward: #546034;
+  --warning: #843810;
+  --destructive: #a03125;
+  color-scheme: light;
+}
+.peach-workspace .site-header {
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+}
+.peach-workspace :is(.page-container, .dashboard-body, .dashboard-grid, .panel) {
+  min-width: 0;
+}
+.peach-workspace .main {
+  background: var(--cream);
+}
+.peach-workspace .brand-link,
+.peach-workspace .sidebar-list a {
+  color: var(--ink);
+}
+.peach-workspace .sidebar-list svg {
+  color: var(--ink-action);
+}
+.peach-workspace .sidebar-list a.active {
+  color: var(--ink-action);
+  background: var(--blush);
+}
+.peach-workspace .dashboard-sidebar {
+  background: var(--oat);
+}
+.peach-workspace .hero-section.glass,
+.peach-workspace .focus-panel.glass {
+  background: var(--paper);
+}
+.peach-workspace .dashboard-hero {
+  background: var(--blush);
+}
+.peach-workspace .card-grid article h3 {
+  font-size: 1.18rem;
+}
+.peach-workspace .workspace-session {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.78rem;
+  color: var(--secondary-ink);
+  margin-bottom: 1rem;
+}
+.peach-workspace .workspace-title h1 {
+  font-size: clamp(2.2rem, 4vw, 4.1rem);
+}
+.peach-workspace .workspace-title {
+  display: grid;
+  gap: 0.55rem;
+}
+.peach-workspace .workspace-mentor {
+  width: min(13rem, 31vw);
+  flex: none;
+}
+.peach-workspace .workspace-mentor .landing-portrait {
+  aspect-ratio: 1;
+}
+.workspace-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.workspace-form {
+  display: grid;
+  gap: 0.8rem;
+}
+.workspace-group {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.workspace-table {
+  overflow: auto;
+}
+.workspace-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.workspace-table th,
+.workspace-table td {
+  text-align: left;
+  padding: 0.48rem 0.55rem;
+  border-bottom: 1px solid var(--edge);
+  vertical-align: middle;
+}
+.workspace-table :is(input, select) {
+  min-width: 6.2rem;
+  width: 100%;
+}
+.workspace-muted {
+  font-size: 0.84rem;
+}
+.workspace-feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.auth-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block: 1rem;
+  font-size: 0.78rem;
+}
+.auth-stepper li {
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  padding: 0.32rem 0.65rem;
+  border-radius: 2rem;
+}
+.auth-stepper li[aria-current] {
+  background: var(--blush);
+  color: var(--ink-action);
+  font-weight: 760;
+}
+.question-companion-art {
+  max-width: 15rem;
+  width: 100%;
+}
+.workspace-game-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.55rem;
+}
+.workspace-game-option {
+  min-height: 4.2rem;
+  justify-content: flex-start;
+  text-align: left;
+}
+.workspace-memory {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.55rem;
+}
+.workspace-memory button {
+  min-height: 5rem;
+}
+.workspace-speech {
+  background: var(--blush);
+  border-radius: 1.25rem 1.25rem 1.25rem 0.4rem;
+  padding: 1rem;
+}
+@media (max-width: 650px) {
+  .peach-workspace .workspace-mentor {
+    width: min(9rem, 34vw);
+  }
+  .peach-workspace .dashboard-hero {
+    align-items: flex-start;
+  }
+  .workspace-memory {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.peach-workspace .workspace-companion {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
+}
+.workspace-game-choice {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.38rem;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.workspace-game-choice:hover,
+.workspace-game-choice[aria-pressed='true'] {
+  background: var(--blush);
+  border-color: var(--ink-action);
+}
+.workspace-game-choice small {
+  color: var(--ink-action);
+}
+.workspace-game-finish {
+  animation: workspace-celebrate 0.4s ease-out both;
+}
+.workspace-agenda {
+  display: grid;
+  padding-left: 1rem;
+  gap: 0.35rem;
+}
+.workspace-agenda time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+@keyframes workspace-celebrate {
+  from {
+    opacity: 0.5;
+    transform: translateY(0.6rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-game-finish {
+    animation: none;
+  }
+}

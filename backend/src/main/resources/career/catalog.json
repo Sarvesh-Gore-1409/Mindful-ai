@@ -1,0 +1,729 @@
+[
+  {
+    "id": "software",
+    "title": "Software development",
+    "area": "technology",
+    "subjects": [
+      "computing",
+      "mathematics"
+    ],
+    "skills": [
+      "Programming",
+      "Web development",
+      "Testing"
+    ],
+    "degrees": [
+      "Computer Science",
+      "Software Engineering"
+    ],
+    "concepts": [
+      {
+        "id": "software-programming",
+        "title": "Programming fundamentals",
+        "level": "Beginner",
+        "preparation": "No prior programming required.",
+        "exercise": "Write a study-log program that totals three daily sessions.",
+        "assessment": {
+          "question": "Why would you put the calculation in a function?",
+          "answer": "A function separates reusable logic from input and output."
+        },
+        "resources": [
+          {
+            "provider": "MIT OpenCourseWare",
+            "title": "Introduction to Computer Science and Programming in Python",
+            "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+            "method": "video"
+          }
+        ],
+        "milestone": "A working study log with sample data.",
+        "baseMinutes": 45,
+        "prerequisiteIds": []
+      },
+      {
+        "id": "software-web",
+        "title": "Web interfaces",
+        "level": "Intermediate",
+        "preparation": "A function and basic control flow.",
+        "exercise": "Build a responsive page for the study log, with labels and keyboard navigation.",
+        "assessment": {
+          "question": "How do you verify the page works with keyboard input?",
+          "answer": "Tab through every interactive control and check focus visibility and order."
+        },
+        "resources": [
+          {
+            "provider": "freeCodeCamp",
+            "title": "Responsive Web Design",
+            "url": "https://www.freecodecamp.org/learn/responsive-web-design-v9/",
+            "method": "practice"
+          }
+        ],
+        "milestone": "A responsive study dashboard.",
+        "baseMinutes": 90,
+        "prerequisiteIds": [
+          "software-programming"
+        ]
+      },
+      {
+        "id": "software-testing",
+        "title": "Application design and testing",
+        "level": "Advanced",
+        "preparation": "A usable interface and a small program.",
+        "exercise": "Persist the study log, and test empty inputs, invalid data, and duplicate entries.",
+        "assessment": {
+          "question": "Which tests protect the saved totals?",
+          "answer": "Test successful writes and invalid or repeated submissions without changing the total."
+        },
+        "resources": [
+          {
+            "provider": "Harvard CS50",
+            "title": "CS50x: Introduction to Computer Science",
+            "url": "https://cs50.harvard.edu/x/",
+            "method": "video"
+          }
+        ],
+        "milestone": "A tested study tracker with a short README.",
+        "baseMinutes": 150,
+        "prerequisiteIds": [
+          "software-web"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data",
+    "title": "Data analytics",
+    "area": "analysis",
+    "subjects": [
+      "mathematics",
+      "computing",
+      "science"
+    ],
+    "skills": [
+      "Spreadsheets",
+      "Statistics",
+      "Communication"
+    ],
+    "degrees": [
+      "Statistics",
+      "Data Science"
+    ],
+    "concepts": [
+      {
+        "id": "data-cleaning",
+        "title": "Data cleaning",
+        "level": "Beginner",
+        "preparation": "Basic arithmetic.",
+        "exercise": "Clean a small public dataset and record how you handled missing values.",
+        "assessment": {
+          "question": "Why keep an unchanged copy of the data?",
+          "answer": "It preserves provenance and lets you reproduce or revise cleaning decisions."
+        },
+        "resources": [
+          {
+            "provider": "MIT OpenCourseWare",
+            "title": "Introduction to Computer Science and Programming in Python",
+            "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+            "method": "video"
+          }
+        ],
+        "milestone": "A reproducible cleaned dataset.",
+        "baseMinutes": 45,
+        "prerequisiteIds": []
+      },
+      {
+        "id": "data-statistics",
+        "title": "Descriptive statistics",
+        "level": "Intermediate",
+        "preparation": "A cleaned dataset.",
+        "exercise": "Compare the mean and median for two groups and explain any difference.",
+        "assessment": {
+          "question": "Which measure is more resistant to extreme values?",
+          "answer": "The median is less affected by extreme values."
+        },
+        "resources": [
+          {
+            "provider": "MIT OpenCourseWare",
+            "title": "Introduction to Probability and Statistics",
+            "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+            "method": "practice"
+          }
+        ],
+        "milestone": "A short analysis with two supported observations.",
+        "baseMinutes": 90,
+        "prerequisiteIds": [
+          "data-cleaning"
+        ]
+      },
+      {
+        "id": "data-storytelling",
+        "title": "Data storytelling",
+        "level": "Advanced",
+        "preparation": "Descriptive statistics and a clear question.",
+        "exercise": "Build a chart and write a one-page brief with limitations and an actionable observation.",
+        "assessment": {
+          "question": "What could make a correct chart misleading?",
+          "answer": "A distorted scale, poorly chosen comparison groups, or missing context."
+        },
+        "resources": [
+          {
+            "provider": "MIT OpenCourseWare",
+            "title": "Introduction to Probability and Statistics",
+            "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+            "method": "practice"
+          }
+        ],
+        "milestone": "A portfolio-ready analysis brief.",
+        "baseMinutes": 150,
+        "prerequisiteIds": [
+          "data-statistics"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "design",
+    "title": "UX and interface design",
+    "area": "creative",
+    "subjects": [
+      "arts",
+      "social-studies",
+      "computing"
+    ],
+    "skills": [
+      "Design",
+      "Communication",
+      "Web development"
+    ],
+    "degrees": [
+      "Interaction Design",
+      "Visual Communication"
+    ],
+    "concepts": [
+      {
+        "id": "design-research",
+        "title": "User research",
+        "level": "Beginner",
+        "preparation": "A familiar everyday task.",
+        "exercise": "Interview a willing participant about a common planning task and summarize one constraint.",
+        "assessment": {
+          "question": "What makes an interview question leading?",
+          "answer": "It suggests a preferred answer rather than inviting an independent response."
+        },
+        "resources": [
+          {
+            "provider": "W3C WAI",
+            "title": "Accessibility Fundamentals",
+            "url": "https://www.w3.org/WAI/fundamentals/",
+            "method": "reading"
+          }
+        ],
+        "milestone": "A short user-needs brief.",
+        "baseMinutes": 45,
+        "prerequisiteIds": []
+      },
+      {
+        "id": "design-prototyping",
+        "title": "Accessible prototyping",
+        "level": "Intermediate",
+        "preparation": "A user need and a simple flow.",
+        "exercise": "Sketch a three-screen flow and annotate labels, reading order, and keyboard focus.",
+        "assessment": {
+          "question": "What should happen to focus when a dialog opens?",
+          "answer": "Focus should move inside the dialog and return to the trigger when it closes."
+        },
+        "resources": [
+          {
+            "provider": "W3C WAI",
+            "title": "Accessibility Fundamentals",
+            "url": "https://www.w3.org/WAI/fundamentals/",
+            "method": "reading"
+          }
+        ],
+        "milestone": "An annotated low-fidelity prototype.",
+        "baseMinutes": 90,
+        "prerequisiteIds": [
+          "design-research"
+        ]
+      },
+      {
+        "id": "design-evaluation",
+        "title": "Usability evaluation",
+        "level": "Advanced",
+        "preparation": "A testable prototype.",
+        "exercise": "Run a short task-based review and revise the most common friction point.",
+        "assessment": {
+          "question": "How do you separate an observation from an assumption?",
+          "answer": "Record what the participant did before drawing an interpretation."
+        },
+        "resources": [
+          {
+            "provider": "freeCodeCamp",
+            "title": "Responsive Web Design",
+            "url": "https://www.freecodecamp.org/learn/responsive-web-design-v9/",
+            "method": "practice"
+          }
+        ],
+        "milestone": "An accessibility-informed design case study.",
+        "baseMinutes": 150,
+        "prerequisiteIds": [
+          "design-prototyping"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "games",
+    "title": "Game development",
+    "area": "creative",
+    "subjects": [
+      "computing",
+      "mathematics",
+      "arts"
+    ],
+    "skills": [
+      "Programming",
+      "Design",
+      "Testing"
+    ],
+    "degrees": [
+      "Computer Science",
+      "Game Design"
+    ],
+    "concepts": [
+      {
+        "id": "games-logic",
+        "title": "Game logic",
+        "level": "Beginner",
+        "preparation": "No engine experience required.",
+        "exercise": "Prototype a score and win condition with simple variables and events.",
+        "assessment": {
+          "question": "What should be reset when a player restarts?",
+          "answer": "Reset game state, score, and timers to their initial values."
+        },
+        "resources": [
+          {
+            "provider": "Harvard CS50",
+            "title": "CS50x: Introduction to Computer Science",
+            "url": "https://cs50.harvard.edu/x/",
+            "method": "video"
+          }
+        ],
+        "milestone": "A small playable logic prototype.",
+        "baseMinutes": 45,
+        "prerequisiteIds": []
+      },
+      {
+        "id": "games-movement",
+        "title": "Movement and collisions",
+        "level": "Intermediate",
+        "preparation": "Basic programming and a game loop.",
+        "exercise": "Use Godot to add movement and one collision response in a single screen.",
+        "assessment": {
+          "question": "Why separate input from collision handling?",
+          "answer": "Each part can be adjusted and tested independently."
+        },
+        "resources": [
+          {
+            "provider": "Godot Engine",
+            "title": "Your first 2D game",
+            "url": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html",
+            "method": "practice"
+          }
+        ],
+        "milestone": "A one-screen 2D prototype.",
+        "baseMinutes": 90,
+        "prerequisiteIds": [
+          "games-logic"
+        ]
+      },
+      {
+        "id": "games-playtesting",
+        "title": "Playtesting and polish",
+        "level": "Advanced",
+        "preparation": "A playable prototype.",
+        "exercise": "Observe a willing tester and fix one difficulty or onboarding issue.",
+        "assessment": {
+          "question": "Which observation should drive a change?",
+          "answer": "Choose a repeated or impactful problem and verify the change with another playtest."
+        },
+        "resources": [
+          {
+            "provider": "Godot Engine",
+            "title": "Your first 2D game",
+            "url": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html",
+            "method": "practice"
+          }
+        ],
+        "milestone": "A published or recorded short game demo.",
+        "baseMinutes": 150,
+        "prerequisiteIds": [
+          "games-movement"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "projects",
+    "title": "Project coordination",
+    "area": "people",
+    "subjects": [
+      "business",
+      "social-studies",
+      "languages"
+    ],
+    "skills": [
+      "Planning",
+      "Communication",
+      "Spreadsheets"
+    ],
+    "degrees": [
+      "Business Administration",
+      "Management"
+    ],
+    "concepts": [
+      {
+        "id": "projects-scope",
+        "title": "Project scope",
+        "level": "Beginner",
+        "preparation": "A real or fictional project idea.",
+        "exercise": "Write a one-page brief with a deliverable, owner, and acceptance criteria.",
+        "assessment": {
+          "question": "What makes an acceptance criterion useful?",
+          "answer": "It describes evidence that the deliverable satisfies a specific need."
+        },
+        "resources": [
+          {
+            "provider": "NPTEL / SWAYAM",
+            "title": "Principles of Management (course preview)",
+            "url": "https://onlinecourses.nptel.ac.in/noc21_mg30/preview",
+            "method": "video"
+          }
+        ],
+        "milestone": "A one-page project charter.",
+        "baseMinutes": 45,
+        "prerequisiteIds": []
+      },
+      {
+        "id": "projects-risks",
+        "title": "Planning and risk tracking",
+        "level": "Intermediate",
+        "preparation": "A project scope and deliverables.",
+        "exercise": "Build a milestone board and note the likelihood, impact, and owner of three risks.",
+        "assessment": {
+          "question": "How is a risk different from an issue?",
+          "answer": "A risk might happen; an issue is already affecting the project."
+        },
+        "resources": [
+          {
+            "provider": "NPTEL / SWAYAM",
+            "title": "Principles of Management (course preview)",
+            "url": "https://onlinecourses.nptel.ac.in/noc21_mg30/preview",
+            "method": "video"
+          }
+        ],
+        "milestone": "A milestone board and risk register.",
+        "baseMinutes": 90,
+        "prerequisiteIds": [
+          "projects-scope"
+        ]
+      },
+      {
+        "id": "projects-delivery",
+        "title": "Delivery and retrospective",
+        "level": "Advanced",
+        "preparation": "Milestones and named owners.",
+        "exercise": "Run a hypothetical handoff and record what to keep, change, and test next time.",
+        "assessment": {
+          "question": "How can a retrospective item become actionable?",
+          "answer": "Assign an owner, a testable change, and a review date."
+        },
+        "resources": [
+          {
+            "provider": "NPTEL",
+            "title": "Foundation of Digital Business",
+            "url": "https://nptel.ac.in/courses/110105148",
+            "method": "video"
+          }
+        ],
+        "milestone": "A complete handoff pack and retrospective.",
+        "baseMinutes": 150,
+        "prerequisiteIds": [
+          "projects-risks"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "marketing",
+    "title": "Digital marketing",
+    "area": "business",
+    "subjects": [
+      "business",
+      "languages",
+      "arts"
+    ],
+    "skills": [
+      "Writing",
+      "Statistics",
+      "Communication"
+    ],
+    "degrees": [
+      "Marketing",
+      "Business Administration"
+    ],
+    "concepts": [
+      {
+        "id": "marketing-audience",
+        "title": "Audience and messaging",
+        "level": "Beginner",
+        "preparation": "A real or fictional product.",
+        "exercise": "Draft two messages for different audiences and explain what each values.",
+        "assessment": {
+          "question": "How do you tell a customer segment from a channel?",
+          "answer": "A segment is a group of people; a channel is how you reach them."
+        },
+        "resources": [
+          {
+            "provider": "NPTEL",
+            "title": "Foundation of Digital Business",
+            "url": "https://nptel.ac.in/courses/110105148",
+            "method": "video"
+          }
+        ],
+        "milestone": "An audience and messaging brief.",
+        "baseMinutes": 45,
+        "prerequisiteIds": []
+      },
+      {
+        "id": "marketing-search",
+        "title": "Discoverability and measurement",
+        "level": "Intermediate",
+        "preparation": "A clear audience and measurable objective.",
+        "exercise": "Draft an informative page title, description, and one measurement plan.",
+        "assessment": {
+          "question": "What makes a useful SEO title?",
+          "answer": "A concise, accurate description aligned with the page and reader intent."
+        },
+        "resources": [
+          {
+            "provider": "Google Search Central",
+            "title": "SEO Starter Guide",
+            "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+            "method": "reading"
+          }
+        ],
+        "milestone": "A search-friendly content brief.",
+        "baseMinutes": 90,
+        "prerequisiteIds": [
+          "marketing-audience"
+        ]
+      },
+      {
+        "id": "marketing-campaign",
+        "title": "Campaign evaluation",
+        "level": "Advanced",
+        "preparation": "A content brief and a measurable goal.",
+        "exercise": "Compare two fictional campaigns on conversion rate and explain confounding factors.",
+        "assessment": {
+          "question": "Why can a higher conversion rate be misleading?",
+          "answer": "Small samples or differences in audiences can drive an apparent advantage."
+        },
+        "resources": [
+          {
+            "provider": "MIT OpenCourseWare",
+            "title": "Introduction to Probability and Statistics",
+            "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+            "method": "practice"
+          }
+        ],
+        "milestone": "A sample campaign report with limitations.",
+        "baseMinutes": 150,
+        "prerequisiteIds": [
+          "marketing-search"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cyber",
+    "title": "Cybersecurity foundations",
+    "area": "technology",
+    "subjects": [
+      "computing",
+      "science",
+      "mathematics"
+    ],
+    "skills": [
+      "Networking",
+      "Testing",
+      "Communication"
+    ],
+    "degrees": [
+      "Information Technology",
+      "Cybersecurity"
+    ],
+    "concepts": [
+      {
+        "id": "cyber-hygiene",
+        "title": "Account security basics",
+        "level": "Beginner",
+        "preparation": "Basic familiarity with personal devices.",
+        "exercise": "Write a checklist for password managers, updates, and multi-factor authentication.",
+        "assessment": {
+          "question": "How does multi-factor authentication reduce account risk?",
+          "answer": "A stolen password alone is insufficient when another factor is required."
+        },
+        "resources": [
+          {
+            "provider": "CISA",
+            "title": "Secure Our World: Four ways to stay safe online",
+            "url": "https://www.cisa.gov/sites/default/files/2024-09/Secure-Our-World-4-Easy-Ways-Stay-Safe-Online-Tip-Sheet.pdf",
+            "method": "reading"
+          }
+        ],
+        "milestone": "A simple personal security checklist.",
+        "baseMinutes": 45,
+        "prerequisiteIds": []
+      },
+      {
+        "id": "cyber-assets",
+        "title": "Asset and access review",
+        "level": "Intermediate",
+        "preparation": "Basic account security.",
+        "exercise": "Create a fictional asset inventory and match job roles to the access they need.",
+        "assessment": {
+          "question": "What does least privilege mean?",
+          "answer": "Give people or systems only the access needed for their work."
+        },
+        "resources": [
+          {
+            "provider": "CISA",
+            "title": "Secure Our World: Four ways to stay safe online",
+            "url": "https://www.cisa.gov/sites/default/files/2024-09/Secure-Our-World-4-Easy-Ways-Stay-Safe-Online-Tip-Sheet.pdf",
+            "method": "reading"
+          }
+        ],
+        "milestone": "A role-to-access matrix.",
+        "baseMinutes": 90,
+        "prerequisiteIds": [
+          "cyber-hygiene"
+        ]
+      },
+      {
+        "id": "cyber-response",
+        "title": "Incident-response planning",
+        "level": "Advanced",
+        "preparation": "A fictional inventory and access model.",
+        "exercise": "Write a tabletop checklist for responding to a suspicious email report.",
+        "assessment": {
+          "question": "What should a first report capture?",
+          "answer": "Capture the time, affected accounts, and observations without spreading the message."
+        },
+        "resources": [
+          {
+            "provider": "CISA",
+            "title": "Secure Our World: Four ways to stay safe online",
+            "url": "https://www.cisa.gov/sites/default/files/2024-09/Secure-Our-World-4-Easy-Ways-Stay-Safe-Online-Tip-Sheet.pdf",
+            "method": "reading"
+          }
+        ],
+        "milestone": "A defensive tabletop exercise and lessons learned.",
+        "baseMinutes": 150,
+        "prerequisiteIds": [
+          "cyber-assets"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "animation",
+    "title": "3D animation",
+    "area": "creative",
+    "subjects": [
+      "arts",
+      "mathematics",
+      "computing"
+    ],
+    "skills": [
+      "Design",
+      "Storyboarding",
+      "Animation"
+    ],
+    "degrees": [
+      "Animation",
+      "Digital Media"
+    ],
+    "concepts": [
+      {
+        "id": "animation-timing",
+        "title": "Timing and keyframes",
+        "level": "Beginner",
+        "preparation": "No previous 3D work required.",
+        "exercise": "Animate a simple bouncing ball using four poses.",
+        "assessment": {
+          "question": "How does spacing affect perceived speed?",
+          "answer": "Wider changes in position between frames give the impression of faster movement."
+        },
+        "resources": [
+          {
+            "provider": "Blender Foundation",
+            "title": "Blender Manual: Animation and Rigging",
+            "url": "https://docs.blender.org/manual/en/latest/animation/",
+            "method": "reading"
+          }
+        ],
+        "milestone": "A short timing exercise.",
+        "baseMinutes": 45,
+        "prerequisiteIds": []
+      },
+      {
+        "id": "animation-story",
+        "title": "Storyboarding and blocking",
+        "level": "Intermediate",
+        "preparation": "Basic keyframes and timing.",
+        "exercise": "Storyboard a short scene, then block three key poses.",
+        "assessment": {
+          "question": "Why block poses before polishing curves?",
+          "answer": "It tests storytelling, composition, and timing before investing in detail."
+        },
+        "resources": [
+          {
+            "provider": "Blender Foundation",
+            "title": "Blender Manual: Animation and Rigging",
+            "url": "https://docs.blender.org/manual/en/latest/animation/",
+            "method": "reading"
+          }
+        ],
+        "milestone": "A storyboard and blocking pass.",
+        "baseMinutes": 90,
+        "prerequisiteIds": [
+          "animation-timing"
+        ]
+      },
+      {
+        "id": "animation-polish",
+        "title": "Polish and presentation",
+        "level": "Advanced",
+        "preparation": "A blocked scene.",
+        "exercise": "Polish timing and arcs, then export a concise shot breakdown.",
+        "assessment": {
+          "question": "Which changes make motion easier to read?",
+          "answer": "Clear silhouettes, consistent arcs, and intentional holds draw attention to key actions."
+        },
+        "resources": [
+          {
+            "provider": "Blender Foundation",
+            "title": "Blender Manual: Animation and Rigging",
+            "url": "https://docs.blender.org/manual/en/latest/animation/",
+            "method": "reading"
+          }
+        ],
+        "milestone": "A finished shot with a process breakdown.",
+        "baseMinutes": 150,
+        "prerequisiteIds": [
+          "animation-story"
+        ]
+      }
+    ]
+  }
+]

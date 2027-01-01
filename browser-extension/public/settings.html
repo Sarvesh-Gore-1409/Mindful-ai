@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindfulStep AI privacy settings</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="module" src="ui.js"></script>
+</head>
+<body data-mode="settings">
+  <header class="brand">
+    <div class="mochi" role="img" aria-label="Mochi mascot"><span></span><b></b></div>
+    <div><h1>MindfulStep AI</h1><p data-connection>Checking account…</p></div>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Account connection</h2>
+      <button id="start-link" type="button">Connect account</button>
+      <form id="finish-link" hidden>
+        <label>One-time pairing code <input id="pair-code" autocomplete="off" spellcheck="false" maxlength="43" required /></label>
+        <button type="submit">Link this browser</button>
+      </form>
+      <button id="disconnect" type="button" class="secondary" hidden>Disconnect account</button>
+    </section>
+    <section class="card">
+      <h2>Monitoring consent</h2>
+      <p>MindfulStep stores website domains, categories and active time in this Chrome profile. Inactive tabs, idle time, incognito windows and excluded websites stay out of your activity.</p>
+      <p>When monitoring is on, measured activity syncs to your MindfulStep account.</p>
+      <button id="consent" type="button" disabled>Enable monitoring</button>
+      <button id="pause" class="secondary" type="button" disabled>Resume tracking</button>
+      <button id="clear" class="secondary" type="button">Clear local activity</button>
+      <p id="pending"></p>
+    </section>
+    <section class="card">
+      <h2>Detox reminders</h2>
+      <p>Choose whether Mochi can send reminders for your approved detox plan and study schedule.</p>
+      <button id="reminders" type="button" disabled>Enable detox reminders</button>
+    </section>
+    <section class="card">
+      <h2>Website exclusions</h2>
+      <form id="exclusions-form">
+        <label>One domain per line, including its subdomains <textarea id="exclusions" maxlength="2500" rows="4" placeholder="example.com"></textarea></label>
+        <button type="submit">Save exclusions</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Website categories</h2>
+      <form id="category-form">
+        <label>Domain <input id="domain" maxlength="120" placeholder="example.com" required /></label>
+        <label>Category <select id="category"><option value="">Use default category</option></select></label>
+        <button type="submit">Save category</button>
+      </form>
+      <ul id="category-list"></ul>
+    </section>
+    <button id="dashboard" class="secondary" type="button">Open dashboard</button>
+    <p id="notice" role="status"></p>
+  </main>
+</body>
+</html>

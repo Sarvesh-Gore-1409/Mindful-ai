@@ -1,0 +1,6 @@
+ALTER TABLE timetable_activity
+    ADD COLUMN concept_id VARCHAR(64) DEFAULT NULL,
+    ADD COLUMN concept_title VARCHAR(120) DEFAULT NULL,
+    ADD COLUMN resource_title VARCHAR(160) DEFAULT NULL,
+    ADD COLUMN resource_url VARCHAR(300) DEFAULT NULL,
+    ADD COLUMN resource_provider VARCHAR(80) DEFAULT NULL;

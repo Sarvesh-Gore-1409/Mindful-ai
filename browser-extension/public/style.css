@@ -1,0 +1,33 @@
+:root { color-scheme: light; font: 15px/1.45 system-ui, sans-serif; color: #39251d; background: #fff8ef; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+body[data-mode="popup"] { width: 360px; }
+body[data-mode="settings"] { max-width: 690px; margin: auto; }
+.brand { display: flex; gap: 12px; align-items: center; padding: 16px 20px; background: #ffead7; border-radius: 0 0 20px 20px; }
+h1, h2, p, dl { margin: 0; }
+h1 { font-size: 21px; letter-spacing: -.04em; }
+h2 { font-size: 17px; }
+.brand p { color: #754633; font-size: 13px; }
+main { padding: 16px; display: grid; gap: 12px; }
+.card { border: 1px solid #f4d9c5; border-radius: 17px; background: #fffdf9; display: grid; gap: 10px; padding: 14px; }
+.totals { display: grid; gap: 8px; }
+.totals div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+dd { margin: 0; font-weight: 750; }
+button { padding: 9px 13px; border-radius: 12px; border: 1px solid #a64c30; background: #a64c30; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+.secondary { background: #fff4e8; color: #673826; border-color: #e2ae91; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+form { display: grid; gap: 9px; }
+label { display: grid; gap: 4px; font-weight: 650; }
+input, select, textarea { width: 100%; border: 1px solid #c49579; border-radius: 9px; padding: 8px; font: inherit; color: inherit; background: #fffaf3; }
+:focus-visible { outline: 2px solid #734735; outline-offset: 2px; }
+[hidden] { display: none !important; }
+#notice { color: #733c2a; }
+ul { margin: 0; }
+.mochi { width: 48px; height: 45px; position: relative; flex: none; background: #ffe0be; border: 2px solid #9b6046; border-radius: 19px; margin-top: 4px; }
+.mochi::before { content: ""; position: absolute; width: 4px; height: 9px; background: #9b6046; top: -9px; left: 20px; border-radius: 8px; }
+.mochi span { position: absolute; inset: 7px 4px 10px; background: #52302d; border-radius: 11px; }
+.mochi span::before, .mochi span::after { content: ""; position: absolute; width: 6px; height: 4px; border-radius: 50%; border-top: 2px solid #ffe2bd; top: 6px; }
+.mochi span::before { left: 6px; }
+.mochi span::after { right: 6px; }
+.mochi b { width: 7px; height: 4px; background: #ffb897; border-radius: 0 0 5px 5px; position: absolute; top: 22px; left: 18px; }

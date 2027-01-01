@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindfulStep AI browser activity</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="module" src="ui.js"></script>
+</head>
+<body data-mode="popup">
+  <header class="brand">
+    <div class="mochi" role="img" aria-label="Mochi mascot"><span></span><b></b></div>
+    <div><h1>MindfulStep AI</h1><p data-connection>Checking account…</p></div>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Today</h2>
+      <dl class="totals">
+        <div><dt>Tracked browsing</dt><dd id="tracked">0 min</dd></div>
+        <div><dt>Productive &amp; learning</dt><dd id="productive">0 min</dd></div>
+        <div><dt>Recreational</dt><dd id="recreational">0 min</dd></div>
+      </dl>
+      <p id="current-category">Monitoring is off.</p>
+      <button id="pause" type="button" disabled>Resume tracking</button>
+    </section>
+    <div class="actions">
+      <button id="dashboard" type="button" class="secondary">Open dashboard</button>
+      <button id="privacy" type="button" class="secondary">Privacy settings</button>
+    </div>
+    <p id="notice" role="status"></p>
+  </main>
+</body>
+</html>

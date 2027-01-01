@@ -1,0 +1,192 @@
+.next-welcome {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(10rem, 1fr);
+  align-items: center;
+  padding: clamp(1.35rem, 4vw, 3.1rem);
+  border: 1px solid var(--border, #eadacc);
+  border-radius: 1.65rem;
+  color: var(--text-primary, #30251e);
+  background: linear-gradient(130deg, var(--surface, #fffaf2) 48%, #f9dcc4);
+  overflow: hidden;
+}
+.next-welcome[data-quiet='true'] {
+  background: var(--surface, #fbf5eb);
+}
+.next-welcome-copy {
+  position: relative;
+  z-index: 1;
+  gap: 0.9rem;
+}
+.next-welcome h1 {
+  margin: 0;
+  max-width: 19ch;
+  font-size: clamp(2.15rem, 5vw, 4.25rem);
+  line-height: 0.99;
+  letter-spacing: -0.055em;
+}
+.next-welcome p {
+  margin: 0;
+  max-width: 41ch;
+}
+.genz-sidebar-learner {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 0.7rem;
+  border-top: 1px solid var(--edge);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.genz-sidebar-learner svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+}
+.genz-header-current {
+  max-width: 10rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.78rem;
+}
+.next-daily-overview {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.next-welcome-goal {
+  color: inherit;
+}
+.next-welcome-status,
+.next-welcome-voice {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.next-welcome-status {
+  font-weight: 700;
+}
+.next-welcome-voice {
+  justify-self: start;
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+.next-welcome-mochi {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  place-items: center;
+  min-width: 0;
+}
+.next-welcome-mochi svg {
+  width: min(100%, 16rem);
+  height: auto;
+}
+.next-welcome-orbit {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  max-width: 17rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, #ffefd7 75%, transparent);
+  box-shadow:
+    0 0 0 0.9rem #fff2e35c,
+    0 0 0 2rem #fff2e33d;
+}
+.next-dashboard-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+.next-dashboard-main > *,
+.next-dashboard-plan > *,
+.discovery-grid > * {
+  min-width: 0;
+}
+.next-dashboard-plan {
+  display: grid;
+  gap: 1.15rem;
+}
+.next-dashboard-plan .routine-learning .mochi-card-actions {
+  flex-wrap: wrap;
+}
+.discovery-card {
+  display: grid;
+  gap: 0.85rem;
+}
+.discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.discovery-grid h4 {
+  margin: 0;
+}
+.discovery-card button[aria-pressed='true'] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+  font-weight: 750;
+}
+.discovery-card summary {
+  cursor: pointer;
+}
+.genz-quiet-switch {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  width: max-content;
+}
+.genz-quiet-switch select {
+  min-height: 2.55rem;
+  font-size: 0.8rem;
+  max-width: 9rem;
+  background: var(--surface, #fffaf2);
+  color: inherit;
+  border-radius: 0.7rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--border, #dfc5b1);
+}
+[data-theme='dark'] .next-welcome {
+  background: linear-gradient(135deg, #2d2422, #4b3328);
+  color: #fff3e6;
+  border-color: #5c4639;
+}
+[data-theme='dark'] .next-welcome[data-quiet='true'] {
+  background: #2d2422;
+}
+[data-theme='dark'] .genz-quiet-switch select {
+  background: #2d2422;
+}
+@media (max-width: 1050px) {
+  .next-dashboard-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .next-daily-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .genz-header-current {
+    display: none;
+  }
+  .next-welcome {
+    grid-template-columns: minmax(0, 1fr) 5.8rem;
+    column-gap: 0.35rem;
+    align-items: start;
+  }
+  .next-welcome .workspace-actions {
+    flex-wrap: wrap;
+  }
+  .next-welcome-orbit {
+    box-shadow: 0 0 0 0.45rem #fff2e35c;
+  }
+  .discovery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
