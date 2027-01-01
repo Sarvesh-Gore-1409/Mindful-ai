@@ -42,7 +42,7 @@ Missing host, sender, valid reset URL, or required SMTP credentials produces a g
 | Frontend connected            | Forgot Password and Reset Password connected to the CSRF-protected APIs                                                                                |
 | Security tests                | Verified CSRF enforcement, generic responses, throttling, expiry, invalid and used token rejection, concurrent token redemption and session revocation |
 | Production build              | Frontend build and backend JAR packaging passed                                                                                                        |
-| Git commit and GitHub push    | Approved for the recovery commit and push. Git records the commit and remote status.                                                                                         |
+| Git commit and GitHub push    | Approved for the recovery commit and push. Git records the commit and remote status.                                                                   |
 
 Automated verification in the full local workspace passed 40 backend tests, 10 MySQL integration tests, and 65 frontend tests. The password-recovery-only commit was also verified separately with 33 backend and 50 frontend tests. TypeScript, ESLint and Vite production build passed. Maven Wrapper clean verification and JAR packaging ran in a separate build directory to preserve local preview databases.
 
@@ -54,4 +54,4 @@ The live browser check used the recovery preview on ports `5192` and `8090`. It 
 - Recovery controller, service, store, worker configuration, and session version filter in [`backend/src/main/java/com/mindfulstep/backend/account/`](../../backend/src/main/java/com/mindfulstep/backend/account/), with updates to the existing account controller, account store, JDBC store, and Spring Security configuration.
 - [Flyway V5 migration](../../backend/src/main/resources/db/migration/V5__add_password_recovery.sql) and recovery API and MySQL tests under [`backend/src/test/java/com/mindfulstep/backend/account/`](../../backend/src/test/java/com/mindfulstep/backend/account/).
 - [Forgot Password page](../../frontend/src/pages/auth/ForgotPasswordPage.tsx), [Reset Password page](../../frontend/src/pages/auth/ResetPasswordPage.tsx), account API and validation, login link, route registration and demo regression test in `frontend/src/`.
-- [API documentation](../api/api-foundation.md), [development progress](../development-progress.md), and backend setup documentation.
+- [API documentation](../api/api-foundation.md), [development progress](../development-progress.md), [integration inventory](../architecture/frontend-backend-status-and-backlog.md), and backend setup documentation.

@@ -67,6 +67,11 @@ java -jar target/backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=dev
 * `GET /api/v1/auth/status` reports whether MySQL account storage is available. `GET /api/v1/auth/csrf` initializes the request token for account writes.
 * `POST /api/v1/auth/register` and `POST /api/v1/auth/login` establish an authenticated session. `GET /api/v1/auth/me`, `PUT /api/v1/auth/workspace/{section}` and `POST /api/v1/auth/logout` require that session.
 * `GET /api/v1/ai/status` and `GET /api/v1/ai/info` expose FastAPI health and metadata to development diagnostics. Set the same `AI_SERVICE_API_KEY` on both servers. See the [AI integration guide](../docs/api/ai-service-integration.md).
+* `POST /api/v1/ai/chat` uses the existing account session and CSRF token to authorize live Mochi generation. See the [Mochi API and setup](../docs/api/mochi-gemini.md).
+* Authenticated career recommendations, career confirmation, roadmap generation, and concept progress use the [career guidance API](../docs/api/career-guidance.md).
+* Signed-in video recommendations, curated courses, bookmarks, and timetable attachments use the [educational resources API](../docs/api/educational-resources.md).
+* Browser extension pairing and revocation use scoped credentials. See the [extension API](../docs/api/browser-extension.md).
+* Browser activity uses the extension-scoped `POST /api/v1/activity/sync` endpoint plus authenticated daily, weekly, monthly, top-domain, category, and deletion routes. Measured browser rows remain separate from manual phone usage. See the [activity API and consent contract](../docs/api/browser-extension.md).
 * The default policy denies the remaining endpoints. See the [API foundation](../docs/api/api-foundation.md) and [local integration guide](../docs/architecture/frontend-backend-integration.md).
 
 ### Security & CORS Summary
@@ -86,3 +91,15 @@ java -jar target/backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=dev
 * **Port `8080` in use:** Check `Get-NetTCPConnection -LocalPort 8080`.
 * **Java version mismatch:** Ensure `JAVA_HOME` points to JDK 17+ (`pom.xml` compiles with `--release 17`).
 * The `bootstrap` and `test` profiles support the guest demo. Password recovery runs with a database-backed account profile and requires SMTP for email delivery. See the [password recovery setup](../docs/security/password-recovery.md). The companion uses scripted guidance, and browser tracking requires a connected consent-based extension.
+
+## First administrator
+
+New accounts start with the `USER` role. After applying the migrations, a database operator can promote an existing account using its verified numeric ID. Run this as the database operator, then sign in again and open `/admin`.
+
+```sql
+UPDATE user_account
+SET account_role = 'ADMIN', auth_version = auth_version + 1
+WHERE id = ? AND is_active = 1 AND account_role = 'USER';
+```
+
+Replace the placeholder using a bound SQL parameter. The admin page can activate and deactivate regular accounts and displays platform totals. Status changes are recorded in `admin_action_audit`.

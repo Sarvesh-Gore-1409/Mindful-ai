@@ -52,3 +52,22 @@ Chrome exercised the new account flow, draft and approval, progress persistence,
 - The Brain Playground adds Sudoku, Word Puzzles, Quick Maths, Pattern Recognition and Reaction Time. Daily challenges, play dates, streaks, XP levels and best scores use the saved account data. Digital Habits supports manually entered per-app minutes and clearly labels example browser analytics.
 - Career preferences can be edited and used to refresh recommendations. The daily and weekly planner remains editable and can show in-app reminders. Progress reports include completed activities, learning time and active days.
 - Verification uses React on port 5185, Spring Boot on 8083, and an isolated MySQL instance on 3310. The existing account API and MySQL migrations are reused. Live LLM replies, hosted speech, background reminders and an application-usage collector require separate integrations.
+
+## Interactive dashboard update
+
+| Area | Implementation |
+| --- | --- |
+| Welcome and avatar | Gen Z uses the landing-page human mentor artwork by default. The mint robot remains selectable. First sign-in opens the conversation with the account holder's greeting. The header shows the current level and a voice toggle. The companion respects reduced motion and supports local voice selection and speech rate. |
+| Conversation | Guided replies use a validated payload, restricted actions, safe inline formatting, and cards for careers, approved timetable entries, roadmap milestones, progress, and quizzes. Users can copy or regenerate replies. Proposed activities appear in chat before a separate timetable approval. |
+| Roadmap | Concepts have prerequisites, practice tasks, resource bookmarks, an assessment, and distinct progress states. Career selection requires confirmation. YouTube suggestions are searches rather than guessed video links. |
+| Games | Snakes & Ladders, Knowledge Flyer, and Cloud Jump Trivia use the curated category bank and the existing score and XP repository. The flyer offers physics-based flight and an untimed mode. Each game summarizes questions and explanations. |
+| Reports and analytics | Completed focus minutes are dated. Reports compare completed learning with manual browsing estimates and provide local PNG and PDF downloads and print. The export starts with the display name and usage totals excluded. The focus index explains the weighting of the user's own recorded goals. |
+
+### Verification and limits
+
+- Frontend TypeScript, ESLint, all 50 Vitest tests, and the production build passed. Spring Boot passed 29 tests and produced the packaged JAR.
+- Chrome verified registration, the automatic welcome panel, structured chat, saved concept milestones, all three games with persisted scores, a flying checkpoint and untimed fallback, PNG/PDF downloads, and the mobile game layout.
+
+- Test environment uses React on port 5186, Spring Boot on 8084, and isolated MySQL on 3311. The existing account API, Flyway migrations, and session-based authorization are reused.
+- Conversation remains a deterministic local adapter. A live FastAPI/Gemini service and browser extension were absent. Web speech requires browser support and a local installed voice. The mentor is animated 2D artwork with a static fallback. Rigged facial animation, automatic browser monitoring, streaming AI cancellation, and full server-side verification of game answers are still open.
+- Work is on branch develop. AGENTS.md requires explicit approval before committing and separately before pushing. Proposed commit is feat(gen-z): connect learning games, roadmap, and progress exports.

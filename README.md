@@ -27,16 +27,16 @@ Students and knowledge workers frequently experience fragmented attention due to
 | 1 | Landing Page | Planned |
 | 2 | Authentication & User Onboarding | Planned |
 | 3 | User Dashboard | Planned |
-| 4 | Browser Activity Monitoring (Chrome MV3) | Planned |
+| 4 | Browser Activity Monitoring (Chrome MV3) | Implemented (Step 10 + Step 11 integration) |
 | 5 | Adaptive Digital Detox | Planned |
 | 6 | Gamification | Planned |
 | 7 | AI Career Guidance | Planned |
 | 8 | Personalized Learning Roadmaps | Planned |
 | 9 | AI Chatbot | Planned |
 | 10 | Focus Timer & Productivity Management | Planned |
-| 11 | Analytics & Reports | Planned |
+| 11 | Analytics & Reports | Implemented (measured browser reporting plus separate manual entries) |
 | 12 | Admin Dashboard | Planned |
-| 13 | Privacy & Consent Management | Planned |
+| 13 | Privacy & Consent Management | Implemented (extension consent, pause, exclusions and deletion) |
 
 ---
 
@@ -57,8 +57,8 @@ MindfulStep AI uses a **monorepo** containing four primary runtime components:
 
 1. **React Frontend (`frontend/`)** — Communicates exclusively with the Spring Boot backend via REST APIs.
 2. **Spring Boot Modular Monolith (`backend/`)** — Owns authentication, authorization, business logic, MySQL persistence, and orchestrates calls to the AI service.
-3. **Python FastAPI AI/ML Service (`ai-service/`)** — Provides authenticated health and metadata to Spring Boot. AI processing integrations are planned.
-4. **Chrome Manifest V3 Extension (`browser-extension/`)** — Collects consent-gated, domain-level active-tab/idle telemetry and sends it to authorized backend endpoints.
+3. **Python FastAPI AI/ML Service (`ai-service/`)** — Provides authenticated health and metadata to Spring Boot and optional Gemini generation for Mochi. See the [Mochi setup](docs/api/mochi-gemini.md).
+4. **Chrome Manifest V3 Extension (`browser-extension/`)** — Links to a MindfulStep account, synchronizes consent-based domain activity with Spring Boot, and displays database-backed usage reports. See the [Chrome installation guide](browser-extension/README.md) and [activity API](docs/api/browser-extension.md).
 
 For full details and diagrams, see [System Architecture](docs/architecture/system-architecture.md) and [Architecture Decisions](docs/architecture/architecture-decisions.md).
 
@@ -71,7 +71,7 @@ MindfulStep-AI/
 ├── frontend/             # React + TypeScript + Vite + Tailwind + shadcn/ui prototype
 ├── backend/              # Java Spring Boot modular monolith (to be scaffolded)
 ├── ai-service/           # Python FastAPI service
-├── browser-extension/    # Chrome Manifest V3 extension (to be scaffolded)
+├── browser-extension/    # Chrome Manifest V3 extension
 ├── database/             # Administrative SQL scripts, seed data, and DB docs
 │   ├── migrations/
 │   └── seed/

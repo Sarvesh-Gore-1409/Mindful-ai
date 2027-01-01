@@ -42,6 +42,22 @@ Example readiness failure with HTTP 503:
 
 `GET /api/v1/ai/status` and `GET /api/v1/ai/info` give development diagnostics access to FastAPI health and metadata through Spring Boot. Both use the standard JSON envelope. See the [AI integration guide](ai-service-integration.md) for configuration and error codes.
 
+## Mochi live chat
+
+`POST /api/v1/ai/chat` uses the Spring Boot session and CSRF token. See the [Mochi API and setup](mochi-gemini.md) for authorized context, saved conversations, and Gemini configuration.
+
+## Browser extension account linking
+
+The web session approves pairing with CSRF protection. The extension exchanges a verifier-bound code for a revocable activity credential. See the [extension API](browser-extension.md).
+
+## Educational resources
+
+Spring Boot provides authenticated video and course recommendations, a saved library, and confirmed timetable attachments. See the [educational resources API](educational-resources.md) for configuration, quota handling, and fallback behavior.
+
+## Career guidance and learning roadmaps
+
+The signed-in career and roadmap routes use the same session. See the [career guidance API](career-guidance.md) for questionnaire inputs, goal confirmation, roadmap generation, progress updates, and the rule-based fallback.
+
 ## Password recovery
 
 Both routes are public and require the usual session-backed CSRF token. First call `GET /api/v1/auth/csrf`, keep the session cookie, and send the returned token in `X-CSRF-TOKEN` with the JSON request. Browser requests use the configured origin allowlist and credentials.

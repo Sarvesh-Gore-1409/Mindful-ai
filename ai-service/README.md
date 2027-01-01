@@ -6,7 +6,7 @@ Independent Python FastAPI service for MindfulStep AI. Spring Boot (`backend/`) 
 
 * **Port:** `127.0.0.1:8000`
 * **No MySQL access:** Database ownership stays strictly in `backend/`.
-* **Current scope** covers health and service metadata. Gemini calls and model training are deferred.
+* **Current scope** covers health, service metadata, Gemini generation for Mochi, and structured career assistance.
 
 ## Folder Structure
 
@@ -70,6 +70,12 @@ Or run the module entrypoint:
 | `GET /api/v1/info` | Service name, version, environment, sanitized Gemini readiness | Requires `X-AI-Service-Key` |
 | `GET /docs` | Interactive Swagger UI | Non-production (`APP_ENV != production`) |
 | `GET /openapi.json` | OpenAPI 3 specification | Non-production (`APP_ENV != production`) |
+
+## Live Mochi
+
+Set `GEMINI_API_KEY` and `GEMINI_ENABLED=true` in this service’s ignored `.env` to use Google. The internal `POST /api/v1/chat/generate` endpoint requires the server-to-server key. See [configuration and chat APIs](../docs/api/mochi-gemini.md).
+
+The authenticated internal `POST /api/v1/career/personalize` endpoint ranks a supplied shortlist or recommends a study pace. See the [career guidance contract](../docs/api/career-guidance.md).
 
 ## Testing & Verification
 

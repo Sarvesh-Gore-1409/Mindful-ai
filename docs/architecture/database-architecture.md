@@ -1,6 +1,6 @@
 # Database Architecture & ER Diagram — MindfulStep AI
 
-**Schema Status:** Normalized schema active via Flyway `V1`–`V7` (`mindfulstep_db`, `utf8mb4` / `utf8mb4_unicode_ci`, `InnoDB`).
+**Schema Status:** Normalized schema active through Flyway `V12` (`mindfulstep_db`, `utf8mb4` / `utf8mb4_unicode_ci`, `InnoDB`).
 
 ---
 
@@ -45,13 +45,14 @@ erDiagram
 | `timetable_activity` | `uk_timetable_activity_user_entry (user_id, entry_key)` | Weekly schedule slots and dated completion/skip logs |
 | `chat_conversation` | `uk_chat_conversation_user_thread (user_id, thread_uuid)` | Mochi, adaptive companion, and onboarding conversations |
 | `chat_message` | `uk_chat_message_conv_uuid (conversation_id, message_uuid)` | Message history, intent, topic, hearts, and action pointers |
-| `browser_activity` | `uk_browser_activity_user_entry (user_id, entry_uuid)` | Consent-gated domain/app usage records |
+| `browser_activity` | `uk_browser_activity_user_entry (user_id, entry_uuid)` | Manual usage plus consent-gated extension sessions (`source='extension'`, domain, category, start/end timestamps and active milliseconds from V12) |
 | `daily_usage_summary` | `uk_daily_usage_user_date (user_id, summary_date)` | Aggregated daily screen-time and learning minutes |
 | `focus_session` | `uk_focus_session_user_key (user_id, session_key)` | Recorded focus sessions (`session_date`, `duration_minutes`) |
 | `game_result` | `uk_game_result_user_game (user_id, game_name)` | Educational game play counts, best scores, and last round telemetry |
 | `xp_transaction` | `uk_xp_transaction_user_event (user_id, event_key)` | Deduplicated XP reward ledger (`focus`, `quiz`, `offline`, `milestone`, `weekly`, `game`) |
 | `user_achievement` | `uk_user_achievement_user_code (user_id, achievement_code)` | Unlocked badges derived from verified milestones and XP events |
-| `user_consent` | `uk_user_consent_user (user_id)` | Browser monitoring consent, pause toggle, excluded domains, terms timestamp |
+| `user_consent` | `uk_user_consent_user (user_id)` | Browser monitoring consent, pause toggle, excluded domains, consent start and activity deletion cutoff from V12 |
+| `website_category` | `(user_id, domain)` | Account-scoped custom category for measured browser reports (V12) |
 | `detox_plan` | `uk_detox_plan_user (user_id)` | Daily detox targets, recommendation status, tapering steps, reschedules |
 
 ---
